@@ -46,6 +46,12 @@ export default function AdminApp() {
   const [requests, setRequests] = useState<Request[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
 const [activities, setActivities] = useState<any[]>([]);
+const [settings, setSettings] = useState({
+  app_name: "Western Bill",
+  support_whatsapp: "+2348130810352",
+  support_telegram: "@Westernbillsupport",
+  app_info: "Western Bill Demo Wallet"
+});
 const [showNotifications, setShowNotifications] = useState(true);
   const [credits, setCredits] = useState<Record<string, string>>({});
 
@@ -106,13 +112,68 @@ async function loadActivities() {
   if (error) setError(error.message);
   else setActivities(data || []);
 }
+async function saveSettings() {
+  const { data } = await supabase.auth.getUser();
+
+  const { error } = await supabase
+    .from("admin_settings")
+    .update({
+      ...settings,
+      updated_at: new Date().toISOString(),
+      updated_by: data.user?.id
+    })
+    .eq("id", 1);
+
+  if (error) {
+    setError(error.message);
+  } else {
+    setMessage("Admin settings saved successfully.");
+  }
+}
+async function loadSettings() {
+  const { data, error } = await supabase
+    .from("admin_settings")
+    .select("*")
+    .eq("id", 1)
+    .single();
+
+  if (error) {
+    setError(error.message);
+  } else if (data) {
+    setSettings({
+      app_name: data.app_name,
+      support_whatsapp: data.support_whatsapp,
+      support_telegram: data.support_telegram,
+      app_info: data.app_info
+    });
+  }
+}
+async function saveSettings() {
+  const { data } = await supabase.auth.getUser();
+
+  const { error } = await supabase
+    .from("admin_settings")
+    .update({
+      ...settings,
+      updated_at: new Date().toISOString(),
+      updated_by: data.user?.id
+    })
+    .eq("id", 1);
+
+  if (error) {
+    setError(error.message);
+  } else {
+    setMessage("Admin settings saved successfully.");
+  }
+}
   async function refreshAll() {
   setError("");
   await Promise.all([
     loadCustomers(),
     loadRequests(),
     loadTransactions(),
-    loadActivities()
+    loadActivities(),
+    loadSettings()
   ]);
 }
 
@@ -479,6 +540,58 @@ await recordActivity(
       </div>
     );
   })}
+</div>
+      <h2>Admin Settings ⚙️</h2>
+
+<div style={{
+  background: "white",
+  padding: 16,
+  borderRadius: 12,
+  marginBottom: 16
+}}>
+  <p>App Name</p>
+  <input
+    value={settings.app_name}
+    onChange={e => setSettings({
+      ...settings,
+      app_name: e.target.value
+    })}
+    style={{ width: "100%", padding: 10, boxSizing: "border-box" }}
+  />
+
+  <p>WhatsApp Support Number</p>
+  <input
+    value={settings.support_whatsapp}
+    onChange={e => setSettings({
+      ...settings,
+      support_whatsapp: e.target.value
+    })}
+    style={{ width: "100%", padding: 10, boxSizing: "border-box" }}
+  />
+
+  <p>Telegram Support Username</p>
+  <input
+    value={settings.support_telegram}
+    onChange={e => setSettings({
+      ...settings,
+      support_telegram: e.target.value
+    })}
+    style={{ width: "100%", padding: 10, boxSizing: "border-box" }}
+  />
+
+  <p>App Information</p>
+  <textarea
+    value={settings.app_info}
+    onChange={e => setSettings({
+      ...settings,
+      app_info: e.target.value
+    })}
+    style={{ width: "100%", padding: 10, boxSizing: "border-box" }}
+  />
+
+  <button onClick={saveSettings}>
+    Save Admin Settings
+  </button>
 </div>
       <h2>Customer Management</h2>
 
