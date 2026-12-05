@@ -200,7 +200,7 @@ const [showNotifications, setShowNotifications] = useState(true);
     setLoading(false);
   }
 
-  async function changeStatus(user: Customer) {
+    async function changeStatus(user: Customer) {
     const status =
       user.account_status?.toLowerCase() === "suspended"
         ? "Active"
@@ -211,53 +211,51 @@ const [showNotifications, setShowNotifications] = useState(true);
       .update({ account_status: status })
       .eq("id", user.id);
 
-    if (error) setError(error.message);
-    else {
-  await recordActivity(
-    user.id,
-    "Account status changed",
-    `Account changed to ${status}`
-  );
+    if (error) {
+      setError(error.message);
+    } else {
+      await recordActivity(
+        user.id,
+        "Account status changed",
+        `Account changed to ${status}`
+      );
 
-  setMessage("Account status updated.");
-  await loadCustomers();
-}
-await recordActivity(
-  user.id,
-  "Account status changed",
-  `Account changed to ${status}`
-);
+      setMessage("Account status updated.");
+      await loadCustomers();
+      await loadActivities();
+    }
+  }
+
   async function creditCustomer(user: Customer) {
-  const amount = Number(credits[user.id]);
+    const amount = Number(credits[user.id]);
 
-  if (!Number.isFinite(amount) || amount <= 0) {
-    setError("Enter a valid amount.");
-    return;
+    if (!Number.isFinite(amount) || amount <= 0) {
+      setError("Enter a valid amount.");
+      return;
+    }
+
+    const { error } = await supabase
+      .from("profiles")
+      .update({
+        balance: Number(user.balance || 0) + amount
+      })
+      .eq("id", user.id);
+
+    if (error) {
+      setError(error.message);
+    } else {
+      await recordActivity(
+        user.id,
+        "Balance credited",
+        `Admin credited $${amount.toFixed(2)}`
+      );
+
+      setCredits(old => ({ ...old, [user.id]: "" }));
+      setMessage("Demo balance credited successfully.");
+      await loadCustomers();
+      await loadActivities();
+    }
   }
-
-  const { error } = await supabase
-    .from("profiles")
-    .update({
-      balance: Number(user.balance || 0) + amount
-    })
-    .eq("id", user.id);
-
-  if (error) {
-    setError(error.message);
-  } else {
-    await recordActivity(
-      user.id,
-      "Balance credited",
-      `Admin credited $${amount.toFixed(2)}`
-    );
-
-    setCredits(old => ({ ...old, [user.id]: "" }));
-    setMessage("Demo balance credited successfully.");
-    await loadCustomers();
-    await loadActivities();
-  }
-}
-
 
   async function reviewRequest(
   request: Request,
