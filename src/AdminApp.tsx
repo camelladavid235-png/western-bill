@@ -11,6 +11,20 @@ type Customer = {
   account_status: string;
 };
 
+type Request = {
+  id: string;
+  sender_id: string;
+  bank_country: string;
+  bank_name: string;
+  beneficiary_name: string;
+  beneficiary_account: string;
+  amount: number;
+  currency: string;
+  description: string | null;
+  status: string;
+  created_at: string;
+};
+
 export default function AdminApp() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -19,6 +33,7 @@ export default function AdminApp() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [customers, setCustomers] = useState<Customer[]>([]);
+  const [requests, setRequests] = useState<Request[]>([]);
   const [credits, setCredits] = useState<Record<string, string>>({});
 
   async function loadCustomers() {
@@ -27,12 +42,23 @@ export default function AdminApp() {
       .select("id, full_name, email, account_number, balance, account_status")
       .order("created_at", { ascending: false });
 
-    if (error) {
-      setError(error.message);
-      return;
-    }
+    if (error) setError(error.message);
+    else setCustomers((data || []) as Customer[]);
+  }
 
-    setCustomers((data || []) as Customer[]);
+  async function loadRequests() {
+    const { data, error } = await supabase
+      .from("external_transfer_requests")
+      .select("id, sender_id, bank_country, bank_name, beneficiary_name, beneficiary_account, amount, currency, description, status, created_at")
+      .order("created_at", { ascending: false });
+
+    if (error) setError(error.message);
+    else setRequests((data || []) as Request[]);
+  }
+
+  async function refreshAll() {
+    setError("");
+    await Promise.all([loadCustomers(), loadRequests()]);
   }
 
   async function login() {
@@ -40,8 +66,7 @@ export default function AdminApp() {
     setError("");
 
     const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
+      email, password
     });
 
     if (error || !data.user) {
@@ -58,77 +83,95 @@ export default function AdminApp() {
 
     if (checkError || !record) {
       await supabase.auth.signOut();
-      setError("Access denied. Admin account only.");
+      setError("Admin access denied.");
       setLoading(false);
       return;
     }
 
     setAdmin(true);
-    await loadCustomers();
+    await refreshAll();
     setLoading(false);
   }
 
   async function changeStatus(user: Customer) {
-    setError("");
-    setMessage("");
-
-    const nextStatus =
+    const status =
       user.account_status?.toLowerCase() === "suspended"
-        ? "Active"
-        : "Suspended";
+        ? "Active" : "Suspended";
 
     const { error } = await supabase
       .from("profiles")
-      .update({ account_status: nextStatus })
+      .update({ account_status: status })
       .eq("id", user.id);
 
-    if (error) {
-      setError(error.message);
-      return;
+    if (error) setError(error.message);
+    else {
+      setMessage("Account status updated.");
+      await loadCustomers();
     }
-
-    setMessage("Customer account status updated.");
-    await loadCustomers();
   }
 
   async function creditCustomer(user: Customer) {
     const amount = Number(credits[user.id]);
 
     if (!Number.isFinite(amount) || amount <= 0) {
-      setError("Enter a valid credit amount.");
+      setError("Enter a valid amount.");
       return;
     }
-
-    setError("");
-    setMessage("");
-
-    const newBalance = Number(user.balance || 0) + amount;
 
     const { error } = await supabase
       .from("profiles")
-      .update({ balance: newBalance })
+      .update({ balance: Number(user.balance || 0) + amount })
       .eq("id", user.id);
 
-    if (error) {
-      setError(error.message);
+    if (error) setError(error.message);
+    else {
+      setCredits(old => ({ ...old, [user.id]: "" }));
+      setMessage("Demo balance credited successfully.");
+      await loadCustomers();
+    }
+  }
+
+  async function reviewRequest(request: Request, status: "approved" | "rejected") {
+    if (request.status.toLowerCase() !== "pending") {
+      setError("This request has already been reviewed.");
       return;
     }
 
-    setCredits((old) => ({ ...old, [user.id]: "" }));
-    setMessage("Demo balance credited successfully.");
-    await loadCustomers();
+    const { error } = await supabase
+      .from("external_transfer_requests")
+      .update({ status })
+      .eq("id", request.id)
+      .eq("status", "pending");
+
+    if (error) setError(error.message);
+    else {
+      setMessage("Request " + status + ".");
+      await loadRequests();
+    }
   }
 
   async function logout() {
     await supabase.auth.signOut();
     setAdmin(false);
     setCustomers([]);
+    setRequests([]);
   }
 
   const totalBalance = customers.reduce(
-    (sum, user) => sum + Number(user.balance || 0),
-    0
+    (sum, user) => sum + Number(user.balance || 0), 0
   );
+
+  const pending = requests.filter(
+    r => r.status.toLowerCase() === "pending"
+  ).length;
+
+  const card = {
+    background: "white",
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 12,
+    boxShadow: "0 2px 8px #0001"
+  };
 
   if (!admin) {
     return (
@@ -165,8 +208,12 @@ export default function AdminApp() {
         <p>Total Demo Balances</p>
         <h1>${totalBalance.toFixed(2)}</h1>
       </div>
+      <div style={{ background: "#14243d", color: "white", padding: 18, borderRadius: 14, marginBottom: 14 }}>
+        <p>Pending External Requests</p>
+        <h1>{pending}</h1>
+      </div>
 
-      <button onClick={loadCustomers}>Refresh Customers</button>
+      <button onClick={refreshAll}>Refresh Dashboard</button>
 
       {error && <p style={{ color: "red" }}>{error}</p>}
       {message && <p style={{ color: "green" }}>{message}</p>}
@@ -174,7 +221,7 @@ export default function AdminApp() {
       <h2>Customer Management</h2>
 
       {customers.map(user => (
-        <div key={user.id} style={{ background: "white", padding: 16, borderRadius: 12, marginBottom: 12, boxShadow: "0 2px 8px #0001" }}>
+        <div key={user.id} style={card}>
           <strong>{user.full_name || "Customer"}</strong>
           <p>{user.email}</p>
           <p>Account: {user.account_number}</p>
@@ -202,7 +249,35 @@ export default function AdminApp() {
         </div>
       ))}
 
-      {customers.length === 0 && <p>No customer records found.</p>}
+      <h2>External Transfer Requests</h2>
+      <p>Approvals change request status only. No real money is transferred.</p>
+
+      {requests.map(request => (
+        <div key={request.id} style={card}>
+          <strong>{request.beneficiary_name}</strong>
+          <p>Customer ID: {request.sender_id}</p>
+          <p>Bank: {request.bank_name} ({request.bank_country})</p>
+          <p>Beneficiary Account: {request.beneficiary_account}</p>
+          <p>Amount: {request.currency} {Number(request.amount).toFixed(2)}</p>
+          <p>Note: {request.description || "None"}</p>
+          <p>Date: {new Date(request.created_at).toLocaleString()}</p>
+          <p>Status: <strong>{request.status}</strong></p>
+
+          {request.status.toLowerCase() === "pending" && (
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+              <button onClick={() => reviewRequest(request, "approved")} style={{ padding: 10 }}>
+                Approve Request
+              </button>
+              <button onClick={() => reviewRequest(request, "rejected")} style={{ padding: 10 }}>
+                Reject Request
+              </button>
+            </div>
+          )}
+        </div>
+      ))}
+
+      {requests.length === 0 && <p>No external transfer requests found.</p>}
     </div>
   );
 }
+
