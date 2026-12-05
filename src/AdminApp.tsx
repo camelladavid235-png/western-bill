@@ -77,24 +77,7 @@ const [showNotifications, setShowNotifications] = useState(true);
     if (error) setError(error.message);
     else setRequests((data || []) as Request[]);
   }
-
   async function loadTransactions() {
-async function recordActivity(
-  customerId: string,
-  activity: string,
-  details: string
-) {
-  const { data } = await supabase.auth.getUser();
-
-  if (!data.user) return;
-
-  await supabase.from("customer_activity_logs").insert({
-    admin_id: data.user.id,
-    customer_id: customerId,
-    activity_type: activity,
-    details: details
-  });
-}
     const { data, error } = await supabase
       .from("transactions")
       .select("id, user_id, transaction_type, amount, description, created_at")
@@ -103,69 +86,76 @@ async function recordActivity(
     if (error) setError(error.message);
     else setTransactions((data || []) as Transaction[]);
   }
-async function loadActivities() {
-  const { data, error } = await supabase
-    .from("customer_activity_logs")
-    .select("*")
-    .order("created_at", { ascending: false });
 
-  if (error) setError(error.message);
-  else setActivities(data || []);
-}
-async function saveSettings() {
-  const { data } = await supabase.auth.getUser();
+  async function loadActivities() {
+    const { data, error } = await supabase
+      .from("customer_activity_logs")
+      .select("*")
+      .order("created_at", { ascending: false });
 
-  const { error } = await supabase
-    .from("admin_settings")
-    .update({
-      ...settings,
-      updated_at: new Date().toISOString(),
-      updated_by: data.user?.id
-    })
-    .eq("id", 1);
-
-  if (error) {
-    setError(error.message);
-  } else {
-    setMessage("Admin settings saved successfully.");
+    if (error) setError(error.message);
+    else setActivities(data || []);
   }
-}
-async function loadSettings() {
-  const { data, error } = await supabase
-    .from("admin_settings")
-    .select("*")
-    .eq("id", 1)
-    .single();
 
-  if (error) {
-    setError(error.message);
-  } else if (data) {
-    setSettings({
-      app_name: data.app_name,
-      support_whatsapp: data.support_whatsapp,
-      support_telegram: data.support_telegram,
-      app_info: data.app_info
-    });
+  async function recordActivity(
+    customerId: string,
+    activity: string,
+    details: string
+  ) {
+    const { data } = await supabase.auth.getUser();
+
+    if (!data.user) return;
+
+    const { error } = await supabase
+      .from("customer_activity_logs")
+      .insert({
+        admin_id: data.user.id,
+        customer_id: customerId,
+        activity_type: activity,
+        details: details
+      });
+
+    if (error) setError(error.message);
   }
-}
-async function saveSettings() {
-  const { data } = await supabase.auth.getUser();
 
-  const { error } = await supabase
-    .from("admin_settings")
-    .update({
-      ...settings,
-      updated_at: new Date().toISOString(),
-      updated_by: data.user?.id
-    })
-    .eq("id", 1);
+  async function loadSettings() {
+    const { data, error } = await supabase
+      .from("admin_settings")
+      .select("*")
+      .eq("id", 1)
+      .single();
 
-  if (error) {
-    setError(error.message);
-  } else {
-    setMessage("Admin settings saved successfully.");
+    if (error) {
+      setError(error.message);
+    } else if (data) {
+      setSettings({
+        app_name: data.app_name,
+        support_whatsapp: data.support_whatsapp,
+        support_telegram: data.support_telegram,
+        app_info: data.app_info
+      });
+    }
   }
-}
+
+  async function saveSettings() {
+    const { data } = await supabase.auth.getUser();
+
+    const { error } = await supabase
+      .from("admin_settings")
+      .update({
+        ...settings,
+        updated_at: new Date().toISOString(),
+        updated_by: data.user?.id
+      })
+      .eq("id", 1);
+
+    if (error) {
+      setError(error.message);
+    } else {
+      setMessage("Admin settings saved successfully.");
+    }
+  }
+  
   async function refreshAll() {
   setError("");
   await Promise.all([
@@ -223,68 +213,81 @@ async function saveSettings() {
 
     if (error) setError(error.message);
     else {
-      setMessage("Account status updated.");
-      await loadCustomers();
-    }
-  }
+  await recordActivity(
+    user.id,
+    "Account status changed",
+    `Account changed to ${status}`
+  );
+
+  setMessage("Account status updated.");
+  await loadCustomers();
+}
 await recordActivity(
   user.id,
   "Account status changed",
   `Account changed to ${status}`
 );
   async function creditCustomer(user: Customer) {
-    const amount = Number(credits[user.id]);
+  const amount = Number(credits[user.id]);
 
-    if (!Number.isFinite(amount) || amount <= 0) {
-      setError("Enter a valid amount.");
-      return;
-    }
-
-    const { error } = await supabase
-      .from("profiles")
-      .update({
-        balance: Number(user.balance || 0) + amount
-      })
-      .eq("id", user.id);
-
-    if (error) setError(error.message);
-    else {
-      setCredits(old => ({ ...old, [user.id]: "" }));
-      setMessage("Demo balance credited successfully.");
-      await loadCustomers();
-    }
+  if (!Number.isFinite(amount) || amount <= 0) {
+    setError("Enter a valid amount.");
+    return;
   }
-await recordActivity(
-  user.id,
-  "Balance credited",
-  `Admin credited $${amount.toFixed(2)}`
-);
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({
+      balance: Number(user.balance || 0) + amount
+    })
+    .eq("id", user.id);
+
+  if (error) {
+    setError(error.message);
+  } else {
+    await recordActivity(
+      user.id,
+      "Balance credited",
+      `Admin credited $${amount.toFixed(2)}`
+    );
+
+    setCredits(old => ({ ...old, [user.id]: "" }));
+    setMessage("Demo balance credited successfully.");
+    await loadCustomers();
+    await loadActivities();
+  }
+}
+
 
   async function reviewRequest(
-    request: Request,
-    status: "approved" | "rejected"
-  ) {
-    if (request.status.toLowerCase() !== "pending") {
-      setError("This request has already been reviewed.");
-      return;
-    }
-await recordActivity(
-  request.sender_id,
-  "External transfer " + status,
-  `Request for ${request.currency} ${request.amount} was ${status}`
-);
-    const { error } = await supabase
-      .from("external_transfer_requests")
-      .update({ status })
-      .eq("id", request.id)
-      .eq("status", "pending");
-
-    if (error) setError(error.message);
-    else {
-      setMessage("Request " + status + ".");
-      await loadRequests();
-    }
+  request: Request,
+  status: "approved" | "rejected"
+) {
+  if (request.status.toLowerCase() !== "pending") {
+    setError("This request has already been reviewed.");
+    return;
   }
+
+  const { error } = await supabase
+    .from("external_transfer_requests")
+    .update({ status })
+    .eq("id", request.id)
+    .eq("status", "pending");
+
+  if (error) {
+    setError(error.message);
+  } else {
+    await recordActivity(
+      request.sender_id,
+      "External transfer " + status,
+      `Request for ${request.currency} ${request.amount} was ${status}`
+    );
+
+    setMessage("Request " + status + ".");
+    await loadRequests();
+    await loadActivities();
+  }
+}
 
   async function logout() {
     await supabase.auth.signOut();
