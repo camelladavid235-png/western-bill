@@ -25,6 +25,15 @@ type Request = {
   created_at: string;
 };
 
+type Transaction = {
+  id: string;
+  user_id: string;
+  transaction_type: string;
+  amount: number;
+  description: string | null;
+  created_at: string;
+};
+
 export default function AdminApp() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -32,9 +41,14 @@ export default function AdminApp() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [requests, setRequests] = useState<Request[]>([]);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [credits, setCredits] = useState<Record<string, string>>({});
+
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
 
   async function loadCustomers() {
     const { data, error } = await supabase
@@ -49,16 +63,30 @@ export default function AdminApp() {
   async function loadRequests() {
     const { data, error } = await supabase
       .from("external_transfer_requests")
-      .select("id, sender_id, bank_country, bank_name, beneficiary_name, beneficiary_account, amount, currency, description, status, created_at")
+      .select("*")
       .order("created_at", { ascending: false });
 
     if (error) setError(error.message);
     else setRequests((data || []) as Request[]);
   }
 
+  async function loadTransactions() {
+    const { data, error } = await supabase
+      .from("transactions")
+      .select("id, user_id, transaction_type, amount, description, created_at")
+      .order("created_at", { ascending: false });
+
+    if (error) setError(error.message);
+    else setTransactions((data || []) as Transaction[]);
+  }
+
   async function refreshAll() {
     setError("");
-    await Promise.all([loadCustomers(), loadRequests()]);
+    await Promise.all([
+      loadCustomers(),
+      loadRequests(),
+      loadTransactions()
+    ]);
   }
 
   async function login() {
@@ -66,7 +94,8 @@ export default function AdminApp() {
     setError("");
 
     const { data, error } = await supabase.auth.signInWithPassword({
-      email, password
+      email,
+      password
     });
 
     if (error || !data.user) {
@@ -96,7 +125,8 @@ export default function AdminApp() {
   async function changeStatus(user: Customer) {
     const status =
       user.account_status?.toLowerCase() === "suspended"
-        ? "Active" : "Suspended";
+        ? "Active"
+        : "Suspended";
 
     const { error } = await supabase
       .from("profiles")
@@ -120,7 +150,9 @@ export default function AdminApp() {
 
     const { error } = await supabase
       .from("profiles")
-      .update({ balance: Number(user.balance || 0) + amount })
+      .update({
+        balance: Number(user.balance || 0) + amount
+      })
       .eq("id", user.id);
 
     if (error) setError(error.message);
@@ -131,7 +163,10 @@ export default function AdminApp() {
     }
   }
 
-  async function reviewRequest(request: Request, status: "approved" | "rejected") {
+  async function reviewRequest(
+    request: Request,
+    status: "approved" | "rejected"
+  ) {
     if (request.status.toLowerCase() !== "pending") {
       setError("This request has already been reviewed.");
       return;
@@ -155,15 +190,69 @@ export default function AdminApp() {
     setAdmin(false);
     setCustomers([]);
     setRequests([]);
+    setTransactions([]);
   }
 
   const totalBalance = customers.reduce(
-    (sum, user) => sum + Number(user.balance || 0), 0
+    (sum, user) => sum + Number(user.balance || 0),
+    0
   );
 
   const pending = requests.filter(
     r => r.status.toLowerCase() === "pending"
   ).length;
+
+  const customerById = new Map(
+    customers.map(user => [user.id, user])
+  );
+
+  const transactionRows = [
+    ...transactions.map(item => ({
+      id: item.id,
+      user_id: item.user_id,
+      type: item.transaction_type,
+      amount: item.amount,
+      description: item.description,
+      created_at: item.created_at,
+      status: "successful",
+      source: "Internal",
+      currency: "USD"
+    })),
+
+    ...requests.map(item => ({
+      id: item.id,
+      user_id: item.sender_id,
+      type: "External transfer",
+      amount: item.amount,
+      description: item.description,
+      created_at: item.created_at,
+      status: item.status.toLowerCase(),
+      source: "External",
+      currency: item.currency
+    }))
+  ].filter(item => {
+    const customer = customerById.get(item.user_id);
+    const term = search.trim().toLowerCase();
+
+    const matchesSearch =
+      !term ||
+      [
+        customer?.full_name,
+        customer?.email,
+        customer?.account_number,
+        item.type,
+        item.description,
+        item.id
+      ].some(value =>
+        String(value || "").toLowerCase().includes(term)
+      );
+
+    const matchesStatus =
+      statusFilter === "all" ||
+      item.status === statusFilter;
+
+    return matchesSearch && matchesStatus;
+  });
 
   const card = {
     background: "white",
@@ -175,15 +264,63 @@ export default function AdminApp() {
 
   if (!admin) {
     return (
-      <div style={{ minHeight: "100vh", background: "#071426", display: "grid", placeItems: "center", padding: 20 }}>
-        <div style={{ background: "white", padding: 28, borderRadius: 18, width: "100%", maxWidth: 380 }}>
+      <div style={{
+        minHeight: "100vh",
+        background: "#071426",
+        display: "grid",
+        placeItems: "center",
+        padding: 20
+      }}>
+        <div style={{
+          background: "white",
+          padding: 28,
+          borderRadius: 18,
+          width: "100%",
+          maxWidth: 380
+        }}>
           <h1 style={{ color: "#14243d" }}>WESTERN BILL</h1>
           <h2>Admin Login</h2>
           <p>Authorized administrators only</p>
-          <input style={{ width: "100%", padding: 13, marginBottom: 12, boxSizing: "border-box" }} placeholder="Admin email" value={email} onChange={e => setEmail(e.target.value)} />
-          <input style={{ width: "100%", padding: 13, marginBottom: 12, boxSizing: "border-box" }} type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} />
+
+          <input
+            style={{
+              width: "100%",
+              padding: 13,
+              marginBottom: 12,
+              boxSizing: "border-box"
+            }}
+            placeholder="Admin email"
+            value={email}
+            onChange={e => setEmail(e.target.value)}
+          />
+
+          <input
+            style={{
+              width: "100%",
+              padding: 13,
+              marginBottom: 12,
+              boxSizing: "border-box"
+            }}
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={e => setPassword(e.target.value)}
+          />
+
           {error && <p style={{ color: "red" }}>{error}</p>}
-          <button onClick={login} disabled={loading} style={{ width: "100%", padding: 14, background: "#14243d", color: "#e6c477", border: 0, borderRadius: 8 }}>
+
+          <button
+            onClick={login}
+            disabled={loading}
+            style={{
+              width: "100%",
+              padding: 14,
+              background: "#14243d",
+              color: "#e6c477",
+              border: 0,
+              borderRadius: 8
+            }}
+          >
             {loading ? "Checking..." : "Sign In"}
           </button>
         </div>
@@ -192,23 +329,54 @@ export default function AdminApp() {
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: "#f2f4f8", padding: 18, color: "#14243d" }}>
-      <header style={{ background: "#071426", color: "white", padding: 20, borderRadius: 14 }}>
+    <div style={{
+      minHeight: "100vh",
+      background: "#f2f4f8",
+      padding: 18,
+      color: "#14243d"
+    }}>
+      <header style={{
+        background: "#071426",
+        color: "white",
+        padding: 20,
+        borderRadius: 14
+      }}>
         <h2>WESTERN BILL</h2>
         <p>Administration Dashboard</p>
         <button onClick={logout}>Sign Out</button>
       </header>
 
       <h2>Overview</h2>
-      <div style={{ background: "#14243d", color: "white", padding: 18, borderRadius: 14, marginBottom: 14 }}>
+
+      <div style={{
+        background: "#14243d",
+        color: "white",
+        padding: 18,
+        borderRadius: 14,
+        marginBottom: 14
+      }}>
         <p>Total Customers</p>
         <h1>{customers.length}</h1>
       </div>
-      <div style={{ background: "#14243d", color: "white", padding: 18, borderRadius: 14, marginBottom: 14 }}>
+
+      <div style={{
+        background: "#14243d",
+        color: "white",
+        padding: 18,
+        borderRadius: 14,
+        marginBottom: 14
+      }}>
         <p>Total Demo Balances</p>
         <h1>${totalBalance.toFixed(2)}</h1>
       </div>
-      <div style={{ background: "#14243d", color: "white", padding: 18, borderRadius: 14, marginBottom: 14 }}>
+
+      <div style={{
+        background: "#14243d",
+        color: "white",
+        padding: 18,
+        borderRadius: 14,
+        marginBottom: 14
+      }}>
         <p>Pending External Requests</p>
         <h1>{pending}</h1>
       </div>
@@ -228,8 +396,13 @@ export default function AdminApp() {
           <p>Balance: ${Number(user.balance || 0).toFixed(2)}</p>
           <p>Status: {user.account_status || "Active"}</p>
 
-          <button onClick={() => changeStatus(user)} style={{ padding: 10, marginBottom: 12 }}>
-            {user.account_status?.toLowerCase() === "suspended" ? "Activate Account" : "Suspend Account"}
+          <button
+            onClick={() => changeStatus(user)}
+            style={{ padding: 10, marginBottom: 12 }}
+          >
+            {user.account_status?.toLowerCase() === "suspended"
+              ? "Activate Account"
+              : "Suspend Account"}
           </button>
 
           <div>
@@ -239,15 +412,85 @@ export default function AdminApp() {
               step="0.01"
               placeholder="Credit amount"
               value={credits[user.id] || ""}
-              onChange={e => setCredits(old => ({ ...old, [user.id]: e.target.value }))}
-              style={{ padding: 10, width: "55%", boxSizing: "border-box" }}
+              onChange={e =>
+                setCredits(old => ({
+                  ...old,
+                  [user.id]: e.target.value
+                }))
+              }
+              style={{
+                padding: 10,
+                width: "55%",
+                boxSizing: "border-box"
+              }}
             />
-            <button onClick={() => creditCustomer(user)} style={{ padding: 10, marginLeft: 6 }}>
+
+            <button
+              onClick={() => creditCustomer(user)}
+              style={{ padding: 10, marginLeft: 6 }}
+            >
               Credit Demo Balance
             </button>
           </div>
         </div>
       ))}
+
+      <h2>Transaction Management</h2>
+      <p>Search and review customer transaction records.</p>
+
+      <input
+        value={search}
+        onChange={e => setSearch(e.target.value)}
+        placeholder="Search name, email, account or reference"
+        style={{
+          width: "100%",
+          padding: 12,
+          boxSizing: "border-box",
+          marginBottom: 10
+        }}
+      />
+
+      <select
+        value={statusFilter}
+        onChange={e => setStatusFilter(e.target.value)}
+        style={{
+          width: "100%",
+          padding: 12,
+          marginBottom: 14
+        }}
+      >
+        <option value="all">All statuses</option>
+        <option value="successful">Successful</option>
+        <option value="pending">Pending</option>
+        <option value="approved">Approved</option>
+        <option value="rejected">Rejected</option>
+      </select>
+
+      {transactionRows.map(item => {
+        const customer = customerById.get(item.user_id);
+
+        return (
+          <div key={item.source + item.id} style={card}>
+            <strong>{item.type}</strong>
+            <p>Customer: {customer?.full_name || customer?.email || item.user_id}</p>
+            <p>Account: {customer?.account_number || "Not available"}</p>
+            <p>
+              Amount: {item.currency} {Number(item.amount || 0).toFixed(2)}
+            </p>
+            <p>
+              Reference: WB-{String(item.id).slice(0, 8).toUpperCase()}
+            </p>
+            <p>Description: {item.description || "None"}</p>
+            <p>Date: {new Date(item.created_at).toLocaleString()}</p>
+            <p>Status: <strong>{item.status}</strong></p>
+            <p>Type: {item.source}</p>
+          </div>
+        );
+      })}
+
+      {transactionRows.length === 0 && (
+        <p>No transactions match your search.</p>
+      )}
 
       <h2>External Transfer Requests</h2>
       <p>Approvals change request status only. No real money is transferred.</p>
@@ -258,17 +501,30 @@ export default function AdminApp() {
           <p>Customer ID: {request.sender_id}</p>
           <p>Bank: {request.bank_name} ({request.bank_country})</p>
           <p>Beneficiary Account: {request.beneficiary_account}</p>
-          <p>Amount: {request.currency} {Number(request.amount).toFixed(2)}</p>
+          <p>
+            Amount: {request.currency} {Number(request.amount).toFixed(2)}
+          </p>
           <p>Note: {request.description || "None"}</p>
           <p>Date: {new Date(request.created_at).toLocaleString()}</p>
           <p>Status: <strong>{request.status}</strong></p>
 
           {request.status.toLowerCase() === "pending" && (
-            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-              <button onClick={() => reviewRequest(request, "approved")} style={{ padding: 10 }}>
+            <div style={{
+              display: "flex",
+              gap: 10,
+              flexWrap: "wrap"
+            }}>
+              <button
+                onClick={() => reviewRequest(request, "approved")}
+                style={{ padding: 10 }}
+              >
                 Approve Request
               </button>
-              <button onClick={() => reviewRequest(request, "rejected")} style={{ padding: 10 }}>
+
+              <button
+                onClick={() => reviewRequest(request, "rejected")}
+                style={{ padding: 10 }}
+              >
                 Reject Request
               </button>
             </div>
@@ -276,7 +532,9 @@ export default function AdminApp() {
         </div>
       ))}
 
-      {requests.length === 0 && <p>No external transfer requests found.</p>}
+      {requests.length === 0 && (
+        <p>No external transfer requests found.</p>
+      )}
     </div>
   );
 }
