@@ -45,6 +45,7 @@ export default function AdminApp() {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [requests, setRequests] = useState<Request[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+const [activities, setActivities] = useState<any[]>([]);
 const [showNotifications, setShowNotifications] = useState(true);
   const [credits, setCredits] = useState<Record<string, string>>({});
 
@@ -72,6 +73,22 @@ const [showNotifications, setShowNotifications] = useState(true);
   }
 
   async function loadTransactions() {
+async function recordActivity(
+  customerId: string,
+  activity: string,
+  details: string
+) {
+  const { data } = await supabase.auth.getUser();
+
+  if (!data.user) return;
+
+  await supabase.from("customer_activity_logs").insert({
+    admin_id: data.user.id,
+    customer_id: customerId,
+    activity_type: activity,
+    details: details
+  });
+}
     const { data, error } = await supabase
       .from("transactions")
       .select("id, user_id, transaction_type, amount, description, created_at")
@@ -80,15 +97,24 @@ const [showNotifications, setShowNotifications] = useState(true);
     if (error) setError(error.message);
     else setTransactions((data || []) as Transaction[]);
   }
+async function loadActivities() {
+  const { data, error } = await supabase
+    .from("customer_activity_logs")
+    .select("*")
+    .order("created_at", { ascending: false });
 
+  if (error) setError(error.message);
+  else setActivities(data || []);
+}
   async function refreshAll() {
-    setError("");
-    await Promise.all([
-      loadCustomers(),
-      loadRequests(),
-      loadTransactions()
-    ]);
-  }
+  setError("");
+  await Promise.all([
+    loadCustomers(),
+    loadRequests(),
+    loadTransactions(),
+    loadActivities()
+  ]);
+}
 
   async function login() {
     setLoading(true);
@@ -140,7 +166,11 @@ const [showNotifications, setShowNotifications] = useState(true);
       await loadCustomers();
     }
   }
-
+await recordActivity(
+  user.id,
+  "Account status changed",
+  `Account changed to ${status}`
+);
   async function creditCustomer(user: Customer) {
     const amount = Number(credits[user.id]);
 
@@ -163,6 +193,11 @@ const [showNotifications, setShowNotifications] = useState(true);
       await loadCustomers();
     }
   }
+await recordActivity(
+  user.id,
+  "Balance credited",
+  `Admin credited $${amount.toFixed(2)}`
+);
 
   async function reviewRequest(
     request: Request,
@@ -172,7 +207,11 @@ const [showNotifications, setShowNotifications] = useState(true);
       setError("This request has already been reviewed.");
       return;
     }
-
+await recordActivity(
+  request.sender_id,
+  "External transfer " + status,
+  `Request for ${request.currency} ${request.amount} was ${status}`
+);
     const { error } = await supabase
       .from("external_transfer_requests")
       .update({ status })
@@ -407,7 +446,40 @@ const [showNotifications, setShowNotifications] = useState(true);
 
       {error && <p style={{ color: "red" }}>{error}</p>}
       {message && <p style={{ color: "green" }}>{message}</p>}
+      <h2>Customer Activity Log</h2>
 
+<div style={{
+  background: "white",
+  padding: 16,
+  borderRadius: 12,
+  marginBottom: 16
+}}>
+  <button onClick={loadActivities}>
+    Refresh Activity Log
+  </button>
+
+  {activities.length === 0 && (
+    <p>No activity recorded yet.</p>
+  )}
+
+  {activities.map(activity => {
+    const customer = customerById.get(activity.customer_id);
+
+    return (
+      <div key={activity.id} style={{
+        padding: 12,
+        borderBottom: "1px solid #ddd"
+      }}>
+        <strong>{activity.activity_type}</strong>
+        <p>Customer: {customer?.full_name || customer?.email || activity.customer_id}</p>
+        <p>{activity.details}</p>
+        <small>
+          {new Date(activity.created_at).toLocaleString()}
+        </small>
+      </div>
+    );
+  })}
+</div>
       <h2>Customer Management</h2>
 
       {customers.map(user => (
