@@ -45,6 +45,7 @@ export default function AdminApp() {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [requests, setRequests] = useState<Request[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+const [showNotifications, setShowNotifications] = useState(true);
   const [credits, setCredits] = useState<Record<string, string>>({});
 
   const [search, setSearch] = useState("");
@@ -347,7 +348,28 @@ export default function AdminApp() {
       </header>
 
       <h2>Overview</h2>
+        <div style={{
+  background: "white",
+  padding: 16,
+  borderRadius: 12,
+  marginBottom: 16
+}}>
+  <h2>Admin Notifications 🔔</h2>
 
+  <button onClick={() => setShowNotifications(!showNotifications)}>
+    {showNotifications ? "Hide Notifications" : "Show Notifications"}
+  </button>
+
+  {showNotifications && (
+    <div>
+      <p>👤 Total customer registrations: {customers.length}</p>
+      <p>💳 Total transactions: {transactions.length}</p>
+      <p>⏳ Pending external requests: {pending}</p>
+      <p>✅ Approved requests: {requests.filter(r => r.status.toLowerCase() === "approved").length}</p>
+      <p>❌ Rejected requests: {requests.filter(r => r.status.toLowerCase() === "rejected").length}</p>
+    </div>
+  )}
+</div>
       <div style={{
         background: "#14243d",
         color: "white",
