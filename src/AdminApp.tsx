@@ -810,7 +810,16 @@ async function recordActivity(
         </div>
       ))}
 
-      <h2>Transaction Management</h2>
+      <h2 style={{
+  color: "#14243d",
+  fontSize: 21,
+  fontWeight: 800,
+  borderLeft: "5px solid #c5a45b",
+  paddingLeft: 12,
+  marginTop: 28
+}}>
+  Transaction Management
+</h2>
       <p>Search and review customer transaction records.</p>
 
       <input
