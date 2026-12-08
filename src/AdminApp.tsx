@@ -596,17 +596,22 @@ async function recordActivity(
         borderRadius: 14,
         marginBottom: 14
       }}>
-        <p>Total Demo Balances</p>
-        <h1>${totalBalance.toFixed(2)}</h1>
-      </div>
-
-      <div style={{
-        background: "#14243d",
-        color: "white",
-        padding: 18,
-        borderRadius: 14,
-        marginBottom: 14
-      }}>
+        <p style={{
+  color: "#64748b",
+  fontSize: 14,
+  fontWeight: 600,
+  margin: 0
+}}>
+  Total Demo Balances
+</p>
+<h1 style={{
+  color: "#14243d",
+  fontSize: 30,
+  fontWeight: 800,
+  margin: "10px 0 0"
+}}>
+  ${totalBalance.toFixed(2)}
+</h1>
         <p>Pending External Requests</p>
         <h1>{pending}</h1>
       </div>
