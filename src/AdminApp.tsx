@@ -876,7 +876,16 @@ async function recordActivity(
         <p>No transactions match your search.</p>
       )}
 
-      <h2>External Transfer Requests</h2>
+      <h2 style={{
+  color: "#14243d",
+  fontSize: 21,
+  fontWeight: 800,
+  borderLeft: "5px solid #c5a45b",
+  paddingLeft: 12,
+  marginTop: 28
+}}>
+  External Transfer Requests
+</h2>
       <p>Approvals change request status only. No real money is transferred.</p>
 
       {requests.map(request => (
