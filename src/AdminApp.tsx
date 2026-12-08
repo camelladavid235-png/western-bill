@@ -477,12 +477,7 @@ async function recordActivity(
     color: "#14243d",
     fontFamily: "Arial, sans-serif"
   }}>
-      <header style={{
-        background: "#071426",
-        color: "white",
-        padding: 20,
-        borderRadius: 14
-      }}>
+     
         <header style={{
   background: "linear-gradient(135deg, #0b1f3a, #173b68)",
   color: "white",
