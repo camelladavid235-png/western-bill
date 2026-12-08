@@ -521,22 +521,49 @@ async function recordActivity(
   borderRadius: 12,
   marginBottom: 16
 }}>
-  <h2>Admin Notifications 🔔</h2>
+  <h2 style={{
+  color: "#14243d",
+  fontSize: 21,
+  fontWeight: 800,
+  borderLeft: "5px solid #c5a45b",
+  paddingLeft: 12
+}}>
+  Admin Notifications 🔔
+</h2>
 
-  <button onClick={() => setShowNotifications(!showNotifications)}>
-    {showNotifications ? "Hide Notifications" : "Show Notifications"}
-  </button>
+<button
+  onClick={() => setShowNotifications(!showNotifications)}
+  style={{
+    background: "#142f52",
+    color: "white",
+    padding: "11px 18px",
+    border: "none",
+    borderRadius: 10,
+    fontWeight: 700,
+    cursor: "pointer"
+  }}
+>
+  {showNotifications ? "Hide Notifications" : "Show Notifications"}
+</button>
 
-  {showNotifications && (
-    <div>
-      <p>👤 Total customer registrations: {customers.length}</p>
-      <p>💳 Total transactions: {transactions.length}</p>
-      <p>⏳ Pending external requests: {pending}</p>
-      <p>✅ Approved requests: {requests.filter(r => r.status.toLowerCase() === "approved").length}</p>
-      <p>❌ Rejected requests: {requests.filter(r => r.status.toLowerCase() === "rejected").length}</p>
-    </div>
-  )}
-</div>
+{showNotifications && (
+  <div style={{
+    background: "#ffffff",
+    padding: 20,
+    borderRadius: 16,
+    marginTop: 14,
+    border: "1px solid #e5eaf1",
+    boxShadow: "0 5px 18px rgba(7,20,38,0.06)"
+  }}>
+    <p>👤 Total customer registrations: {customers.length}</p>
+    <p>💳 Total transactions: {transactions.length}</p>
+    <p>⏳ Pending external requests: {pending}</p>
+    <p>✅ Approved requests: {requests.filter(r => r.status.toLowerCase() === "approved").length}</p>
+    <p>❌ Rejected requests: {requests.filter(r => r.status.toLowerCase() === "rejected").length}</p>
+  </div>
+)}
+
+  
       <div style={{
         background: "#14243d",
         color: "white",
@@ -544,9 +571,23 @@ async function recordActivity(
         borderRadius: 14,
         marginBottom: 14
       }}>
-        <p>Total Customers</p>
-        <h1>{customers.length}</h1>
-      </div>
+        <p style={{
+  color: "#64748b",
+  fontSize: 14,
+  fontWeight: 600,
+  margin: 0
+}}>
+  Total Customers
+</p>
+<h1 style={{
+  color: "#14243d",
+  fontSize: 30,
+  fontWeight: 800,
+  margin: "10px 0 0"
+}}>
+  {customers.length}
+</h1>
+</div>
 
       <div style={{
         background: "#14243d",
