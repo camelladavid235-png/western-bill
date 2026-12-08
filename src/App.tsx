@@ -22,7 +22,7 @@ export default function App() {
         const [profile, setProfile] = useState<any>(null);
           const [transactions, setTransactions] = useState<any[]>([]);
             const [externalRequests, setExternalRequests] = useState<any[]>([]);
-
+              const [notifications, setNotifications] = useState<any[]>([]);
               const [page, setPage] = useState("Home");
                 const [loading, setLoading] = useState(true);
 
@@ -70,7 +70,11 @@ export default function App() {
                                                                                                                                                                               .select("*")
                                                                                                                                                                                     .eq("sender_id", user.id)
                                                                                                                                                                                           .order("created_at", { ascending: false });
-
+   const { data: notificationData } = await supabase
+  .from("customer_notifications")
+  .select("*")
+  .eq("customer_id", user.id)
+  .order("created_at", { ascending: false });
                                                                                                                                                                                               setProfile(profileData || null);
                                                                                                                                                                                                   setTransactions(transactionData || []);
                                                                                                                                                                                                       setExternalRequests(requestData || []);
