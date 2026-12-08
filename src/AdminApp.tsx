@@ -734,7 +734,16 @@ async function recordActivity(
     Save Admin Settings
   </button>
 </div>
-      <h2>Customer Management</h2>
+      <h2 style={{
+  color: "#14243d",
+  fontSize: 21,
+  fontWeight: 800,
+  borderLeft: "5px solid #c5a45b",
+  paddingLeft: 12,
+  marginTop: 28
+}}>
+  Customer Management
+</h2>
 
       {customers.map(user => (
         <div key={user.id} style={card}>
