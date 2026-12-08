@@ -920,10 +920,10 @@ async function recordActivity(
         </div>
       ))}
 
-      {requests.length === 0 && (
+           {requests.length === 0 && (
         <p>No external transfer requests found.</p>
       )}
     </div>
+  </div>
   );
 }
-
