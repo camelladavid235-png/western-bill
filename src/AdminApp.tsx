@@ -630,7 +630,21 @@ async function recordActivity(
 </h1>
       </div>
 
-      <button onClick={refreshAll}>Refresh Dashboard</button>
+      <button
+  onClick={refreshAll}
+  style={{
+    background: "#c5a45b",
+    color: "#14243d",
+    padding: "12px 20px",
+    border: "none",
+    borderRadius: 10,
+    fontWeight: 800,
+    cursor: "pointer",
+    marginBottom: 20
+  }}
+>
+  ↻ Refresh Dashboard
+</button>
 
       {error && <p style={{ color: "red" }}>{error}</p>}
       {message && <p style={{ color: "green" }}>{message}</p>}
