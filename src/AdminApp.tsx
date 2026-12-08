@@ -59,6 +59,10 @@ export default function AdminApp() {
   const [credits, setCredits] = useState<Record<string, string>>({});
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+const [selectedCustomer, setSelectedCustomer] = useState("");
+const [messageSubject, setMessageSubject] = useState("");
+const [messageBody, setMessageBody] = useState("");
+const [sendingMessage, setSendingMessage] = useState(false);
 
   async function loadCustomers() {
     const { data, error } = await supabase
@@ -157,6 +161,37 @@ export default function AdminApp() {
       });
     }
   }
+async function sendCustomerMessage() {
+  if (!selectedCustomer || !messageSubject.trim() || !messageBody.trim()) {
+    setError("Select a customer and enter a subject and message.");
+    return;
+  }
+
+  setSendingMessage(true);
+  setError("");
+  setMessage("");
+
+  const { error } = await supabase
+    .from("customer_notifications")
+    .insert({
+      customer_id: selectedCustomer,
+      title: messageSubject.trim(),
+      message: messageBody.trim(),
+      notification_type: "admin_message"
+    });
+
+  setSendingMessage(false);
+
+  if (error) {
+    setError(error.message);
+    return;
+  }
+
+  setMessage("Message sent successfully.");
+  setMessageSubject("");
+  setMessageBody("");
+  setSelectedCustomer("");
+}
 
   async function saveSettings() {
     const { data } = await supabase.auth.getUser();
@@ -501,45 +536,56 @@ export default function AdminApp() {
         <p style={{ marginBottom: 0 }}>Administration Centre</p>
       </header>
 
-      <div style={{
-        display: "flex",
-        flexWrap: "wrap",
-        gap: 8,
-        padding: 14,
-        background: "#14243d"
-      }}>
-        {[
-          "Overview",
-          "Customers",
-          "Transfers",
-          "Transactions",
-          "Activity Log",
-          "Notifications",
-          "Settings"
-        ].map(section => (
-          <button
-            key={section}
-            onClick={() => {
-              setActiveSection(section);
-              setError("");
-              setMessage("");
-            }}
-            style={{
-              ...buttonStyle,
-              background: activeSection === section ? "#e6c477" : "#203957",
-              color: activeSection === section ? "#14243d" : "white"
-            }}
-          >
-            {section}
-          </button>
-        ))}
-        <button onClick={logout} style={{
-          ...buttonStyle,
-          background: "#8c3540"
-        }}>
-          Sign Out
-        </button>
-      </div>
+       
+<div style={{
+  display: "flex",
+  flexWrap: "wrap",
+  gap: 8,
+  padding: 14,
+  background: "#14243d",
+  borderRadius: 12
+}}>
+  {[
+    "Overview",
+    "Customers",
+    "Transfers",
+    "Transactions",
+    "Activity Log",
+    "Notifications",
+    "Messages",
+    "Settings"
+  ].map(section => (
+    <button
+      key={section}
+      onClick={() => {
+        setActiveSection(section);
+        setError("");
+        setMessage("");
+      }}
+      style={{
+        ...buttonStyle,
+        background:
+          activeSection === section ? "#e6c477" : "#203957",
+        color:
+          activeSection === section ? "#14243d" : "white"
+      }}
+    >
+      {section}
+    </button>
+  ))}
+
+  <button
+    onClick={logout}
+    style={{
+      ...buttonStyle,
+      background: "#8c3540",
+      color: "white"
+    }}
+  >
+    Sign Out
+  </button>
+</div>
+
 
       <main style={{
         padding: 16,
@@ -778,6 +824,79 @@ export default function AdminApp() {
             </button>
           </div>
         )}
+         
+{activeSection === "Messages" && (
+  <div style={card}>
+    <h2>Customer Messages</h2>
+    <p style={{ color: "#64748b" }}>
+      Send private messages to individual Western Bill customers.
+    </p>
+
+    <label>Select Customer</label>
+    <select
+      value={selectedCustomer}
+      onChange={e => setSelectedCustomer(e.target.value)}
+      style={{
+        ...inputStyle,
+        width: "100%",
+        marginTop: 8,
+        marginBottom: 16
+      }}
+    >
+      <option value="">Choose a customer</option>
+      {customers.map(customer => (
+        <option key={customer.id} value={customer.id}>
+          {customer.full_name || customer.email} - {customer.account_number}
+        </option>
+      ))}
+    </select>
+
+    <label>Message Subject</label>
+    <input
+      value={messageSubject}
+      onChange={e => setMessageSubject(e.target.value)}
+      placeholder="Enter message subject"
+      style={{
+        ...inputStyle,
+        width: "100%",
+        marginTop: 8,
+        marginBottom: 16
+      }}
+    />
+
+    <label>Message</label>
+    <textarea
+      value={messageBody}
+      onChange={e => setMessageBody(e.target.value)}
+      placeholder="Write your message to the customer..."
+      rows={5}
+      style={{
+        ...inputStyle,
+        width: "100%",
+        marginTop: 8,
+        marginBottom: 16
+      }}
+    />
+
+    <button
+      onClick={sendCustomerMessage}
+      disabled={sendingMessage}
+      style={{
+        ...buttonStyle,
+        background: "#c5a45b",
+        color: "#14243d",
+        width: "100%"
+      }}
+    >
+      {sendingMessage ? "Sending..." : "Send Message"}
+    </button>
+
+    <p style={{ color: "#64748b", marginTop: 14 }}>
+      Messages are one-way. Customers can receive messages but cannot reply.
+    </p>
+  </div>
+)}
+
 
         {activeSection === "Settings" && (
           <div style={card}>
