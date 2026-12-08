@@ -96,6 +96,26 @@ const [showNotifications, setShowNotifications] = useState(true);
     if (error) setError(error.message);
     else setActivities(data || []);
   }
+async function recordActivity(
+  customerId: string,
+  activity: string,
+  details: string
+) {
+  const { data } = await supabase.auth.getUser();
+
+  if (!data.user) return;
+
+  const { error } = await supabase
+    .from("customer_activity_logs")
+    .insert({
+      admin_id: data.user.id,
+      customer_id: customerId,
+      activity_type: activity,
+      details: details
+    });
+
+  if (error) setError(error.message);
+}
 
   async function notifyCustomer(
   customerId: string,
