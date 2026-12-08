@@ -505,7 +505,16 @@ async function recordActivity(
   <button onClick={logout}>Sign Out</button>
 </header>
 
-      <h2>Overview</h2>
+      <h2 style={{
+  color: "#14243d",
+  fontSize: 24,
+  fontWeight: 800,
+  marginBottom: 18,
+  borderLeft: "5px solid #c5a45b",
+  paddingLeft: 12
+}}>
+  Overview
+</h2>
         <div style={{
   background: "white",
   padding: 16,
