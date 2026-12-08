@@ -78,7 +78,9 @@ export default function App() {
                                                                                                                                                                                               setProfile(profileData || null);
                                                                                                                                                                                                   setTransactions(transactionData || []);
                                                                                                                                                                                                       setExternalRequests(requestData || []);
-                                                                                                                                                                                                        }
+
+setNotifications(notificationData || []);
+                                                                                                                                                                                                       }
 
                                                                                                                                                                                                           useEffect(() => {
                                                                                                                                                                                                               if (user) {
