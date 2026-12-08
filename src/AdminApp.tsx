@@ -612,8 +612,22 @@ async function recordActivity(
 }}>
   ${totalBalance.toFixed(2)}
 </h1>
-        <p>Pending External Requests</p>
-        <h1>{pending}</h1>
+        <p style={{
+  color: "#d7e2f0",
+  fontSize: 14,
+  fontWeight: 600,
+  margin: 0
+}}>
+  Pending External Requests
+</p>
+<h1 style={{
+  color: "#ffffff",
+  fontSize: 30,
+  fontWeight: 800,
+  margin: "10px 0 0"
+}}>
+  {pending}
+</h1>
       </div>
 
       <button onClick={refreshAll}>Refresh Dashboard</button>
