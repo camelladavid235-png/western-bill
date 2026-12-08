@@ -691,7 +691,16 @@ async function recordActivity(
     );
   })}
 </div>
-      <h2>Admin Settings ⚙️</h2>
+      <h2 style={{
+  color: "#14243d",
+  fontSize: 21,
+  fontWeight: 800,
+  borderLeft: "5px solid #c5a45b",
+  paddingLeft: 12,
+  marginTop: 28
+}}>
+  Admin Settings ⚙️
+</h2>
 
 <div style={{
   background: "white",
