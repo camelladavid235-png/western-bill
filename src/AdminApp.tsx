@@ -97,26 +97,23 @@ const [showNotifications, setShowNotifications] = useState(true);
     else setActivities(data || []);
   }
 
-  async function recordActivity(
-    customerId: string,
-    activity: string,
-    details: string
-  ) {
-    const { data } = await supabase.auth.getUser();
+  async function notifyCustomer(
+  customerId: string,
+  title: string,
+  message: string,
+  type = "account"
+) {
+  const { error } = await supabase
+    .from("customer_notifications")
+    .insert({
+      customer_id: customerId,
+      title,
+      message,
+      notification_type: type
+    });
 
-    if (!data.user) return;
-
-    const { error } = await supabase
-      .from("customer_activity_logs")
-      .insert({
-        admin_id: data.user.id,
-        customer_id: customerId,
-        activity_type: activity,
-        details: details
-      });
-
-    if (error) setError(error.message);
-  }
+  if (error) setError(error.message);
+}
 
   async function loadSettings() {
     const { data, error } = await supabase
@@ -201,61 +198,75 @@ const [showNotifications, setShowNotifications] = useState(true);
   }
 
     async function changeStatus(user: Customer) {
-    const status =
-      user.account_status?.toLowerCase() === "suspended"
-        ? "Active"
-        : "Suspended";
+  const status =
+    user.account_status?.toLowerCase() === "suspended"
+      ? "Active"
+      : "Suspended";
 
-    const { error } = await supabase
-      .from("profiles")
-      .update({ account_status: status })
-      .eq("id", user.id);
+  const { error } = await supabase
+    .from("profiles")
+    .update({ account_status: status })
+    .eq("id", user.id);
 
-    if (error) {
-      setError(error.message);
-    } else {
-      await recordActivity(
-        user.id,
-        "Account status changed",
-        `Account changed to ${status}`
-      );
+  if (error) {
+    setError(error.message);
+  } else {
+    await recordActivity(
+      user.id,
+      "Account status changed",
+      `Account changed to ${status}`
+    );
 
-      setMessage("Account status updated.");
-      await loadCustomers();
-      await loadActivities();
-    }
+    await notifyCustomer(
+      user.id,
+      "Account status updated",
+      `Your Western Bill account is now ${status.toLowerCase()}.`
+    );
+
+    setMessage("Account status updated.");
+    await loadCustomers();
+    await loadActivities();
   }
+}
+    
 
   async function creditCustomer(user: Customer) {
-    const amount = Number(credits[user.id]);
+  const amount = Number(credits[user.id]);
 
-    if (!Number.isFinite(amount) || amount <= 0) {
-      setError("Enter a valid amount.");
-      return;
-    }
-
-    const { error } = await supabase
-      .from("profiles")
-      .update({
-        balance: Number(user.balance || 0) + amount
-      })
-      .eq("id", user.id);
-
-    if (error) {
-      setError(error.message);
-    } else {
-      await recordActivity(
-        user.id,
-        "Balance credited",
-        `Admin credited $${amount.toFixed(2)}`
-      );
-
-      setCredits(old => ({ ...old, [user.id]: "" }));
-      setMessage("Demo balance credited successfully.");
-      await loadCustomers();
-      await loadActivities();
-    }
+  if (!Number.isFinite(amount) || amount <= 0) {
+    setError("Enter a valid amount.");
+    return;
   }
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({
+      balance: Number(user.balance || 0) + amount
+    })
+    .eq("id", user.id);
+
+  if (error) {
+    setError(error.message);
+  } else {
+    await recordActivity(
+      user.id,
+      "Balance credited",
+      `Admin credited $${amount.toFixed(2)}`
+    );
+
+    await notifyCustomer(
+      user.id,
+      "Balance credited",
+      `An administrator credited $${amount.toFixed(2)} to your demo balance.`,
+      "balance"
+    );
+
+    setCredits(old => ({ ...old, [user.id]: "" }));
+    setMessage("Demo balance credited successfully.");
+    await loadCustomers();
+    await loadActivities();
+  }
+}
 
   async function reviewRequest(
   request: Request,
@@ -281,12 +292,18 @@ const [showNotifications, setShowNotifications] = useState(true);
       `Request for ${request.currency} ${request.amount} was ${status}`
     );
 
+    await notifyCustomer(
+      request.sender_id,
+      "External transfer " + status,
+      `Your external transfer request for ${request.currency} ${request.amount} was ${status}.`,
+      "transfer"
+    );
+
     setMessage("Request " + status + ".");
     await loadRequests();
     await loadActivities();
   }
 }
-
   async function logout() {
     await supabase.auth.signOut();
     setAdmin(false);
