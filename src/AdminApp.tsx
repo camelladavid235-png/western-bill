@@ -648,7 +648,16 @@ async function recordActivity(
 
       {error && <p style={{ color: "red" }}>{error}</p>}
       {message && <p style={{ color: "green" }}>{message}</p>}
-      <h2>Customer Activity Log</h2>
+      <h2 style={{
+  color: "#14243d",
+  fontSize: 21,
+  fontWeight: 800,
+  borderLeft: "5px solid #c5a45b",
+  paddingLeft: 12,
+  marginTop: 28
+}}>
+  Customer Activity Log
+</h2>
 
 <div style={{
   background: "white",
