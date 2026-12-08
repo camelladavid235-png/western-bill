@@ -394,12 +394,14 @@ async function recordActivity(
   });
 
   const card = {
-    background: "white",
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 12,
-    boxShadow: "0 2px 8px #0001"
-  };
+  background: "#ffffff",
+  padding: 20,
+  borderRadius: 16,
+  marginBottom: 16,
+  border: "1px solid #e5eaf1",
+  boxShadow: "0 5px 18px rgba(7,20,38,0.06)",
+  color: "#14243d"
+};
 
   if (!admin) {
     return (
@@ -468,22 +470,40 @@ async function recordActivity(
   }
 
   return (
-    <div style={{
-      minHeight: "100vh",
-      background: "#f2f4f8",
-      padding: 18,
-      color: "#14243d"
-    }}>
+  <div style={{
+    minHeight: "100vh",
+    background: "linear-gradient(135deg, #eef2f8, #dce5f1)",
+    padding: 18,
+    color: "#14243d",
+    fontFamily: "Arial, sans-serif"
+  }}>
       <header style={{
         background: "#071426",
         color: "white",
         padding: 20,
         borderRadius: 14
       }}>
-        <h2>WESTERN BILL</h2>
-        <p>Administration Dashboard</p>
-        <button onClick={logout}>Sign Out</button>
-      </header>
+        <header style={{
+  background: "linear-gradient(135deg, #0b1f3a, #173b68)",
+  color: "white",
+  padding: "24px",
+  borderRadius: 18,
+  marginBottom: 24,
+  display: "flex",
+  justifyContent: "space-between",
+  alignItems: "center",
+  flexWrap: "wrap",
+  gap: 12,
+  boxShadow: "0 8px 24px rgba(11,31,58,0.18)"
+}}>
+  <div>
+    <h2 style={{ color: "white", margin: 0 }}>WESTERN BILL</h2>
+    <p style={{ color: "#d7e2f0", margin: "6px 0 0" }}>
+      Administration Dashboard
+    </p>
+  </div>
+  <button onClick={logout}>Sign Out</button>
+</header>
 
       <h2>Overview</h2>
         <div style={{
