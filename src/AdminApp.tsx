@@ -307,10 +307,10 @@ async function sendCustomerMessage() {
       setError(error.message);
     } else {
       await recordActivity(
-        user.id,
-        "Balance credited",
-        `Admin credited $${amount.toFixed(2)}`
-      );
+  user.id,
+  "Balance credited",
+  "Balance credited successfully."
+);
 
       await notifyCustomer(
         user.id,
