@@ -997,4 +997,65 @@ button.settings-item:active {
     font-size: 20px;
   }
 }
+.security-page {
+  max-width: 650px;
+  margin: 0 auto;
+  padding: 24px 16px 100px;
+}
+
+.security-page h2 {
+  color: #071b3a;
+  font-size: 25px;
+  font-weight: 800;
+  margin-top: 25px;
+}
+
+.security-page > p {
+  color: #64748b;
+  margin-bottom: 25px;
+}
+
+.security-card {
+  background: #fff;
+  border: 1px solid #d8ad55;
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 8px 22px rgba(7,27,58,.08);
+}
+
+.security-card h3 {
+  color: #071b3a;
+  margin-bottom: 8px;
+}
+
+.security-card label {
+  display: block;
+  color: #071b3a;
+  font-weight: 700;
+  margin: 18px 0 8px;
+}
+
+.security-card input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #dbe2ec;
+  border-radius: 10px;
+  font-size: 15px;
+  box-sizing: border-box;
+}
+
+.security-card .primary-button {
+  width: 100%;
+  margin-top: 24px;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  background: #071b3a;
+  color: #d8ad55;
+  font-weight: 800;
+}
+
+.security-card .primary-button:disabled {
+  opacity: .6;
+}
 
