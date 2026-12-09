@@ -13,6 +13,7 @@ import Transfers from "./Transfers";
 import History from "./History";
 import Support from "./Support";
 import Notifications from "./Notifications";
+import Security from "./Security";
 
 export default function App() {
   const [user, setUser] = useState<any>(null);
