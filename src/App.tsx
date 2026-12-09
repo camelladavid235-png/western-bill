@@ -284,13 +284,19 @@ setNotifications(notificationData || []);
         <span className="settings-arrow">›</span>
       </button>
 
-      <div className="settings-item">
-        <span className="settings-icon">🌐</span>
-        <div>
-          <strong>Language & Region</strong>
-          <p>English</p>
-        </div>
-      </div>
+      <button
+  className="settings-item"
+  onClick={() => setPage("Language")}
+>
+  <span className="settings-icon">🌐</span>
+  <div>
+    <strong>Language & Region</strong>
+    <p>
+      {profile?.country || "Select country"} · {profile?.language || "Select language"}
+    </p>
+  </div>
+  <span className="settings-arrow">›</span>
+</button>
 
       <div className="settings-item">
         <span className="settings-icon">🎨</span>
