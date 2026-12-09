@@ -262,13 +262,17 @@ setNotifications(notificationData || []);
         </div>
       </div>
 
-      <div className="settings-item">
-        <span className="settings-icon">🛡️</span>
-        <div>
-          <strong>Security & Privacy</strong>
-          <p>Your account is protected</p>
-        </div>
-      </div>
+      <button
+  className="settings-item"
+  onClick={() => setPage("Security")}
+>
+  <span className="settings-icon">🛡️</span>
+  <div>
+    <strong>Security & Privacy</strong>
+    <p>Manage your password and account security</p>
+  </div>
+  <span className="settings-arrow">›</span>
+</button>
 
       <button className="settings-item"
         onClick={() => setPage("Notifications")}>
