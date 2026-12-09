@@ -440,3 +440,42 @@
                                                                                                                                                                                                                                                                                                                                                                                                                                                                               padding: 15px;
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 }
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 }
+/* WESTERN BILL PREMIUM DASHBOARD POLISH */
+
+.dashboard-content {
+  padding-bottom: 25px;
+}
+
+.welcome-row {
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.profile-avatar {
+  width: 54px;
+  height: 54px;
+  font-size: 21px;
+  box-shadow: 0 5px 15px #071b3a25;
+}
+
+.welcome-row h1 {
+  color: #071b3a;
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.balance-card {
+  position: relative;
+  overflow: hidden;
+  padding: 30px;
+  border: 1px solid #d8ad55;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #061630, #123d70);
+  box-shadow: 0 14px 30px #071b3a25;
+}
+
+.balance-card h1 {
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
