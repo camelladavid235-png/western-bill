@@ -9,6 +9,8 @@ export default function Auth() {
       const [name, setName] = useState("");
         const [email, setEmail] = useState("");
           const [password, setPassword] = useState("");
+           const [country, setCountry] = useState("Nigeria");
+const [language, setLanguage] = useState("English");
 
             const [message, setMessage] = useState("");
               const [busy, setBusy] = useState(false);
