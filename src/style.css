@@ -597,3 +597,30 @@
 .history-content .empty-state {
   padding: 25px 10px;
 }
+/* WESTERN BILL TRANSACTION STATUS BADGES */
+
+.transaction-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+
+.status-successful {
+  background: #e4f7eb;
+  color: #16834b;
+}
+
+.status-pending {
+  background: #fff3d6;
+  color: #a66b08;
+}
+
+.status-rejected {
+  background: #fde8e8;
+  color: #c03939;
+}
