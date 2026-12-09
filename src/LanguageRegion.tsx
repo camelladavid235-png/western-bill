@@ -76,9 +76,12 @@ export default function LanguageRegion({
             onChange={e => setCountry(e.target.value)}
           >
             {countries.map(item => (
-              <option key={item} value={item}>
-                {item}
-              </option>
+              <option
+  key={item}
+  value={item.replace(/ [^ ]+$/, "")}
+>
+  {item}
+</option>
             ))}
           </select>
         </div>
