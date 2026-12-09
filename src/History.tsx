@@ -109,7 +109,18 @@ export default function History({
               transactions.map((item: any) => (
                 <div className="activity-row" key={item.id}>
                   <div>
-                    <strong>{item.transaction_type}</strong>
+                    <strong>
+  <span className={
+    ["credit", "deposit", "received"].some(type =>
+      String(item.transaction_type).toLowerCase().includes(type)
+    ) ? "credit-icon" : "debit-icon"
+  }>
+    {["credit", "deposit", "received"].some(type =>
+      String(item.transaction_type).toLowerCase().includes(type)
+    ) ? "+" : "−"}
+  </span>
+  {" "}{item.transaction_type}
+</strong>
                     <small>
                       {new Date(item.created_at).toLocaleDateString()}
                     </small>
