@@ -15,6 +15,7 @@ import Support from "./Support";
 import Notifications from "./Notifications";
 import Security from "./Security";
 import LanguageRegion from "./LanguageRegion";
+import { t } from "./translations";
 
 export default function App() {
   const [user, setUser] = useState<any>(null);
