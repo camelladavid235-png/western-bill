@@ -58,7 +58,7 @@ export default function Notifications({
   );
 
   return (
-    <div className="history-content">
+    <div className="notifications-content">
       <h2>Notifications</h2>
       <p>Important updates about your Western Bill account.</p>
 
