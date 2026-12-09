@@ -624,3 +624,25 @@
   background: #fde8e8;
   color: #c03939;
 }
+.credit-icon,
+.debit-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  font-size: 18px;
+  font-weight: 900;
+  margin-right: 6px;
+}
+
+.credit-icon {
+  background: #e4f7eb;
+  color: #16834b;
+}
+
+.debit-icon {
+  background: #fde8e8;
+  color: #c03939;
+}
