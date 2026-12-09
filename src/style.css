@@ -479,3 +479,26 @@
   font-weight: 800;
   letter-spacing: 1px;
 }
+/* PREMIUM SERVICE CARDS */
+
+.service-card {
+  border: 1px solid #e5eaf2;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(7, 27, 58, 0.07);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.service-card:active {
+  transform: scale(0.97);
+}
+
+.service-card h3 {
+  color: #071b3a;
+  font-weight: 800;
+}
+
+.service-card p {
+  color: #64748b;
+  line-height: 1.5;
+}
