@@ -98,6 +98,37 @@ const [language, setLanguage] = useState("English");
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             onChange={e => setName(e.target.value)}
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       />
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               )}
+{signup && !forgot && (
+  <>
+    <select
+      value={country}
+      onChange={e => setCountry(e.target.value)}
+    >
+      <option value="Nigeria">Nigeria 🇳🇬</option>
+      <option value="Brazil">Brazil 🇧🇷</option>
+      <option value="USA">USA 🇺🇸</option>
+      <option value="United Kingdom">United Kingdom 🇬🇧</option>
+      <option value="Portugal">Portugal 🇵🇹</option>
+      <option value="France">France 🇫🇷</option>
+      <option value="Spain">Spain 🇪🇸</option>
+      <option value="Canada">Canada 🇨🇦</option>
+      <option value="Australia">Australia 🇦🇺</option>
+      <option value="Ghana">Ghana 🇬🇭</option>
+      <option value="South Africa">South Africa 🇿🇦</option>
+      <option value="Angola">Angola 🇦🇴</option>
+    </select>
+
+    <select
+      value={language}
+      onChange={e => setLanguage(e.target.value)}
+    >
+      <option value="English">English</option>
+      <option value="Portuguese">Portuguese</option>
+      <option value="French">French</option>
+      <option value="Spanish">Spanish</option>
+    </select>
+  </>
+)}
 
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       <input
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 type="email"
