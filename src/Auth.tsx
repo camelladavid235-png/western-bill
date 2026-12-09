@@ -50,7 +50,12 @@ const [language, setLanguage] = useState("English");
                                                                                                                                                                         email,
                                                                                                                                                                                 password,
                                                                                                                                                                                         options: {
-                                                                                                                                                                                                  data: { full_name: name }
+ 
+data: {
+  full_name: name,
+  country: country,
+  language: language
+}                                                                                                                                                                                                 
                                                                                                                                                                                                           }
                                                                                                                                                                                                                 });
 
