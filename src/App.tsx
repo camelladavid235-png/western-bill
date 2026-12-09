@@ -25,6 +25,9 @@ export default function App() {
               const [notifications, setNotifications] = useState<any[]>([]);
               const [page, setPage] = useState("Home");
                 const [loading, setLoading] = useState(true);
+                  const unreadMessageCount = notifications.filter(
+  item => item.notification_type === "admin_message" && !item.is_read
+).length;
 
                   // CHECK CUSTOMER LOGIN
 
