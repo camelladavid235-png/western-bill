@@ -43,30 +43,43 @@ export default function History({
       </div>
 
       {selected ? (
-        <div className="receipt-card">
-          <h2>WESTERN BILL</h2>
-          <p>Transaction Receipt</p>
+        <div className="receipt-card premium-receipt">
+          <div className="receipt-brand">
+            <div className="receipt-logo">WB</div>
+            <div>
+              <h2>WESTERN BILL</h2>
+              <p>OFFICIAL TRANSACTION RECEIPT</p>
+            </div>
+          </div>
 
-          <h1>
-            {formatAmount(
-              selected.amount,
-              receiptType === "external"
-                ? selected.currency || "USD"
-                : "USD"
-            )}
-          </h1>
+          <div className="receipt-divider"></div>
 
-          <p className="status-pill">
-            {receiptType === "external"
-              ? selected.status === "approved"
-                ? "Successful"
-                : selected.status === "rejected"
-                ? "Rejected"
-                : "Pending"
-              : "Successful"}
-          </p>
+          <div className="receipt-amount">
+            <p>TRANSACTION AMOUNT</p>
+
+            <h1>
+              {formatAmount(
+                selected.amount,
+                receiptType === "external"
+                  ? selected.currency || "USD"
+                  : "USD"
+              )}
+            </h1>
+
+            <p className="status-pill">
+              {receiptType === "external"
+                ? selected.status === "approved"
+                  ? "Successful"
+                  : selected.status === "rejected"
+                  ? "Rejected"
+                  : "Pending"
+                : "Successful"}
+            </p>
+          </div>
 
           <div className="receipt-details">
+            <h3>Transaction Details</h3>
+
             <p>Reference: {reference(selected)}</p>
 
             <p>
@@ -89,6 +102,10 @@ export default function History({
             )}
           </div>
 
+          <p className="receipt-footer">
+            Thank you for banking with Western Bill.
+          </p>
+
           <button
             className="primary-button"
             onClick={() => setSelected(null)}
@@ -110,17 +127,18 @@ export default function History({
                 <div className="activity-row" key={item.id}>
                   <div>
                     <strong>
-  <span className={
-    ["credit", "deposit", "received"].some(type =>
-      String(item.transaction_type).toLowerCase().includes(type)
-    ) ? "credit-icon" : "debit-icon"
-  }>
-    {["credit", "deposit", "received"].some(type =>
-      String(item.transaction_type).toLowerCase().includes(type)
-    ) ? "+" : "−"}
-  </span>
-  {" "}Transfer
-</strong>
+                      <span className={
+                        ["credit", "deposit", "received"].some(type =>
+                          String(item.transaction_type).toLowerCase().includes(type)
+                        ) ? "credit-icon" : "debit-icon"
+                      }>
+                        {["credit", "deposit", "received"].some(type =>
+                          String(item.transaction_type).toLowerCase().includes(type)
+                        ) ? "+" : "−"}
+                      </span>
+                      {" "}Transfer
+                    </strong>
+
                     <small>
                       {new Date(item.created_at).toLocaleDateString()}
                     </small>
@@ -157,6 +175,7 @@ export default function History({
                 <div className="activity-row" key={item.id}>
                   <div>
                     <strong>{item.bank_name}</strong>
+
                     <small>
                       {new Date(item.created_at).toLocaleDateString()}
                     </small>
