@@ -23,6 +23,8 @@ export default function App() {
       const [newPassword, setNewPassword] = useState("");
 
         const [profile, setProfile] = useState<any>(null);
+        const language = profile?.language || "English";
+const tr = (key: string) => t(language, key);
           const [transactions, setTransactions] = useState<any[]>([]);
             const [externalRequests, setExternalRequests] = useState<any[]>([]);
               const [notifications, setNotifications] = useState<any[]>([]);
