@@ -502,3 +502,33 @@
   color: #64748b;
   line-height: 1.5;
 }
+/* PREMIUM MOBILE DASHBOARD SPACING */
+
+@media (max-width: 600px) {
+  .dashboard-content {
+    padding: 16px 14px 90px;
+  }
+
+  .welcome-row {
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .welcome-row h1 {
+    font-size: 22px;
+  }
+
+  .balance-card {
+    padding: 23px 19px;
+    border-radius: 20px;
+  }
+
+  .balance-card h1 {
+    font-size: 32px;
+  }
+
+  .service-card {
+    padding: 17px;
+    border-radius: 17px;
+  }
+}
