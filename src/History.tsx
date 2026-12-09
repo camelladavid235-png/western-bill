@@ -119,7 +119,7 @@ export default function History({
       String(item.transaction_type).toLowerCase().includes(type)
     ) ? "+" : "−"}
   </span>
-  {" "}{item.transaction_type}
+  {" "}Transfer
 </strong>
                     <small>
                       {new Date(item.created_at).toLocaleDateString()}
