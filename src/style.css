@@ -646,3 +646,113 @@
   background: #fde8e8;
   color: #c03939;
 }
+
+/* Premium Western Bill Receipt */
+.premium-receipt {
+  padding: 28px 22px;
+  border: 1px solid #d8ad55;
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 12px 30px rgba(7, 27, 58, 0.12);
+}
+
+.receipt-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: #071b3a;
+  color: #ffffff;
+  padding: 22px 12px;
+  border-radius: 16px;
+}
+
+.receipt-logo {
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: #d8ad55;
+  color: #071b3a;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.receipt-brand h2 {
+  color: #ffffff;
+  margin: 0;
+  font-size: 19px;
+}
+
+.receipt-brand p {
+  color: #e6c77e;
+  font-size: 10px;
+  margin: 5px 0 0;
+  letter-spacing: 1px;
+}
+
+.receipt-divider {
+  border-top: 1px dashed #d8ad55;
+  margin: 24px 0;
+}
+
+.receipt-amount {
+  text-align: center;
+  padding: 12px 0 24px;
+}
+
+.receipt-amount > p:first-child {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.receipt-amount h1 {
+  color: #071b3a;
+  font-size: 34px;
+  font-weight: 900;
+}
+
+.receipt-details {
+  background: #f5f7fb;
+  padding: 18px;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+
+.receipt-details h3 {
+  color: #071b3a;
+  margin-top: 0;
+  margin-bottom: 18px;
+}
+
+.receipt-details p {
+  color: #334155;
+  font-size: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.receipt-footer {
+  color: #64748b;
+  text-align: center;
+  font-size: 13px;
+  margin: 24px 0;
+}
+
+@media (max-width: 600px) {
+  .premium-receipt {
+    padding: 20px 15px;
+  }
+
+  .receipt-brand h2 {
+    font-size: 17px;
+  }
+
+  .receipt-amount h1 {
+    font-size: 29px;
+  }
+}
