@@ -251,7 +251,7 @@ setNotifications(notificationData || []);
       <div>
         <h3>{profile?.full_name || "Customer"}</h3>
         <p>{profile?.account_number || "Account"}</p>
-        <span>✓ {profile?.account_status || "Active"} Account</span>
+        <span>✓ {profile?.account_status || tr("active")} Account</span>
       </div>
     </div>
 
