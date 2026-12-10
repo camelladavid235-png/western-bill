@@ -726,13 +726,6 @@ export default function Transfers({
               placeholder="Enter beneficiary name"
             />
 
-            <div className="wb-warning">
-              External transfer requests are for demonstration only.
-              Account ownership is not verified and no actual bank
-              transfer is performed.
-            </div>
-          </div>
-        )}
         {!external && (
           <div className="wb-card">
             <div className="wb-card-title">
