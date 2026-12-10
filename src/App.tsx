@@ -467,6 +467,59 @@ export default function App() {
             onSaved={loadData}
           />
         )}
+       {page === "Appearance" && (
+  <div className="settings-page">
+    <h2>Appearance</h2>
+    <p>Choose how Western Bill looks on your device.</p>
+
+    <div className="settings-list">
+
+      <button
+        className="settings-item"
+        onClick={() => setAppearance("light")}
+      >
+        <span className="settings-icon">☀️</span>
+        <div>
+          <strong>Light Mode</strong>
+          <p>Bright background and white cards</p>
+        </div>
+        {appearance === "light" && <strong>✓</strong>}
+      </button>
+
+      <button
+        className="settings-item"
+        onClick={() => setAppearance("dark")}
+      >
+        <span className="settings-icon">🌙</span>
+        <div>
+          <strong>Dark Mode</strong>
+          <p>Dark background for comfortable viewing</p>
+        </div>
+        {appearance === "dark" && <strong>✓</strong>}
+      </button>
+
+      <button
+        className="settings-item"
+        onClick={() => setAppearance("system")}
+      >
+        <span className="settings-icon">📱</span>
+        <div>
+          <strong>System Default</strong>
+          <p>Follow your device appearance</p>
+        </div>
+        {appearance === "system" && <strong>✓</strong>}
+      </button>
+
+    </div>
+
+    <button
+      className="settings-signout"
+      onClick={() => setPage("Settings")}
+    >
+      Back to Settings
+    </button>
+  </div>
+)}
 
       </main>
 
