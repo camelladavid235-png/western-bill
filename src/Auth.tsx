@@ -63,8 +63,16 @@ export default function Auth() {
           password
         });
 
-      if (error) setMessage(error.message);
-    }
+      if (error) {
+  setMessage(error.message);
+} else {
+  const { error: alertError } =
+    await supabase.functions.invoke("send-admin-alert");
+
+  if (alertError) {
+    console.error("Login alert failed:", alertError.message);
+  }
+}
 
     setBusy(false);
   }
