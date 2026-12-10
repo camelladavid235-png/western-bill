@@ -12,6 +12,7 @@ type Props = {
         export default function Dashboard({
           user,
             profile,
+             language,
               transactions,
                 onNavigate
                 }: Props) {
