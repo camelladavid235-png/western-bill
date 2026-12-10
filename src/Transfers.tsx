@@ -188,40 +188,10 @@ export default function Transfers({
 
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const [verificationMessage, setVerificationMessage] = useState("");
 
-function verifyBeneficiary() {
-  if (!bank.trim() || !beneficiary.trim()) {
-    setVerificationMessage("Enter the bank and beneficiary name first.");
-    return;
-  }
-
-  if (paymentMethod === "PIX" && !pixKey.trim()) {
-    setVerificationMessage("Enter the PIX key first.");
-    return;
-  }
-
-  if (paymentMethod === "SWIFT") {
-    if (!swiftBic.trim() || !account.trim()) {
-      setVerificationMessage("Enter the SWIFT/BIC and account or IBAN.");
-      return;
-    }
-
-    if (!/^[A-Za-z0-9]{8}([A-Za-z0-9]{3})?$/.test(swiftBic.trim())) {
-      setVerificationMessage("Please check the SWIFT/BIC format.");
-      return;
-    }
-  }
-
-  if (paymentMethod === "Local Bank Transfer" && !account.trim()) {
-    setVerificationMessage("Enter the bank account number first.");
-    return;
-  }
-
-  setVerificationMessage(
-    "Details checked for completeness and format. External account ownership cannot yet be confirmed."
-  );
-}
+  const [verificationMessage, setVerificationMessage] =
+    useState("");
+  const [detailsChecked, setDetailsChecked] = useState(false);
 
   const localCurrency =
     countryCurrencies[country || ""] || "USD";
@@ -236,16 +206,86 @@ function verifyBeneficiary() {
       ? ["PIX", "SWIFT"]
       : ["Local Bank Transfer", "SWIFT"];
 
+  function resetVerification() {
+    setDetailsChecked(false);
+    setVerificationMessage("");
+  }
+
   function changeCountry(value: string) {
     const selected = countries.find(c => c.name === value);
+
     setBankCountry(value);
     setCurrency(selected?.currency || "USD");
     setBank("");
     setAccount("");
     setSwiftBic("");
     setPixKey("");
-    setPaymentMethod(value === "Brazil" ? "PIX" : "Local Bank Transfer");
+    setBeneficiary("");
+    setPaymentMethod(
+      value === "Brazil" ? "PIX" : "Local Bank Transfer"
+    );
     setMessage("");
+    resetVerification();
+  }
+
+  function verifyBeneficiary() {
+    setMessage("");
+    resetVerification();
+
+    if (!bank.trim() || !beneficiary.trim()) {
+      setVerificationMessage(
+        "Enter the bank and beneficiary name first."
+      );
+      return;
+    }
+
+    if (paymentMethod === "PIX") {
+      if (!pixKey.trim()) {
+        setVerificationMessage("Enter the PIX key first.");
+        return;
+      }
+
+      if (pixKeyType === "Email" &&
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(pixKey.trim())) {
+        setVerificationMessage("Please check the PIX email format.");
+        return;
+      }
+    }
+
+    if (paymentMethod === "SWIFT") {
+      if (!swiftBic.trim() || !account.trim()) {
+        setVerificationMessage(
+          "Enter the SWIFT/BIC and account or IBAN."
+        );
+        return;
+      }
+
+      if (
+        !/^[A-Za-z0-9]{8}([A-Za-z0-9]{3})?$/.test(
+          swiftBic.trim()
+        )
+      ) {
+        setVerificationMessage(
+          "Please check the SWIFT/BIC format."
+        );
+        return;
+      }
+    }
+
+    if (
+      paymentMethod === "Local Bank Transfer" &&
+      !account.trim()
+    ) {
+      setVerificationMessage(
+        "Enter the beneficiary bank account number."
+      );
+      return;
+    }
+
+    setDetailsChecked(true);
+    setVerificationMessage(
+      "Details checked for completeness and format. External bank account ownership has NOT been confirmed."
+    );
   }
 
   async function verifyRecipient() {
@@ -262,7 +302,9 @@ function verifyBeneficiary() {
       return;
     }
 
-    if (data[0].account_status?.toLowerCase() !== "active") {
+    if (
+      data[0].account_status?.toLowerCase() !== "active"
+    ) {
       setMessage("Account is not active.");
       return;
     }
@@ -273,7 +315,9 @@ function verifyBeneficiary() {
 
   async function sendInternal() {
     if (!recipientName || Number(amount) <= 0) {
-      setMessage("Verify recipient and enter a valid amount.");
+      setMessage(
+        "Verify recipient and enter a valid amount."
+      );
       return;
     }
 
@@ -284,7 +328,9 @@ function verifyBeneficiary() {
     );
 
     if (amountUSD === null) {
-      setMessage("Exchange rates are unavailable. Please try again.");
+      setMessage(
+        "Exchange rates are unavailable. Please try again."
+      );
       return;
     }
 
@@ -292,11 +338,14 @@ function verifyBeneficiary() {
     setMessage("");
 
     try {
-      const { error } = await supabase.rpc("internal_transfer", {
-        p_recipient_account: recipient.trim(),
-        p_amount: amountUSD,
-        p_description: note || "Western Bill transfer"
-      });
+      const { error } = await supabase.rpc(
+        "internal_transfer",
+        {
+          p_recipient_account: recipient.trim(),
+          p_amount: amountUSD,
+          p_description: note || "Western Bill transfer"
+        }
+      );
 
       if (error) {
         setMessage(error.message);
@@ -319,7 +368,9 @@ function verifyBeneficiary() {
         await onRefresh();
       }
     } catch {
-      setMessage("Transfer could not be completed. Please try again.");
+      setMessage(
+        "Transfer could not be completed. Please try again."
+      );
     }
 
     setBusy(false);
@@ -331,28 +382,16 @@ function verifyBeneficiary() {
       !beneficiary.trim() ||
       Number(amount) <= 0
     ) {
-      setMessage("Complete all required details correctly.");
+      setMessage(
+        "Complete all required details correctly."
+      );
       return;
     }
 
-    if (paymentMethod === "PIX" && !pixKey.trim()) {
-      setMessage("Enter the PIX key.");
-      return;
-    }
-
-    if (
-      paymentMethod === "SWIFT" &&
-      (!swiftBic.trim() || !account.trim())
-    ) {
-      setMessage("Enter the SWIFT/BIC code and account or IBAN.");
-      return;
-    }
-
-    if (
-      paymentMethod === "Local Bank Transfer" &&
-      !account.trim()
-    ) {
-      setMessage("Enter the beneficiary bank account number.");
+    if (!detailsChecked) {
+      setMessage(
+        "Please check the beneficiary details before continuing."
+      );
       return;
     }
 
@@ -374,27 +413,36 @@ function verifyBeneficiary() {
           description: note,
           status: "pending",
           payment_method: paymentMethod,
-          swift_bic: paymentMethod === "SWIFT" ? swiftBic : null,
-          pix_key_type: paymentMethod === "PIX" ? pixKeyType : null,
-          pix_key: paymentMethod === "PIX" ? pixKey : null
+          swift_bic:
+            paymentMethod === "SWIFT" ? swiftBic : null,
+          pix_key_type:
+            paymentMethod === "PIX" ? pixKeyType : null,
+          pix_key:
+            paymentMethod === "PIX" ? pixKey : null
         });
 
       if (error) {
         setMessage(error.message);
       } else {
-        setMessage("External transfer request is Pending.");
+        setMessage(
+          "External transfer request submitted. Status: Pending Admin Review."
+        );
 
         setAmount("");
         setNote("");
         setAccount("");
         setPixKey("");
         setSwiftBic("");
+        setDetailsChecked(false);
+        setVerificationMessage("");
 
         await onRefresh();
         onNavigate("Transactions");
       }
     } catch {
-      setMessage("Request could not be submitted. Please try again.");
+      setMessage(
+        "Request could not be submitted. Please try again."
+      );
     }
 
     setBusy(false);
@@ -421,6 +469,7 @@ function verifyBeneficiary() {
           />
 
           <button
+            type="button"
             className="secondary-button"
             onClick={verifyRecipient}
             disabled={busy}
@@ -428,7 +477,9 @@ function verifyBeneficiary() {
             Verify Recipient
           </button>
 
-          {recipientName && <p>Recipient: {recipientName}</p>}
+          {recipientName && (
+            <p>Recipient: {recipientName}</p>
+          )}
         </>
       ) : (
         <>
@@ -447,7 +498,13 @@ function verifyBeneficiary() {
           <label>Payment method</label>
           <select
             value={paymentMethod}
-            onChange={e => setPaymentMethod(e.target.value)}
+            onChange={e => {
+              setPaymentMethod(e.target.value);
+              setAccount("");
+              setPixKey("");
+              setSwiftBic("");
+              resetVerification();
+            }}
           >
             {methods.map(method => (
               <option key={method} value={method}>
@@ -461,8 +518,12 @@ function verifyBeneficiary() {
             list="western-bill-banks"
             placeholder="Search or enter bank name"
             value={bank}
-            onChange={e => setBank(e.target.value)}
+            onChange={e => {
+              setBank(e.target.value);
+              resetVerification();
+            }}
           />
+
           <datalist id="western-bill-banks">
             {(bankDirectory[bankCountry] || []).map(name => (
               <option key={name} value={name} />
@@ -473,7 +534,10 @@ function verifyBeneficiary() {
           <input
             placeholder="Account holder name"
             value={beneficiary}
-            onChange={e => setBeneficiary(e.target.value)}
+            onChange={e => {
+              setBeneficiary(e.target.value);
+              resetVerification();
+            }}
           />
 
           {paymentMethod === "PIX" ? (
@@ -481,7 +545,10 @@ function verifyBeneficiary() {
               <label>PIX key type</label>
               <select
                 value={pixKeyType}
-                onChange={e => setPixKeyType(e.target.value)}
+                onChange={e => {
+                  setPixKeyType(e.target.value);
+                  resetVerification();
+                }}
               >
                 <option>Phone</option>
                 <option>Email</option>
@@ -492,7 +559,10 @@ function verifyBeneficiary() {
               <input
                 placeholder="Enter PIX key"
                 value={pixKey}
-                onChange={e => setPixKey(e.target.value)}
+                onChange={e => {
+                  setPixKey(e.target.value);
+                  resetVerification();
+                }}
               />
             </>
           ) : (
@@ -503,7 +573,10 @@ function verifyBeneficiary() {
                   <input
                     placeholder="Enter SWIFT/BIC code"
                     value={swiftBic}
-                    onChange={e => setSwiftBic(e.target.value)}
+                    onChange={e => {
+                      setSwiftBic(e.target.value);
+                      resetVerification();
+                    }}
                   />
                 </>
               )}
@@ -513,10 +586,14 @@ function verifyBeneficiary() {
                   ? "Account number / IBAN"
                   : "Bank account number"}
               </label>
+
               <input
                 placeholder="Enter account number"
                 value={account}
-                onChange={e => setAccount(e.target.value)}
+                onChange={e => {
+                  setAccount(e.target.value);
+                  resetVerification();
+                }}
               />
             </>
           )}
@@ -524,9 +601,27 @@ function verifyBeneficiary() {
           <label>Destination currency</label>
           <input
             value={currency}
-            onChange={e => setCurrency(e.target.value)}
+            onChange={e => {
+              setCurrency(e.target.value.toUpperCase());
+              resetVerification();
+            }}
             placeholder="Example: NGN, BRL, EUR"
           />
+
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={verifyBeneficiary}
+            disabled={busy}
+          >
+            Verify Beneficiary Details
+          </button>
+
+          {verificationMessage && (
+            <p className="message">
+              {verificationMessage}
+            </p>
+          )}
         </>
       )}
 
@@ -547,9 +642,12 @@ function verifyBeneficiary() {
         onChange={e => setNote(e.target.value)}
       />
 
-      {message && <p className="message">{message}</p>}
+      {message && (
+        <p className="message">{message}</p>
+      )}
 
       <button
+        type="button"
         className="primary-button"
         disabled={busy}
         onClick={
@@ -562,6 +660,7 @@ function verifyBeneficiary() {
       </button>
 
       <button
+        type="button"
         className="text-button"
         onClick={() => onNavigate("Home")}
         disabled={busy}
