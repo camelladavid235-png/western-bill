@@ -1,10 +1,6 @@
 import { useState } from "react";
 import { supabase } from "./supabase";
-import {
-  convertToUSD,
-  countryCurrencies,
-  formatCurrency
-} from "./currency";
+import { countryCurrencies } from "./currency";
 
 type Props = {
   user: any;
@@ -213,12 +209,12 @@ const styles = `
   background: white;
 }
 .wb-transfer input::placeholder { color: #a1aaba; }
-.wb-transfer .wb-methods {
+.wb-methods {
   display: grid;
   grid-template-columns: repeat(2,minmax(0,1fr));
   gap: 10px;
 }
-.wb-transfer .wb-methods button {
+.wb-methods button {
   border: 1px solid #dce3ed;
   background: #fbfcfe;
   color: #35445b;
@@ -228,7 +224,7 @@ const styles = `
   font-size: 12px;
   cursor: pointer;
 }
-.wb-transfer .wb-methods button.active {
+.wb-methods button.active {
   border: 1.5px solid #b18a3b;
   background: #fbf5e8;
   color: #805e1d;
@@ -339,7 +335,6 @@ const styles = `
 `;
 export default function Transfers({
   user,
-  page,
   onNavigate,
   onRefresh,
   country = "Nigeria",
@@ -376,6 +371,28 @@ export default function Transfers({
   function resetVerification() {
     setVerified(false);
     setMessage("");
+  }
+
+  function convertAmountToUSD(
+    value: number,
+    currency: string
+  ): number {
+    if (currency === "USD") return value;
+
+    const rate = exchangeRates?.[currency];
+
+    if (!rate || rate <= 0) {
+      throw new Error("Exchange rate unavailable. Please try again.");
+    }
+
+    return value / rate;
+  }
+
+  function displayAmount(value: number, currency: string) {
+    return new Intl.NumberFormat(undefined, {
+      style: "currency",
+      currency
+    }).format(value);
   }
 
   async function checkRecipient() {
@@ -432,10 +449,9 @@ export default function Transfers({
     setBusy(true);
 
     try {
-      const usdAmount = await convertToUSD(
+      const usdAmount = convertAmountToUSD(
         numericAmount,
-        amountCurrency,
-        exchangeRates
+        amountCurrency
       );
 
       const { error } = await supabase.rpc("internal_transfer", {
@@ -468,8 +484,8 @@ export default function Transfers({
       return;
     }
 
-    if (!bank || !accountName.trim()) {
-      setMessage("Select a bank and enter the beneficiary name.");
+    if (!method || !bank || !accountName.trim()) {
+      setMessage("Choose a payment method and bank, then enter the beneficiary name.");
       return;
     }
 
@@ -478,11 +494,9 @@ export default function Transfers({
         setMessage("Enter the PIX key.");
         return;
       }
-    } else {
-      if (!accountNumber.trim()) {
-        setMessage("Enter the beneficiary account number.");
-        return;
-      }
+    } else if (!accountNumber.trim()) {
+      setMessage("Enter the beneficiary account number.");
+      return;
     }
 
     if (method === "SWIFT" && !swiftBic.trim()) {
@@ -493,10 +507,9 @@ export default function Transfers({
     setBusy(true);
 
     try {
-      const usdAmount = await convertToUSD(
+      const usdAmount = convertAmountToUSD(
         numericAmount,
-        amountCurrency,
-        exchangeRates
+        amountCurrency
       );
 
       const { error } = await supabase
@@ -735,36 +748,24 @@ export default function Transfers({
               value={recipient}
               onChange={e => {
                 setRecipient(e.target.value);
-                setVerified(false);
                 setRecipientName("");
-                setMessage("");
+                resetVerification();
               }}
               placeholder="Enter Western Bill account number"
             />
 
             <button
               type="button"
-              className="wb-check"
+              className="wb-secondary"
               onClick={checkRecipient}
               disabled={checking || !recipient.trim()}
             >
-              {checking ? "Checking..." : "Verify Recipient"}
+              {checking ? "Checking..." : "Verify recipient"}
             </button>
 
             {verified && (
-              <div className="wb-summary">
-                <div className="wb-summary-row">
-                  <span>Recipient</span>
-                  <strong>{recipientName}</strong>
-                </div>
-                <div className="wb-summary-row">
-                  <span>Account number</span>
-                  <strong>{recipient}</strong>
-                </div>
-                <div className="wb-summary-row">
-                  <span>Verification</span>
-                  <strong>Verified</strong>
-                </div>
+              <div className="wb-success">
+                ✓ {recipientName}
               </div>
             )}
           </div>
@@ -783,82 +784,71 @@ export default function Transfers({
           <input
             type="number"
             min="0"
-            step="any"
+            step="0.01"
             value={amount}
             onChange={e => setAmount(e.target.value)}
-            placeholder={`Enter amount in ${amountCurrency}`}
-          />
-
-          <label>Transfer note (optional)</label>
-          <input
-            value={note}
-            onChange={e => setNote(e.target.value)}
-            placeholder="Add a payment description"
+            placeholder="0.00"
           />
 
           {validAmount && (
-            <div className="wb-summary">
-              <div className="wb-summary-row">
-                <span>Transfer amount</span>
-                <strong>
-                  {formatCurrency(numericAmount, amountCurrency)}
-                </strong>
-              </div>
-              <div className="wb-summary-row">
-                <span>Transfer type</span>
-                <strong>
-                  {external ? "External bank request" : "Internal transfer"}
-                </strong>
-              </div>
+            <div className="wb-amount-preview">
+              Transfer amount
+              <strong>
+                {displayAmount(numericAmount, amountCurrency)}
+              </strong>
             </div>
           )}
-        </div>
 
-        <div className="wb-card">
-          {message && (
-            <p
-              className={
-                "wb-message" +
-                (message.toLowerCase().includes("successful") ||
-                message.toLowerCase().includes("submitted")
-                  ? " success"
-                  : "")
-              }
-            >
-              {message}
-            </p>
-          )}
+          <label>Transfer note (optional)</label>
+          <textarea
+            value={note}
+            onChange={e => setNote(e.target.value)}
+            placeholder="Add a short note"
+            rows={3}
+          />
 
           <button
             type="button"
             className="wb-primary"
-            disabled={busy}
+            disabled={busy || !validAmount}
             onClick={external ? sendExternal : sendInternal}
           >
             {busy
               ? "Processing..."
               : external
-                ? "Submit Transfer Request"
-                : "Continue Transfer"}
+                ? "Submit transfer request"
+                : "Send money"}
           </button>
 
-          {external && (
-            <div className="wb-hint">
-              External transfer requests require administrator
-              review. No actual bank transfer is performed by
-              this demo application.
+          {message && (
+            <div
+              className={
+                message.toLowerCase().includes("success") ||
+                message.toLowerCase().includes("submitted")
+                  ? "wb-success"
+                  : "wb-message"
+              }
+            >
+              {message}
             </div>
           )}
-
-          <button
-            type="button"
-            className="wb-back"
-            onClick={() => onNavigate("Home")}
-            disabled={busy}
-          >
-            Back to Home
-          </button>
         </div>
+
+        {external && (
+          <div className="wb-hint">
+            External transfer requests are submitted for
+            administrator review. No actual bank transfer is
+            performed by this demo application.
+          </div>
+        )}
+
+        <button
+          type="button"
+          className="wb-back"
+          onClick={() => onNavigate("Home")}
+        >
+          ← Back to dashboard
+        </button>
       </div>
     </>
   );
