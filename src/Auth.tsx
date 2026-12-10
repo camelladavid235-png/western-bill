@@ -21,7 +21,7 @@ export default function Auth() {
     setMessage("");
 
     if (!email.trim()) {
-      setMessage("Please enter your email address.");
+      setMessage(tr("emailRequired"));
       setBusy(false);
       return;
     }
