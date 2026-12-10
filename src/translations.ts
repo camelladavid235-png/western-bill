@@ -78,7 +78,14 @@ externalTransferUpdate: "External transfer update",
 approved: "Approved",
 pendingReview: "Pending review",
 importantUpdates: "Important updates about your Western Bill account.",
-noNotifications: "You have no notifications yet."
+noNotifications: "You have no notifications yet.",
+supportIntro: "Our support team is available to assist you with your Western Bill account.",
+whatsappSupport: "WhatsApp Support",
+whatsappMessage: "Chat directly with our support team.",
+contactWhatsApp: "Contact on WhatsApp",
+telegramSupport: "Telegram Support",
+telegramMessage: "Message our support team on Telegram.",
+contactTelegram: "Contact on Telegram"
   },
 
   Portuguese: {
