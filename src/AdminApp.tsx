@@ -902,6 +902,9 @@ async function sendCustomerMessage() {
 
         {activeSection === "Settings" && (
           <div style={card}>
+            {activeSection === "Gift Card Redemptions" && (
+  <GiftCardAdmin />
+)}
             <h3>Application Settings</h3>
 
             <label>Application Name</label>
