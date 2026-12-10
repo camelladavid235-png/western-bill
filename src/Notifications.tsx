@@ -1,5 +1,6 @@
 
 import { t } from "./translations";
+import { formatCurrency } from "./currency";
 
 type NotificationItem = {
   id: string;
@@ -15,6 +16,8 @@ type Props = {
   transactions: any[];
   externalRequests: any[];
   language: string;
+  country?: string;
+  exchangeRates: Record<string, number> | null;
   onMarkRead: (id: string) => void;
 };
 
@@ -23,6 +26,8 @@ export default function Notifications({
   transactions,
   externalRequests,
   language,
+  country,
+  exchangeRates,
   onMarkRead
 }: Props) {
   const tr = (key: string) => t(language, key);
@@ -37,19 +42,25 @@ export default function Notifications({
       read: item.is_read,
       persistent: true
     })),
+
     ...transactions.map(item => ({
       id: "tx-" + item.id,
       title: tr("transactionUpdate"),
-      message: item.description || item.transaction_type,
+      message: `${item.description || item.transaction_type} - ${formatCurrency(
+        Number(item.amount),
+        country,
+        exchangeRates
+      )}`,
       date: item.created_at,
       status: tr("recorded"),
       read: true,
       persistent: false
     })),
+
     ...externalRequests.map(item => ({
       id: "ext-" + item.id,
       title: tr("externalTransferUpdate"),
-      message: `${item.bank_name} - ${item.currency} ${Number(item.amount).toLocaleString()}`,
+      message: `${item.bank_name} - ${item.currency || "USD"} ${Number(item.amount).toLocaleString()}`,
       date: item.created_at,
       status: item.status === "approved"
         ? tr("approved")
