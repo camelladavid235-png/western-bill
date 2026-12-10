@@ -1433,6 +1433,85 @@ button.settings-item:active {
   color: #f1cf83 !important;
   background: #ffffff12;
 }
+/* WESTERN BILL DARK MODE */
+
+html[data-theme="dark"] body {
+  background: #07111f;
+  color: #e5edf8;
+}
+
+html[data-theme="dark"] .app-shell,
+html[data-theme="dark"] .main-content {
+  background: #07111f;
+}
+
+html[data-theme="dark"] .settings-page,
+html[data-theme="dark"] .dashboard-content,
+html[data-theme="dark"] .history-content,
+html[data-theme="dark"] .notifications-content,
+html[data-theme="dark"] .security-page {
+  color: #e5edf8;
+}
+
+html[data-theme="dark"] .settings-heading h2,
+html[data-theme="dark"] .settings-heading p,
+html[data-theme="dark"] .dashboard-welcome h1,
+html[data-theme="dark"] .dashboard-welcome p,
+html[data-theme="dark"] .dashboard-section-heading h3,
+html[data-theme="dark"] .history-content h2,
+html[data-theme="dark"] .history-content h3,
+html[data-theme="dark"] .notifications-content h2 {
+  color: #e5edf8;
+}
+
+html[data-theme="dark"] .settings-list,
+html[data-theme="dark"] .settings-item,
+html[data-theme="dark"] .service-card,
+html[data-theme="dark"] .premium-service-grid button,
+html[data-theme="dark"] .premium-activity-card,
+html[data-theme="dark"] .activity-card,
+html[data-theme="dark"] .notification-card,
+html[data-theme="dark"] .security-card {
+  background: #122238;
+  color: #e5edf8;
+  border-color: #29415e;
+}
+
+html[data-theme="dark"] .settings-item strong,
+html[data-theme="dark"] .settings-item p,
+html[data-theme="dark"] .premium-service-grid strong,
+html[data-theme="dark"] .activity-description strong,
+html[data-theme="dark"] .activity-amount,
+html[data-theme="dark"] .notification-card strong {
+  color: #e5edf8;
+}
+
+html[data-theme="dark"] .settings-icon,
+html[data-theme="dark"] .premium-service-icon,
+html[data-theme="dark"] .activity-symbol {
+  background: #203650;
+}
+
+html[data-theme="dark"] .receipt-details {
+  background: #122238;
+}
+
+html[data-theme="dark"] .receipt-details p,
+html[data-theme="dark"] .receipt-details h3 {
+  color: #e5edf8;
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background: #122238;
+  color: #ffffff;
+  border-color: #40536c;
+}
+
+html[data-theme="dark"] .bottom-nav {
+  background: #030b16;
+}
 
 
 
