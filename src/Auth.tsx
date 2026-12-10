@@ -10,7 +10,9 @@ export default function Auth() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [country, setCountry] = useState("Nigeria");
-  const [language, setLanguage] = useState("English");
+  const [language, setLanguage] = useState(
+  () => localStorage.getItem("westernBillLanguage") || "English"
+);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
