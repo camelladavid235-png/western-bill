@@ -354,6 +354,7 @@ export default function Transfers({
   const [pixKeyType, setPixKeyType] = useState("phone");
   const [pixKey, setPixKey] = useState("");
   const [message, setMessage] = useState("");
+  const [pendingReceipt, setPendingReceipt] = useState<any>(null);
   const [busy, setBusy] = useState(false);
   const [checking, setChecking] = useState(false);
   const [verified, setVerified] = useState(false);
