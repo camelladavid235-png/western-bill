@@ -234,7 +234,7 @@ export default function Transfers({
 
     if (!bank.trim() || !beneficiary.trim()) {
       setVerificationMessage(
-        "Enter the bank and beneficiary name first."
+        "Select a bank and enter the beneficiary name first."
       );
       return;
     }
@@ -245,9 +245,13 @@ export default function Transfers({
         return;
       }
 
-      if (pixKeyType === "Email" &&
-        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(pixKey.trim())) {
-        setVerificationMessage("Please check the PIX email format.");
+      if (
+        pixKeyType === "Email" &&
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(pixKey.trim())
+      ) {
+        setVerificationMessage(
+          "Please check the PIX email format."
+        );
         return;
       }
     }
@@ -378,7 +382,7 @@ export default function Transfers({
 
   async function sendExternal() {
     if (
-      !bank.trim() ||
+      !bank ||
       !beneficiary.trim() ||
       Number(amount) <= 0
     ) {
@@ -513,22 +517,21 @@ export default function Transfers({
             ))}
           </select>
 
-          <label>Bank name</label>
-          <input
-            list="western-bill-banks"
-            placeholder="Search or enter bank name"
+          <label>Select bank</label>
+          <select
             value={bank}
             onChange={e => {
               setBank(e.target.value);
               resetVerification();
             }}
-          />
-
-          <datalist id="western-bill-banks">
+          >
+            <option value="">Choose a bank</option>
             {(bankDirectory[bankCountry] || []).map(name => (
-              <option key={name} value={name} />
+              <option key={name} value={name}>
+                {name}
+              </option>
             ))}
-          </datalist>
+          </select>
 
           <label>Beneficiary name</label>
           <input
