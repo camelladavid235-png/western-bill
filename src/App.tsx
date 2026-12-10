@@ -241,7 +241,7 @@ setNotifications(notificationData || []);
     <div className="settings-heading">
       <span>⚙️</span>
       <div>
-        <h2>Settings</h2>
+        <h2>{tr("settings")}</h2>
         <p>Manage your account preferences and security</p>
       </div>
     </div>
@@ -260,7 +260,7 @@ setNotifications(notificationData || []);
       <div className="settings-item">
         <span className="settings-icon">👤</span>
         <div>
-          <strong>Profile Information</strong>
+          <strong>{tr("profileInformation")}</strong>
           <p>{profile?.full_name || "Customer"}</p>
           <small>{user.email}</small>
         </div>
