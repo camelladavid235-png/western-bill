@@ -69,7 +69,16 @@ westernBillTransfers: "Western Bill Transfers",
 viewReceipt: "View receipt",
 externalTransferRequests: "External Transfer Requests",
 noExternalRequests: "No external requests yet.",
-backToHome: "Back to Home"
+backToHome: "Back to Home",
+read: "Read",
+new: "New",
+transactionUpdate: "Transaction update",
+recorded: "Recorded",
+externalTransferUpdate: "External transfer update",
+approved: "Approved",
+pendingReview: "Pending review",
+importantUpdates: "Important updates about your Western Bill account.",
+noNotifications: "You have no notifications yet."
   },
 
   Portuguese: {
