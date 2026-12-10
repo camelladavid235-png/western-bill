@@ -38,7 +38,7 @@ const translations: Record<string, Record<string, string>> = {
     recipient: "Recipient",
     note: "Note",
     date: "Date",
-    status: "Status"
+    status: "Status",
     welcome: "Welcome to Western Bill.",
 accountHolder: "ACCOUNT HOLDER",
 quickServices: "Quick Services",
@@ -92,7 +92,7 @@ viewAll: "View all"
     recipient: "Destinatário",
     note: "Nota",
     date: "Data",
-    status: "Estado"
+    status: "Estado",
     welcome: "Bem-vindo ao Western Bill.",
 accountHolder: "TITULAR DA CONTA",
 quickServices: "Serviços rápidos",
@@ -147,6 +147,20 @@ viewAll: "Ver tudo"
     note: "Note",
     date: "Date",
     status: "Statut"
+    status: "Statut",
+welcome: "Bienvenue sur Western Bill.",
+accountHolder: "TITULAIRE DU COMPTE",
+quickServices: "Services rapides",
+transfer: "Virement",
+sendMoney: "Envoyer de l'argent",
+viewActivity: "Voir l'activité",
+bankTransfer: "Virement bancaire",
+otherBanks: "Autres banques",
+getAssistance: "Obtenir de l'aide",
+accountUpdates: "Mises à jour du compte",
+viewNotifications: "Voir les notifications",
+recentActivity: "Activité récente",
+viewAll: "Tout voir"
   },
 
   Spanish: {
