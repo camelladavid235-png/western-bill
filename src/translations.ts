@@ -254,7 +254,14 @@ externalTransferUpdate: "Mise à jour du virement externe",
 approved: "Approuvé",
 pendingReview: "En attente d'examen",
 importantUpdates: "Informations importantes concernant votre compte Western Bill.",
-noNotifications: "Vous n'avez pas encore de notifications."
+noNotifications: "Vous n'avez pas encore de notifications.",
+supportIntro: "Notre équipe d'assistance est disponible pour vous aider avec votre compte Western Bill.",
+whatsappSupport: "Assistance WhatsApp",
+whatsappMessage: "Discutez directement avec notre équipe d'assistance.",
+contactWhatsApp: "Contacter sur WhatsApp",
+telegramSupport: "Assistance Telegram",
+telegramMessage: "Envoyez un message à notre équipe sur Telegram.",
+contactTelegram: "Contacter sur Telegram"
   },
 
   Spanish: {
