@@ -467,7 +467,8 @@ export default function App() {
             onSaved={loadData}
           />
         )}
-       {page === "Appearance" && (
+       
+{page === "Appearance" && (
   <div className="settings-page">
     <h2>Appearance</h2>
     <p>Choose how Western Bill looks on your device.</p>
@@ -521,6 +522,7 @@ export default function App() {
   </div>
 )}
 
+ 
       </main>
 
       {/* PREMIUM BOTTOM NAVIGATION */}
