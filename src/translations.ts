@@ -231,7 +231,16 @@ westernBillTransfers: "Transferts Western Bill",
 viewReceipt: "Voir le reçu",
 externalTransferRequests: "Demandes de transfert externe",
 noExternalRequests: "Aucune demande externe pour le moment.",
-backToHome: "Retour à l'accueil"
+backToHome: "Retour à l'accueil",
+read: "Lu",
+new: "Nouveau",
+transactionUpdate: "Mise à jour de transaction",
+recorded: "Enregistrée",
+externalTransferUpdate: "Mise à jour du virement externe",
+approved: "Approuvé",
+pendingReview: "En attente d'examen",
+importantUpdates: "Informations importantes concernant votre compte Western Bill.",
+noNotifications: "Vous n'avez pas encore de notifications."
   },
 
   Spanish: {
