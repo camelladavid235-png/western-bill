@@ -834,10 +834,6 @@ export default function Transfers({
           )}
         </div>
 
-        {external && (
-          
-        )}
-
         <button
           type="button"
           className="wb-back"
