@@ -93,6 +93,19 @@ viewAll: "View all"
     note: "Nota",
     date: "Data",
     status: "Estado"
+    welcome: "Bem-vindo ao Western Bill.",
+accountHolder: "TITULAR DA CONTA",
+quickServices: "Serviços rápidos",
+transfer: "Transferir",
+sendMoney: "Enviar dinheiro",
+viewActivity: "Ver atividade",
+bankTransfer: "Transferência bancária",
+otherBanks: "Outros bancos",
+getAssistance: "Obter assistência",
+accountUpdates: "Atualizações da conta",
+viewNotifications: "Ver notificações",
+recentActivity: "Atividade recente",
+viewAll: "Ver tudo"
   },
 
   French: {
