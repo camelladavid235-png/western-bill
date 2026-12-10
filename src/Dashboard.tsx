@@ -1,5 +1,6 @@
 
 import { t } from "./translations";
+import { formatCurrency } from "./currency";
 
 // WESTERN BILL CUSTOMER DASHBOARD
 
@@ -8,6 +9,8 @@ type Props = {
   profile: any;
   transactions: any[];
   language: string;
+  country?: string;
+  exchangeRates: Record<string, number> | null;
   onNavigate: (page: string) => void;
 };
 
@@ -16,6 +19,8 @@ export default function Dashboard({
   profile,
   transactions,
   language,
+  country,
+  exchangeRates,
   onNavigate
 }: Props) {
   const tr = (key: string) => t(language, key);
@@ -36,22 +41,23 @@ export default function Dashboard({
 
   const accountStatus =
     profile?.account_status || "Active";
-   const countryFlags: Record<string, string> = {
-  Nigeria: "🇳🇬",
-  Brazil: "🇧🇷",
-  USA: "🇺🇸",
-  "United Kingdom": "🇬🇧",
-  Portugal: "🇵🇹",
-  France: "🇫🇷",
-  Spain: "🇪🇸",
-  Canada: "🇨🇦",
-  Australia: "🇦🇺",
-  Ghana: "🇬🇭",
-  "South Africa": "🇿🇦",
-  Angola: "🇦🇴"
-};
 
-const customerCountry = profile?.country;
+  const countryFlags: Record<string, string> = {
+    Nigeria: "🇳🇬",
+    Brazil: "🇧🇷",
+    USA: "🇺🇸",
+    "United Kingdom": "🇬🇧",
+    Portugal: "🇵🇹",
+    France: "🇫🇷",
+    Spain: "🇪🇸",
+    Canada: "🇨🇦",
+    Australia: "🇦🇺",
+    Ghana: "🇬🇭",
+    "South Africa": "🇿🇦",
+    Angola: "🇦🇴"
+  };
+
+  const customerCountry = country || profile?.country;
 
   return (
     <div className="dashboard-content">
@@ -67,13 +73,13 @@ const customerCountry = profile?.country;
           <div>
             <p>{greeting()}</p>
             <h1>{customerName}</h1>
-<p>{tr("welcome")}</p>
+            <p>{tr("welcome")}</p>
 
-{customerCountry && (
-  <p className="customer-country">
-    {countryFlags[customerCountry] || "🌍"} {customerCountry}
-  </p>
-)}
+            {customerCountry && (
+              <p className="customer-country">
+                {countryFlags[customerCountry] || "🌍"} {customerCountry}
+              </p>
+            )}
           </div>
         </div>
 
@@ -90,9 +96,10 @@ const customerCountry = profile?.country;
         <p>{tr("availableBalance")}</p>
 
         <h1>
-          ${Number(profile?.balance || 0).toLocaleString(
-            "en-US",
-            { minimumFractionDigits: 2 }
+          {formatCurrency(
+            Number(profile?.balance || 0),
+            customerCountry,
+            exchangeRates
           )}
         </h1>
 
@@ -100,14 +107,15 @@ const customerCountry = profile?.country;
 
           <span>{tr("accountHolder")}</span>
           <strong>{customerName}</strong>
+
           {customerCountry && (
-  <>
-    <span>{tr("country")}</span>
-    <strong>
-      {countryFlags[customerCountry] || "🌍"} {customerCountry}
-    </strong>
-  </>
-)}
+            <>
+              <span>{tr("country")}</span>
+              <strong>
+                {countryFlags[customerCountry] || "🌍"} {customerCountry}
+              </strong>
+            </>
+          )}
 
           <span>{tr("accountNumber")}</span>
           <strong>
@@ -201,9 +209,10 @@ const customerCountry = profile?.country;
               </div>
 
               <strong>
-                ${Number(item.amount).toLocaleString(
-                  "en-US",
-                  { minimumFractionDigits: 2 }
+                {formatCurrency(
+                  Number(item.amount),
+                  customerCountry,
+                  exchangeRates
                 )}
               </strong>
 
