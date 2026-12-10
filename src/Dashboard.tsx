@@ -16,6 +16,7 @@ type Props = {
               transactions,
                 onNavigate
                 }: Props) {
+                 const tr = (key: string) => t(language, key);
 
                   function greeting() {
                       const hour = new Date().getHours();
