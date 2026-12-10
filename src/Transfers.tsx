@@ -539,7 +539,20 @@ export default function Transfers({
 
       if (error) throw error;
 
-      setMessage("Transfer request submitted for administrator review.");
+      setPendingReceipt({
+  reference: `WB-${Date.now()}`,
+  date: new Date().toLocaleString(),
+  status: "Pending",
+  beneficiary: accountName.trim(),
+  country: destination,
+  bank: bank,
+  amount: numericAmount,
+  currency: amountCurrency,
+  method: method,
+  account: isBrazilPix ? pixKey.trim() : accountNumber.trim(),
+  note: note.trim()
+});
+setMessage("");
       setAmount("");
       setNote("");
       setAccountNumber("");
