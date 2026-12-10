@@ -1,15 +1,21 @@
 import { useState } from "react";
 import { supabase } from "./supabase";
+import { t } from "./translations";
 
 export default function LanguageRegion({
   user,
   profile,
+  language,
   onBack,
   onSaved
 }: any) {
   const [country, setCountry] = useState(profile?.country || "Nigeria");
-  const [language, setLanguage] = useState(profile?.language || "English");
+  const [selectedLanguage, setSelectedLanguage] = useState(
+    profile?.language || "English"
+  );
   const [saving, setSaving] = useState(false);
+
+  const tr = (key: string) => t(language || "English", key);
 
   const countries = [
     "Nigeria 🇳🇬", "Ghana 🇬🇭", "South Africa 🇿🇦",
@@ -39,7 +45,10 @@ export default function LanguageRegion({
 
     const { error } = await supabase
       .from("profiles")
-      .update({ country, language })
+      .update({
+        country,
+        language: selectedLanguage
+      })
       .eq("id", user.id);
 
     setSaving(false);
@@ -50,55 +59,59 @@ export default function LanguageRegion({
     }
 
     await onSaved();
-    alert("Language and region updated successfully.");
+    alert(t(selectedLanguage, "languageRegionUpdated"));
   }
 
   return (
     <div className="settings-page">
-      <button onClick={onBack}>← Back to Settings</button>
+      <button onClick={onBack}>
+        ← {tr("back")} {tr("settings")}
+      </button>
 
       <div className="settings-heading">
         <span>🌐</span>
         <div>
-          <h2>Language & Region</h2>
-          <p>Choose your country and preferred language.</p>
+          <h2>{tr("languageRegion")}</h2>
+          <p>{tr("chooseCountryLanguage")}</p>
         </div>
       </div>
 
       <div className="settings-list">
         <div className="settings-item">
           <div>
-            <strong>Country / Region</strong>
-            <p>Select your country</p>
+            <strong>{tr("countryRegion")}</strong>
+            <p>{tr("selectYourCountry")}</p>
           </div>
+
           <select
             value={country}
             onChange={e => setCountry(e.target.value)}
           >
             {countries.map(item => (
               <option
-  key={item}
-  value={item.replace(/ [^ ]+$/, "")}
->
-  {item}
-</option>
+                key={item}
+                value={item.replace(/ [^ ]+$/, "")}
+              >
+                {item}
+              </option>
             ))}
           </select>
         </div>
 
         <div className="settings-item">
           <div>
-            <strong>Preferred Language</strong>
-            <p>Select your language</p>
+            <strong>{tr("preferredLanguage")}</strong>
+            <p>{tr("selectYourLanguage")}</p>
           </div>
+
           <select
-            value={language}
-            onChange={e => setLanguage(e.target.value)}
+            value={selectedLanguage}
+            onChange={e => setSelectedLanguage(e.target.value)}
           >
             <option value="English">English</option>
-            <option value="Portuguese">Portuguese</option>
-            <option value="French">French</option>
-            <option value="Spanish">Spanish</option>
+            <option value="Portuguese">Português</option>
+            <option value="French">Français</option>
+            <option value="Spanish">Español</option>
           </select>
         </div>
       </div>
@@ -108,7 +121,7 @@ export default function LanguageRegion({
         onClick={saveSettings}
         disabled={saving}
       >
-        {saving ? "Saving..." : "Save Changes"}
+        {saving ? tr("saving") : tr("saveChanges")}
       </button>
     </div>
   );
