@@ -1,4 +1,6 @@
 
+import { t } from "./translations";
+
 type NotificationItem = {
   id: string;
   title: string;
@@ -12,6 +14,7 @@ type Props = {
   notifications: NotificationItem[];
   transactions: any[];
   externalRequests: any[];
+  language: string;
   onMarkRead: (id: string) => void;
 };
 
@@ -19,37 +22,40 @@ export default function Notifications({
   notifications,
   transactions,
   externalRequests,
+  language,
   onMarkRead
 }: Props) {
+  const tr = (key: string) => t(language, key);
+
   const items = [
     ...notifications.map(item => ({
       id: item.id,
       title: item.title,
       message: item.message,
       date: item.created_at,
-      status: item.is_read ? "Read" : "New",
+      status: item.is_read ? tr("read") : tr("new"),
       read: item.is_read,
       persistent: true
     })),
     ...transactions.map(item => ({
       id: "tx-" + item.id,
-      title: "Transaction update",
+      title: tr("transactionUpdate"),
       message: item.description || item.transaction_type,
       date: item.created_at,
-      status: "Recorded",
+      status: tr("recorded"),
       read: true,
       persistent: false
     })),
     ...externalRequests.map(item => ({
       id: "ext-" + item.id,
-      title: "External transfer update",
+      title: tr("externalTransferUpdate"),
       message: `${item.bank_name} - ${item.currency} ${Number(item.amount).toLocaleString()}`,
       date: item.created_at,
       status: item.status === "approved"
-        ? "Approved"
+        ? tr("approved")
         : item.status === "rejected"
-          ? "Rejected"
-          : "Pending review",
+          ? tr("rejected")
+          : tr("pendingReview"),
       read: true,
       persistent: false
     }))
@@ -59,13 +65,13 @@ export default function Notifications({
 
   return (
     <div className="notifications-content">
-      <h2>Notifications</h2>
-      <p>Important updates about your Western Bill account.</p>
+      <h2>{tr("notifications")}</h2>
+      <p>{tr("importantUpdates")}</p>
 
       <div className="activity-card">
         {items.length === 0 ? (
           <p className="empty-state">
-            You have no notifications yet.
+            {tr("noNotifications")}
           </p>
         ) : (
           items.map(item => (
@@ -80,7 +86,7 @@ export default function Notifications({
                     className="text-button"
                     onClick={() => onMarkRead(item.id)}
                   >
-                    Mark as read
+                    {tr("markAsRead")}
                   </button>
                 )}
               </div>
