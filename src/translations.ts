@@ -201,7 +201,20 @@ viewAll: "Tout voir"
     recipient: "Destinatario",
     note: "Nota",
     date: "Fecha",
-    status: "Estado"
+    status: "Estado",
+welcome: "Bienvenido a Western Bill.",
+accountHolder: "TITULAR DE LA CUENTA",
+quickServices: "Servicios rápidos",
+transfer: "Transferir",
+sendMoney: "Enviar dinero",
+viewActivity: "Ver actividad",
+bankTransfer: "Transferencia bancaria",
+otherBanks: "Otros bancos",
+getAssistance: "Obtener ayuda",
+accountUpdates: "Actualizaciones de la cuenta",
+viewNotifications: "Ver notificaciones",
+recentActivity: "Actividad reciente",
+viewAll: "Ver todo"
   }
 };
 
