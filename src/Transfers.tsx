@@ -188,6 +188,40 @@ export default function Transfers({
 
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [verificationMessage, setVerificationMessage] = useState("");
+
+function verifyBeneficiary() {
+  if (!bank.trim() || !beneficiary.trim()) {
+    setVerificationMessage("Enter the bank and beneficiary name first.");
+    return;
+  }
+
+  if (paymentMethod === "PIX" && !pixKey.trim()) {
+    setVerificationMessage("Enter the PIX key first.");
+    return;
+  }
+
+  if (paymentMethod === "SWIFT") {
+    if (!swiftBic.trim() || !account.trim()) {
+      setVerificationMessage("Enter the SWIFT/BIC and account or IBAN.");
+      return;
+    }
+
+    if (!/^[A-Za-z0-9]{8}([A-Za-z0-9]{3})?$/.test(swiftBic.trim())) {
+      setVerificationMessage("Please check the SWIFT/BIC format.");
+      return;
+    }
+  }
+
+  if (paymentMethod === "Local Bank Transfer" && !account.trim()) {
+    setVerificationMessage("Enter the bank account number first.");
+    return;
+  }
+
+  setVerificationMessage(
+    "Details checked for completeness and format. External account ownership cannot yet be confirmed."
+  );
+}
 
   const localCurrency =
     countryCurrencies[country || ""] || "USD";
