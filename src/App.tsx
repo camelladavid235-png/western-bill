@@ -1,8 +1,5 @@
 
-/* WESTERN BILL APP */
-/* PART 1 OF 3 */
-
-// IMPORTS
+/* WESTERN BILL CUSTOMER APP */
 
 import { useEffect, useState } from "react";
 import { supabase } from "./supabase";
@@ -15,418 +12,520 @@ import Support from "./Support";
 import Notifications from "./Notifications";
 import Security from "./Security";
 import LanguageRegion from "./LanguageRegion";
+
 import { t } from "./translations";
 import { loadExchangeRates } from "./currency";
 
 export default function App() {
   const [user, setUser] = useState<any>(null);
-    const [passwordRecovery, setPasswordRecovery] = useState(false);
-      const [newPassword, setNewPassword] = useState("");
+  const [passwordRecovery, setPasswordRecovery] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
 
-        const [profile, setProfile] = useState<any>(null);
-        const [exchangeRates, setExchangeRates] =
-  useState<Record<string, number> | null>(null);
+  const [profile, setProfile] = useState<any>(null);
+  const [exchangeRates, setExchangeRates] =
+    useState<Record<string, number> | null>(null);
 
-useEffect(() => {
-  loadExchangeRates()
-    .then(setExchangeRates)
-    .catch(error => console.error("Currency rates:", error));
-}, []);
-        const language = profile?.language || "English";
-const tr = (key: string) => t(language, key);
-          const [transactions, setTransactions] = useState<any[]>([]);
-            const [externalRequests, setExternalRequests] = useState<any[]>([]);
-              const [notifications, setNotifications] = useState<any[]>([]);
-              const [page, setPage] = useState("Home");
-                const [loading, setLoading] = useState(true);
-                  const unreadMessageCount = notifications.filter(
-  item => item.notification_type === "admin_message" && !item.is_read
-).length;
+  const [transactions, setTransactions] = useState<any[]>([]);
+  const [externalRequests, setExternalRequests] = useState<any[]>([]);
+  const [notifications, setNotifications] = useState<any[]>([]);
 
-                  // CHECK CUSTOMER LOGIN
+  const [page, setPage] = useState("Home");
+  const [loading, setLoading] = useState(true);
 
-                    useEffect(() => {
-                        supabase.auth.getSession().then(({ data }) => {
-                              setUser(data.session?.user || null);
-                                    setLoading(false);
-                                        });
+  const language = profile?.language || "English";
+  const tr = (key: string) => t(language, key);
 
-                                            const { data: listener } =
-                                                  supabase.auth.onAuthStateChange((event, session) => {
-                                                          setUser(session?.user || null);
+  const unreadMessageCount = notifications.filter(
+    item =>
+      item.notification_type === "admin_message" &&
+      !item.is_read
+  ).length;
 
-                                                                  if (event === "PASSWORD_RECOVERY") {
-                                                                            setPasswordRecovery(true);
-                                                                                    }
-                                                                                          });
+  // LOAD EXCHANGE RATES
 
-                                                                                              return () => listener.subscription.unsubscribe();
-                                                                                                }, []);
+  useEffect(() => {
+    loadExchangeRates()
+      .then(setExchangeRates)
+      .catch(error =>
+        console.error("Currency rates:", error)
+      );
+  }, []);
 
-                                                                                                  
-                                                                                                // PART 2 OF 3
-                                                                                                // LOAD CUSTOMER DATA
+  // CHECK CUSTOMER LOGIN
 
-                                                                                                  async function loadData() {
-                                                                                                      if (!user) return;
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      setUser(data.session?.user || null);
+      setLoading(false);
+    });
 
-                                                                                                          const { data: profileData } = await supabase
-                                                                                                                .from("profiles")
-                                                                                                                      .select("*")
-                                                                                                                            .eq("id", user.id)
-                                                                                                                                  .single();
+    const { data: listener } =
+      supabase.auth.onAuthStateChange((event, session) => {
+        setUser(session?.user || null);
 
-                                                                                                                                      const { data: transactionData } = await supabase
-                                                                                                                                            .from("transactions")
-                                                                                                                                                  .select("*")
-                                                                                                                                                        .eq("user_id", user.id)
-                                                                                                                                                              .order("created_at", { ascending: false });
+        if (event === "PASSWORD_RECOVERY") {
+          setPasswordRecovery(true);
+        }
+      });
 
-                                                                                                                                                                  const { data: requestData } = await supabase
-                                                                                                                                                                        .from("external_transfer_requests")
-                                                                                                                                                                              .select("*")
-                                                                                                                                                                                    .eq("sender_id", user.id)
-                                                                                                                                                                                          .order("created_at", { ascending: false });
-   const { data: notificationData } = await supabase
-  .from("customer_notifications")
-  .select("*")
-  .eq("customer_id", user.id)
-  .order("created_at", { ascending: false });
-                                                                                                                                                                                              setProfile(profileData || null);
-                                                                                                                                                                                                  setTransactions(transactionData || []);
-                                                                                                                                                                                                      setExternalRequests(requestData || []);
+    return () =>
+      listener.subscription.unsubscribe();
+  }, []);
 
-setNotifications(notificationData || []);
-                                                                                                                                                                                                       }
+  // LOAD CUSTOMER DATA
 
-                                                                                                                                                                                                          useEffect(() => {
-                                                                                                                                                                                                              if (user) {
-                                                                                                                                                                                                                    loadData();
-                                                                                                                                                                                                                        } else {
-                                                                                                                                                                                                                              setProfile(null);
-                                                                                                                                                                                                                                    setTransactions([]);
-                                                                                                                                                                                                                                          setExternalRequests([]);
-                                                                                                                                                                                                                                              }
-                                                                                                                                                                                                                                                }, [user]);
+  async function loadData() {
+    if (!user) return;
 
-                                                                                                                                                                                                                                                  // PASSWORD RECOVERY SCREEN
+    const { data: profileData } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", user.id)
+      .single();
 
-                                                                                                                                                                                                                                                    async function saveNewPassword() {
-                                                                                                                                                                                                                                                        if (newPassword.length < 6) {
-                                                                                                                                                                                                                                                              alert("Password must be at least 6 characters.");
-                                                                                                                                                                                                                                                                    return;
-                                                                                                                                                                                                                                                                        }
+    const { data: transactionData } = await supabase
+      .from("transactions")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false });
 
-                                                                                                                                                                                                                                                                            const { error } = await supabase.auth.updateUser({
-                                                                                                                                                                                                                                                                                  password: newPassword
-                                                                                                                                                                                                                                                                                      });
+    const { data: requestData } = await supabase
+      .from("external_transfer_requests")
+      .select("*")
+      .eq("sender_id", user.id)
+      .order("created_at", { ascending: false });
 
-                                                                                                                                                                                                                                                                                          if (error) {
-                                                                                                                                                                                                                                                                                                alert(error.message);
-                                                                                                                                                                                                                                                                                                      return;
-                                                                                                                                                                                                                                                                                                          }
+    const { data: notificationData } = await supabase
+      .from("customer_notifications")
+      .select("*")
+      .eq("customer_id", user.id)
+      .order("created_at", { ascending: false });
 
-                                                                                                                                                                                                                                                                                                              alert("Password updated successfully.");
-                                                                                                                                                                                                                                                                                                                  setPasswordRecovery(false);
-                                                                                                                                                                                                                                                                                                                      setNewPassword("");
-                                                                                                                                                                                                                                                                                                                        }
+    setProfile(profileData || null);
+    setTransactions(transactionData || []);
+    setExternalRequests(requestData || []);
+    setNotifications(notificationData || []);
+  }
 
-                                                                                                                                                                                                                                                                                                                          
-                                                                                                                                                                                                                                                                                                                        // PART 3 OF 3
-                                                                                                                                                                                                                                                                                                                        // CUSTOMER APP DISPLAY
+  useEffect(() => {
+    if (user) {
+      loadData();
+    } else {
+      setProfile(null);
+      setTransactions([]);
+      setExternalRequests([]);
+      setNotifications([]);
+    }
+  }, [user]);
 
-                                                                                                                                                                                                                                                                                                                          if (loading) {
-                                                                                                                                                                                                                                                                                                                              return (
-                                                                                                                                                                                                                                                                                                                                    <div className="auth-screen">
-                                                                                                                                                                                                                                                                                                                                            <div className="auth-card">
-                                                                                                                                                                                                                                                                                                                                                      <h2>Western Bill</h2>
-                                                                                                                                                                                                                                                                                                                                                                <p>Loading your account...</p>
-                                                                                                                                                                                                                                                                                                                                                                        </div>
-                                                                                                                                                                                                                                                                                                                                                                              </div>
-                                                                                                                                                                                                                                                                                                                                                                                  );
-                                                                                                                                                                                                                                                                                                                                                                                    }
+  // PASSWORD RECOVERY
 
-                                                                                                                                                                                                                                                                                                                                                                                      if (passwordRecovery) {
-                                                                                                                                                                                                                                                                                                                                                                                          return (
-                                                                                                                                                                                                                                                                                                                                                                                                <div className="auth-screen">
-                                                                                                                                                                                                                                                                                                                                                                                                        <div className="auth-card">
-                                                                                                                                                                                                                                                                                                                                                                                                                  <div className="brand-mark">WB</div>
-                                                                                                                                                                                                                                                                                                                                                                                                                            <h1>WESTERN BILL</h1>
-                                                                                                                                                                                                                                                                                                                                                                                                                                      <h2>Create New Password</h2>
+  async function saveNewPassword() {
+    if (newPassword.length < 6) {
+      alert("Password must be at least 6 characters.");
+      return;
+    }
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                <input
-                                                                                                                                                                                                                                                                                                                                                                                                                                                            type="password"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                        placeholder="Enter new password"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    value={newPassword}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                onChange={e => setNewPassword(e.target.value)}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          />
+    const { error } = await supabase.auth.updateUser({
+      password: newPassword
+    });
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <button
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                className="primary-button"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            onClick={saveNewPassword}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      >
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  Save New Password
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            </button>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    </div>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          </div>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              );
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                }
+    if (error) {
+      alert(error.message);
+      return;
+    }
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  if (!user) {
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      return <Auth />;
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        }
+    alert("Password updated successfully.");
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          return (
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              <div className="app-shell">
+    setPasswordRecovery(false);
+    setNewPassword("");
+  }
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <header className="app-header">
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <div>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      <h2>WESTERN BILL</h2>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                <p>Premium Personal Banking</p>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </div>
+  // LOADING SCREEN
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                <button
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          onClick={() => supabase.auth.signOut()}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  >
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            Sign Out
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    </button>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          </header>
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                <main className="main-content">
-
- {page === "Home" && (
-  <Dashboard
-    user={user}
-    profile={profile}
-    country={profile?.country}
-    exchangeRates={exchangeRates}
-    language={language}
-    transactions={transactions}
-    onNavigate={setPage}
-  />
-)}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            {(page === "Internal Transfer" ||
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      page === "External Transfer") && (
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                <Transfers
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            user={user}
-
-country={profile?.country}
-exchangeRates={exchangeRates}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        page={page}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    onNavigate={setPage}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                onRefresh={loadData}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          />
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  )}
-
-    
-{page === "Transactions" && (
-  <History
-    transactions={transactions}
-    externalRequests={externalRequests}
-    language={language}
-    country={profile?.country}
-    exchangeRates={exchangeRates}
-    onNavigate={setPage}
-  />
-)}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  
-{page === "Support" && <Support language={language} />}
-
-  {page === "Notifications" && (
-  <Notifications
-    transactions={transactions}
-    externalRequests={externalRequests}
-    notifications={notifications}
-    language={language}
-    country={profile?.country}
-exchangeRates={exchangeRates}
-    onMarkRead={async (id: string) => {
-      const { data } = await supabase.auth.getUser();
-
-      if (!data.user) return;
-
-      await supabase
-        .from("customer_notifications")
-        .update({ is_read: true })
-        .eq("id", id)
-        .eq("customer_id", data.user.id);
-
-      await loadData();
-    }}
-  />
-)}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            {page === "Settings" && (
-  <div className="settings-page">
-
-    <div className="settings-heading">
-      <span>⚙️</span>
-      <div>
-        <h2>{tr("settings")}</h2>
-        <p>Manage your account preferences and security</p>
-      </div>
-    </div>
-
-    <div className="settings-profile">
-      <div className="settings-avatar">👤</div>
-      <div>
-        <h3>{profile?.full_name || "Customer"}</h3>
-        <p>{profile?.account_number || "Account"}</p>
-        <span>✓ {profile?.account_status || tr("active")} Account</span>
-      </div>
-    </div>
-
-    <div className="settings-list">
-
-      <div className="settings-item">
-        <span className="settings-icon">👤</span>
-        <div>
-          <strong>{tr("profileInformation")}</strong>
-          <p>{profile?.full_name || "Customer"}</p>
-          <small>{user.email}</small>
+  if (loading) {
+    return (
+      <div className="auth-screen">
+        <div className="auth-card">
+          <h2>Western Bill</h2>
+          <p>Loading your account...</p>
         </div>
       </div>
+    );
+  }
 
-      <button
-  className="settings-item"
-  onClick={() => setPage("Security")}
->
-  <span className="settings-icon">🛡️</span>
-  <div>
-    <strong>{tr("securityPrivacy")}</strong>
-    <p>Manage your password and account security</p>
-  </div>
-  <span className="settings-arrow">›</span>
-</button>
+  // PASSWORD RECOVERY SCREEN
 
-      <button className="settings-item"
-        onClick={() => setPage("Notifications")}>
-        <span className="settings-icon">🔔</span>
-        <div>
-          <strong>{tr("notifications")}</strong>
-          <p>View your account updates</p>
-        </div>
-        <span className="settings-arrow">›</span>
-      </button>
+  if (passwordRecovery) {
+    return (
+      <div className="auth-screen">
+        <div className="auth-card">
+          <div className="brand-mark">WB</div>
 
-      <button
-  className="settings-item"
-  onClick={() => setPage("Language")}
->
-  <span className="settings-icon">🌐</span>
-  <div>
-    <strong>{tr("languageRegion")}</strong>
-    <p>
-      {profile?.country || "Select country"} · {profile?.language || "Select language"}
-    </p>
-  </div>
-  <span className="settings-arrow">›</span>
-</button>
+          <h1>WESTERN BILL</h1>
+          <h2>Create New Password</h2>
 
-      <div className="settings-item">
-        <span className="settings-icon">🎨</span>
-        <div>
-          <strong>Appearance</strong>
-          <p>Premium classic theme</p>
+          <input
+            type="password"
+            placeholder="Enter new password"
+            value={newPassword}
+            onChange={e => setNewPassword(e.target.value)}
+          />
+
+          <button
+            className="primary-button"
+            onClick={saveNewPassword}
+          >
+            Save New Password
+          </button>
         </div>
       </div>
+    );
+  }
 
-      <button className="settings-item"
-        onClick={() => setPage("Support")}>
-        <span className="settings-icon">🎧</span>
-        <div>
-          <strong>{tr("helpSupport")}</strong>
-          <p>Contact our support team</p>
-        </div>
-        <span className="settings-arrow">›</span>
-      </button>
+  // CUSTOMER LOGIN
 
-      <div className="settings-item">
-        <span className="settings-icon">ℹ️</span>
+  if (!user) {
+    return <Auth />;
+  }
+
+  // CUSTOMER APP
+
+  return (
+    <div className="app-shell">
+
+      <header className="app-header">
         <div>
-          <strong>About Western Bill</strong>
+          <h2>WESTERN BILL</h2>
           <p>Premium Personal Banking</p>
         </div>
-      </div>
+
+        <button
+          onClick={() => supabase.auth.signOut()}
+        >
+          Sign Out
+        </button>
+      </header>
+
+      <main className="main-content">
+
+        {/* HOME DASHBOARD */}
+
+        {page === "Home" && (
+          <Dashboard
+            user={user}
+            profile={profile}
+            country={profile?.country}
+            exchangeRates={exchangeRates}
+            language={language}
+            transactions={transactions}
+            onNavigate={setPage}
+          />
+        )}
+
+        {/* TRANSFERS */}
+
+        {(page === "Internal Transfer" ||
+          page === "External Transfer") && (
+          <Transfers
+            user={user}
+            country={profile?.country}
+            exchangeRates={exchangeRates}
+            page={page}
+            onNavigate={setPage}
+            onRefresh={loadData}
+          />
+        )}
+
+        {/* TRANSACTION HISTORY */}
+
+        {page === "Transactions" && (
+          <History
+            transactions={transactions}
+            externalRequests={externalRequests}
+            language={language}
+            country={profile?.country}
+            exchangeRates={exchangeRates}
+            onNavigate={setPage}
+          />
+        )}
+
+        {/* SUPPORT */}
+
+        {page === "Support" && (
+          <Support language={language} />
+        )}
+
+        {/* NOTIFICATIONS */}
+
+        {page === "Notifications" && (
+          <Notifications
+            transactions={transactions}
+            externalRequests={externalRequests}
+            notifications={notifications}
+            language={language}
+            country={profile?.country}
+            exchangeRates={exchangeRates}
+            onMarkRead={async (id: string) => {
+              const { data } = await supabase.auth.getUser();
+
+              if (!data.user) return;
+
+              await supabase
+                .from("customer_notifications")
+                .update({ is_read: true })
+                .eq("id", id)
+                .eq("customer_id", data.user.id);
+
+              await loadData();
+            }}
+          />
+        )}
+
+        {/* SETTINGS */}
+
+        {page === "Settings" && (
+          <div className="settings-page">
+
+            <div className="settings-heading">
+              <span>⚙️</span>
+
+              <div>
+                <h2>{tr("settings")}</h2>
+                <p>
+                  Manage your account preferences and security
+                </p>
+              </div>
+            </div>
+
+            <div className="settings-profile">
+              <div className="settings-avatar">👤</div>
+
+              <div>
+                <h3>
+                  {profile?.full_name || "Customer"}
+                </h3>
+
+                <p>
+                  {profile?.account_number || "Account"}
+                </p>
+
+                <span>
+                  ✓ {profile?.account_status || tr("active")} Account
+                </span>
+              </div>
+            </div>
+
+            <div className="settings-list">
+
+              <div className="settings-item">
+                <span className="settings-icon">👤</span>
+
+                <div>
+                  <strong>
+                    {tr("profileInformation")}
+                  </strong>
+
+                  <p>
+                    {profile?.full_name || "Customer"}
+                  </p>
+
+                  <small>{user.email}</small>
+                </div>
+              </div>
+
+              <button
+                className="settings-item"
+                onClick={() => setPage("Security")}
+              >
+                <span className="settings-icon">🛡️</span>
+
+                <div>
+                  <strong>
+                    {tr("securityPrivacy")}
+                  </strong>
+
+                  <p>
+                    Manage your password and account security
+                  </p>
+                </div>
+
+                <span className="settings-arrow">›</span>
+              </button>
+
+              <button
+                className="settings-item"
+                onClick={() => setPage("Notifications")}
+              >
+                <span className="settings-icon">🔔</span>
+
+                <div>
+                  <strong>{tr("notifications")}</strong>
+
+                  <p>View your account updates</p>
+                </div>
+
+                <span className="settings-arrow">›</span>
+              </button>
+
+              <button
+                className="settings-item"
+                onClick={() => setPage("Language")}
+              >
+                <span className="settings-icon">🌐</span>
+
+                <div>
+                  <strong>{tr("languageRegion")}</strong>
+
+                  <p>
+                    {profile?.country || "Select country"} ·{" "}
+                    {profile?.language || "Select language"}
+                  </p>
+                </div>
+
+                <span className="settings-arrow">›</span>
+              </button>
+
+              <div className="settings-item">
+                <span className="settings-icon">🎨</span>
+
+                <div>
+                  <strong>Appearance</strong>
+                  <p>Premium classic theme</p>
+                </div>
+              </div>
+
+              <button
+                className="settings-item"
+                onClick={() => setPage("Support")}
+              >
+                <span className="settings-icon">🎧</span>
+
+                <div>
+                  <strong>{tr("helpSupport")}</strong>
+                  <p>Contact our support team</p>
+                </div>
+
+                <span className="settings-arrow">›</span>
+              </button>
+
+              <div className="settings-item">
+                <span className="settings-icon">ℹ️</span>
+
+                <div>
+                  <strong>About Western Bill</strong>
+                  <p>Premium Personal Banking</p>
+                </div>
+              </div>
+
+            </div>
+
+            <button
+              className="settings-signout"
+              onClick={() => supabase.auth.signOut()}
+            >
+              ⇥ {tr("signOut")}
+            </button>
+
+          </div>
+        )}
+
+        {/* SECURITY */}
+
+        {page === "Security" && (
+          <Security
+            user={user}
+            language={language}
+            onBack={() => setPage("Settings")}
+          />
+        )}
+
+        {/* LANGUAGE AND REGION */}
+
+        {page === "Language" && (
+          <LanguageRegion
+            user={user}
+            profile={profile}
+            language={language}
+            onBack={() => setPage("Settings")}
+            onSaved={loadData}
+          />
+        )}
+
+      </main>
+
+      {/* PREMIUM BOTTOM NAVIGATION */}
+
+      <nav className="bottom-nav">
+
+        <button
+          className={
+            page === "Home"
+              ? "bottom-nav-item active"
+              : "bottom-nav-item"
+          }
+          onClick={() => setPage("Home")}
+        >
+          <span>⌂</span>
+          <small>{tr("home")}</small>
+        </button>
+
+        <button
+          className={
+            page === "Transactions"
+              ? "bottom-nav-item active"
+              : "bottom-nav-item"
+          }
+          onClick={() => setPage("Transactions")}
+        >
+          <span>▤</span>
+          <small>{tr("history")}</small>
+        </button>
+
+        <button
+          className={
+            page === "Notifications"
+              ? "bottom-nav-item active"
+              : "bottom-nav-item"
+          }
+          onClick={() => setPage("Notifications")}
+        >
+          <span>♢</span>
+          <small>{tr("notifications")}</small>
+
+          {unreadMessageCount > 0 && (
+            <b className="nav-unread">
+              {unreadMessageCount}
+            </b>
+          )}
+        </button>
+
+        <button
+          className={
+            page === "Support"
+              ? "bottom-nav-item active"
+              : "bottom-nav-item"
+          }
+          onClick={() => setPage("Support")}
+        >
+          <span>✉</span>
+          <small>{tr("support")}</small>
+        </button>
+
+        <button
+          className={
+            page === "Settings"
+              ? "bottom-nav-item active"
+              : "bottom-nav-item"
+          }
+          onClick={() => setPage("Settings")}
+        >
+          <span>⚙</span>
+          <small>{tr("settings")}</small>
+        </button>
+
+      </nav>
 
     </div>
-
-    <button className="settings-signout"
-      onClick={() => supabase.auth.signOut()}>
-      ⇥ {tr("signOut")}
-    </button>
-
-  </div>
-)}
-{page === "Security" && (
-  <Security
-    user={user}
-    language={language} 
-    onBack={() => setPage("Settings")}
-  />
-)}
-{page === "Language" && (
-  <LanguageRegion
-    user={user}
-    profile={profile}
-    language={language}
-    onBack={() => setPage("Settings")}
-    onSaved={loadData}
-  />
-)}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </main>
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              <nav className="bottom-nav">
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      <button onClick={() => setPage("Home")}>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
- 🏠 {tr("home")}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       </button>
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                <button onClick={() => setPage("Transactions")}>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          
- ▤ {tr("history")}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             </button>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             
-<button onClick={() => setPage("Notifications")}>
-  ♢ {tr("notifications")}
-  {unreadMessageCount > 0 && (
-    <span style={{
-      marginLeft: 6,
-      background: "#c94b50",
-      color: "white",
-      borderRadius: 12,
-      padding: "2px 7px",
-      fontSize: 12,
-      fontWeight: 700
-    }}>
-      {unreadMessageCount}
-    </span>
-  )}
-</button>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <button onClick={() => setPage("Support")}>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              
-  ✉ {tr("support")}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    </button>
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              <button onClick={() => setPage("Settings")}>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        
- ⚙ {tr("settings")}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             </button>
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      </nav>
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          </div>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            );
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            }
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            // END OF WESTERN BILL APP
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            
-
+  );
+}
