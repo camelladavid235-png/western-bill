@@ -842,6 +842,44 @@ setMessage("");
             </div>
           )}
         </div>
+        {pendingReceipt && (
+  <div style={{
+    background: "#fff",
+    border: "1px solid #e5d5ad",
+    borderRadius: 18,
+    padding: 22,
+    marginBottom: 20,
+    boxShadow: "0 8px 25px rgba(10,30,60,.08)"
+  }}>
+    <h2 style={{color:"#102e56",textAlign:"center"}}>
+      Western Bill
+    </h2>
+    <h3 style={{textAlign:"center"}}>Transfer Receipt</h3>
+    <p style={{textAlign:"center",color:"#b38632",fontWeight:800}}>
+      PENDING
+    </p>
+    <hr />
+    <p>Reference: <strong>{pendingReceipt.reference}</strong></p>
+    <p>Date: {pendingReceipt.date}</p>
+    <p>Beneficiary: {pendingReceipt.beneficiary}</p>
+    <p>Country: {pendingReceipt.country}</p>
+    <p>Bank: {pendingReceipt.bank}</p>
+    <p>Payment method: {pendingReceipt.method}</p>
+    <p>Account / PIX key: {pendingReceipt.account}</p>
+    <p>Amount: <strong>{pendingReceipt.currency} {pendingReceipt.amount.toLocaleString()}</strong></p>
+    {pendingReceipt.note && <p>Note: {pendingReceipt.note}</p>}
+    <p style={{color:"#8a6827",fontSize:12}}>
+      Your transfer is awaiting administrator approval.
+    </p>
+    <button
+      type="button"
+      className="wb-primary"
+      onClick={() => setPendingReceipt(null)}
+    >
+      Done
+    </button>
+  </div>
+)}
 
         <button
           type="button"
