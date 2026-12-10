@@ -400,17 +400,19 @@ export default function App() {
                 <span className="settings-arrow">›</span>
               </button>
 
-              <div className="settings-item">
-                <span className="settings-icon">🎨</span>
-
-                <div>
-                  <strong>Appearance</strong>
-                  <p>Premium classic theme</p>
-                </div>
-              </div>
-
               <button
-                className="settings-item"
+  className="settings-item"
+  onClick={() => setPage("Appearance")}
+>
+  <span className="settings-icon">🎨</span>
+
+  <div>
+    <strong>Appearance</strong>
+    <p>Choose your preferred app theme</p>
+  </div>
+
+  <span className="settings-arrow">›</span>
+</button>
                 onClick={() => setPage("Support")}
               >
                 <span className="settings-icon">🎧</span>
