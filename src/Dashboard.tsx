@@ -67,7 +67,13 @@ const customerCountry = profile?.country;
           <div>
             <p>{greeting()}</p>
             <h1>{customerName}</h1>
-            <p>{tr("welcome")}</p>
+<p>{tr("welcome")}</p>
+
+{customerCountry && (
+  <p className="customer-country">
+    {countryFlags[customerCountry] || "🌍"} {customerCountry}
+  </p>
+)}
           </div>
         </div>
 
