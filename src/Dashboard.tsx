@@ -1,4 +1,4 @@
-
+import { t } from "./translations";
 // WESTERN BILL CUSTOMER DASHBOARD
 
 type Props = {
