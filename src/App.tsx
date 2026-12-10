@@ -354,6 +354,7 @@ language={language}
   <LanguageRegion
     user={user}
     profile={profile}
+    language={language}
     onBack={() => setPage("Settings")}
     onSaved={loadData}
   />
