@@ -1,0 +1,21 @@
+
+{
+  "id": "/western-bill/",
+  "name": "Western Bill",
+  "short_name": "Western Bill",
+  "description": "Western Bill mobile banking experience",
+  "start_url": "/western-bill/",
+  "scope": "/western-bill/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#071b35",
+  "theme_color": "#071b35",
+  "icons": [
+    {
+      "src": "/western-bill/western-bill-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
