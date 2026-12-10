@@ -1343,4 +1343,77 @@ button.settings-item:active {
   }
 }
 
+/* PREMIUM CUSTOMER BOTTOM NAVIGATION */
+
+.bottom-nav {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  padding: 10px 5px calc(10px + env(safe-area-inset-bottom));
+  background: #071b3a;
+  border-top: 1px solid #d8ad55;
+  box-shadow: 0 -5px 20px #071b3a20;
+}
+
+.bottom-nav-item {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 7px 2px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: #b9c6d9;
+  cursor: pointer;
+}
+
+.bottom-nav-item span {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.bottom-nav-item small {
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.bottom-nav-item.active {
+  color: #f1cf83;
+  background: #ffffff12;
+}
+
+.bottom-nav-item.active::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  width: 25px;
+  height: 3px;
+  border-radius: 5px;
+  background: #d8ad55;
+}
+
+.nav-unread {
+  position: absolute;
+  top: 0;
+  right: 12%;
+  min-width: 16px;
+  padding: 2px 4px;
+  border-radius: 20px;
+  background: #c94b50;
+  color: white;
+  font-size: 10px;
+}
+
+
 
