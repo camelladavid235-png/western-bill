@@ -1,19 +1,24 @@
 
 import { useState } from "react";
+import { t } from "./translations";
 
 type Props = {
   transactions: any[];
   externalRequests: any[];
+  language: string;
   onNavigate: (page: string) => void;
 };
 
 export default function History({
   transactions,
   externalRequests,
+  language,
   onNavigate
 }: Props) {
   const [selected, setSelected] = useState<any>(null);
   const [receiptType, setReceiptType] = useState("");
+
+  const tr = (key: string) => t(language, key);
 
   function formatAmount(amount: any, currency = "USD") {
     return `${currency} ${Number(amount || 0).toLocaleString(
@@ -33,12 +38,18 @@ export default function History({
     setReceiptType(type);
   }
 
+  function getStatus(status: string) {
+    if (status === "approved") return tr("successful");
+    if (status === "rejected") return tr("rejected");
+    return tr("pending");
+  }
+
   return (
     <div className="history-content">
       <div className="section-title-row">
         <div>
-          <h2>Transaction History</h2>
-          <p>Review your account activity.</p>
+          <h2>{tr("transactionHistory")}</h2>
+          <p>{tr("reviewActivity")}</p>
         </div>
       </div>
 
@@ -48,14 +59,14 @@ export default function History({
             <div className="receipt-logo">WB</div>
             <div>
               <h2>WESTERN BILL</h2>
-              <p>OFFICIAL TRANSACTION RECEIPT</p>
+              <p>{tr("officialReceipt")}</p>
             </div>
           </div>
 
           <div className="receipt-divider"></div>
 
           <div className="receipt-amount">
-            <p>TRANSACTION AMOUNT</p>
+            <p>{tr("transactionAmount")}</p>
 
             <h1>
               {formatAmount(
@@ -68,59 +79,55 @@ export default function History({
 
             <p className="status-pill">
               {receiptType === "external"
-                ? selected.status === "approved"
-                  ? "Successful"
-                  : selected.status === "rejected"
-                  ? "Rejected"
-                  : "Pending"
-                : "Successful"}
+                ? getStatus(selected.status)
+                : tr("successful")}
             </p>
           </div>
 
           <div className="receipt-details">
-            <h3>Transaction Details</h3>
+            <h3>{tr("transactionDetails")}</h3>
 
-            <p>Reference: {reference(selected)}</p>
+            <p>{tr("reference")}: {reference(selected)}</p>
 
             <p>
-              Date: {new Date(
+              {tr("date")}: {new Date(
                 selected.created_at
               ).toLocaleString()}
             </p>
 
             <p>
-              Description: {selected.description || "Transfer"}
+              {tr("description")}: {selected.description || tr("transfer")}
             </p>
 
             {receiptType === "external" && (
               <>
-                <p>Country: {selected.bank_country}</p>
-                <p>Bank: {selected.bank_name}</p>
-                <p>Beneficiary: {selected.beneficiary_name}</p>
-                <p>Account: {selected.beneficiary_account}</p>
+                <p>{tr("country")}: {selected.bank_country}</p>
+                <p>{tr("bank")}: {selected.bank_name}</p>
+                <p>{tr("beneficiary")}: {selected.beneficiary_name}</p>
+                <p>{tr("account")}: {selected.beneficiary_account}</p>
               </>
             )}
           </div>
 
           <p className="receipt-footer">
-            Thank you for banking with Western Bill.
+            {tr("thankYou")}
           </p>
 
           <button
             className="primary-button"
             onClick={() => setSelected(null)}
           >
-            Back to History
+            {tr("backToHistory")}
           </button>
         </div>
       ) : (
         <>
-          <h3>Western Bill Transfers</h3>
+          <h3>{tr("westernBillTransfers")}</h3>
 
           <div className="activity-card">
             {transactions.length === 0 ? (
               <p className="empty-state">
-                No transactions yet.
+                {tr("noTransactions")}
               </p>
             ) : (
               transactions.map((item: any) => (
@@ -136,7 +143,7 @@ export default function History({
                           String(item.transaction_type).toLowerCase().includes(type)
                         ) ? "+" : "−"}
                       </span>
-                      {" "}Transfer
+                      {" "}{tr("transfer")}
                     </strong>
 
                     <small>
@@ -148,14 +155,14 @@ export default function History({
                     <strong>{formatAmount(item.amount)}</strong>
 
                     <span className="transaction-status status-successful">
-                      Successful
+                      {tr("successful")}
                     </span>
 
                     <button
                       className="text-button"
                       onClick={() => showReceipt(item, "internal")}
                     >
-                      View receipt
+                      {tr("viewReceipt")}
                     </button>
                   </div>
                 </div>
@@ -163,12 +170,12 @@ export default function History({
             )}
           </div>
 
-          <h3>External Transfer Requests</h3>
+          <h3>{tr("externalTransferRequests")}</h3>
 
           <div className="activity-card">
             {externalRequests.length === 0 ? (
               <p className="empty-state">
-                No external requests yet.
+                {tr("noExternalRequests")}
               </p>
             ) : (
               externalRequests.map((item: any) => (
@@ -193,18 +200,14 @@ export default function History({
                         ? "status-rejected"
                         : "status-pending"
                     }`}>
-                      {item.status === "approved"
-                        ? "Successful"
-                        : item.status === "rejected"
-                        ? "Rejected"
-                        : "Pending"}
+                      {getStatus(item.status)}
                     </span>
 
                     <button
                       className="text-button"
                       onClick={() => showReceipt(item, "external")}
                     >
-                      View receipt
+                      {tr("viewReceipt")}
                     </button>
                   </div>
                 </div>
@@ -218,7 +221,7 @@ export default function History({
         className="text-button"
         onClick={() => onNavigate("Home")}
       >
-        Back to Home
+        {tr("backToHome")}
       </button>
     </div>
   );
