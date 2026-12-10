@@ -16,6 +16,7 @@ import Notifications from "./Notifications";
 import Security from "./Security";
 import LanguageRegion from "./LanguageRegion";
 import { t } from "./translations";
+import { loadExchangeRates } from "./currency";
 
 export default function App() {
   const [user, setUser] = useState<any>(null);
@@ -23,6 +24,14 @@ export default function App() {
       const [newPassword, setNewPassword] = useState("");
 
         const [profile, setProfile] = useState<any>(null);
+        const [exchangeRates, setExchangeRates] =
+  useState<Record<string, number> | null>(null);
+
+useEffect(() => {
+  loadExchangeRates()
+    .then(setExchangeRates)
+    .catch(error => console.error("Currency rates:", error));
+}, []);
         const language = profile?.language || "English";
 const tr = (key: string) => t(language, key);
           const [transactions, setTransactions] = useState<any[]>([]);
