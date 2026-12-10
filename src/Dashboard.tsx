@@ -2,8 +2,6 @@
 import { t } from "./translations";
 import { formatCurrency } from "./currency";
 
-// WESTERN BILL CUSTOMER DASHBOARD
-
 type Props = {
   user: any;
   profile: any;
@@ -25,24 +23,22 @@ export default function Dashboard({
 }: Props) {
   const tr = (key: string) => t(language, key);
 
-  function greeting() {
-    const hour = new Date().getHours();
+  const hour = new Date().getHours();
 
-    if (hour < 5 || hour >= 21) return tr("goodNight");
-    if (hour < 12) return tr("goodMorning");
-    if (hour < 17) return tr("goodAfternoon");
-    return tr("goodEvening");
-  }
+  const greeting =
+    hour < 5 || hour >= 21
+      ? tr("goodNight")
+      : hour < 12
+      ? tr("goodMorning")
+      : hour < 17
+      ? tr("goodAfternoon")
+      : tr("goodEvening");
 
-  const customerName =
-    profile?.full_name || user?.email || "Customer";
+  const name = profile?.full_name || user?.email || "Customer";
+  const initials = name.charAt(0).toUpperCase();
+  const customerCountry = country || profile?.country;
 
-  const initials = customerName.charAt(0).toUpperCase();
-
-  const accountStatus =
-    profile?.account_status || "Active";
-
-  const countryFlags: Record<string, string> = {
+  const flags: Record<string, string> = {
     Nigeria: "🇳🇬",
     Brazil: "🇧🇷",
     USA: "🇺🇸",
@@ -57,43 +53,36 @@ export default function Dashboard({
     Angola: "🇦🇴"
   };
 
-  const customerCountry = country || profile?.country;
+  const status = profile?.account_status || "Active";
 
   return (
     <div className="dashboard-content">
 
-      {/* CUSTOMER PROFILE */}
-
-      <div className="welcome-row">
+      <div className="dashboard-welcome">
         <div className="profile-heading">
-          <div className="profile-avatar">
-            {initials}
-          </div>
-
+          <div className="profile-avatar">{initials}</div>
           <div>
-            <p>{greeting()}</p>
-            <h1>{customerName}</h1>
-            <p>{tr("welcome")}</p>
-
-            {customerCountry && (
-              <p className="customer-country">
-                {countryFlags[customerCountry] || "🌍"} {customerCountry}
-              </p>
-            )}
+            <p>{greeting}</p>
+            <h1>{name}</h1>
+            <small>
+              {flags[customerCountry || ""] || "🌍"}{" "}
+              {customerCountry || ""}
+            </small>
           </div>
         </div>
 
         <span className="status-pill">
-          {accountStatus.toLowerCase() === "active"
+          {status.toLowerCase() === "active"
             ? tr("active")
-            : accountStatus}
+            : status}
         </span>
       </div>
 
-      {/* ACCOUNT BALANCE */}
-
-      <div className="balance-card">
-        <p>{tr("availableBalance")}</p>
+      <div className="premium-balance-card">
+        <div className="balance-top">
+          <span>{tr("availableBalance")}</span>
+          <span className="balance-chip">WB WALLET</span>
+        </div>
 
         <h1>
           {formatCurrency(
@@ -103,126 +92,113 @@ export default function Dashboard({
           )}
         </h1>
 
-        <div className="account-details">
-
-          <span>{tr("accountHolder")}</span>
-          <strong>{customerName}</strong>
-
-          {customerCountry && (
-            <>
-              <span>{tr("country")}</span>
-              <strong>
-                {countryFlags[customerCountry] || "🌍"} {customerCountry}
-              </strong>
-            </>
-          )}
-
-          <span>{tr("accountNumber")}</span>
-          <strong>
-            {profile?.account_number || "Loading..."}
-          </strong>
-
-          <span>{tr("accountStatus")}</span>
-          <strong>
-            {accountStatus.toLowerCase() === "active"
-              ? tr("active")
-              : accountStatus}
-          </strong>
-
+        <div className="balance-bottom">
+          <div>
+            <small>{tr("accountHolder")}</small>
+            <strong>{name}</strong>
+          </div>
+          <div>
+            <small>{tr("accountNumber")}</small>
+            <strong>{profile?.account_number || "Loading..."}</strong>
+          </div>
         </div>
       </div>
 
-      {/* QUICK SERVICES */}
+      <div className="dashboard-action-row">
+        <button onClick={() => onNavigate("Internal Transfer")}>
+          <span>↗</span>
+          {tr("transfer")}
+        </button>
 
-      <h3 className="section-heading">
-        {tr("quickServices")}
-      </h3>
+        <button onClick={() => onNavigate("Transactions")}>
+          <span>▤</span>
+          {tr("transactions")}
+        </button>
 
-      <div className="service-grid">
+        <button onClick={() => onNavigate("Support")}>
+          <span>✉</span>
+          {tr("support")}
+        </button>
+      </div>
+
+      <div className="dashboard-section-heading">
+        <h3>{tr("quickServices")}</h3>
+      </div>
+
+      <div className="premium-service-grid">
 
         <button onClick={() => onNavigate("Internal Transfer")}>
-          <span className="service-icon">↗</span>
+          <span className="premium-service-icon">↗</span>
           <strong>{tr("transfer")}</strong>
           <small>{tr("sendMoney")}</small>
         </button>
 
-        <button onClick={() => onNavigate("Transactions")}>
-          <span className="service-icon">▤</span>
-          <strong>{tr("transactions")}</strong>
-          <small>{tr("viewActivity")}</small>
-        </button>
-
         <button onClick={() => onNavigate("External Transfer")}>
-          <span className="service-icon">⌁</span>
+          <span className="premium-service-icon">⌁</span>
           <strong>{tr("bankTransfer")}</strong>
           <small>{tr("otherBanks")}</small>
         </button>
 
-        <button onClick={() => onNavigate("Support")}>
-          <span className="service-icon">✉</span>
-          <strong>{tr("support")}</strong>
-          <small>{tr("getAssistance")}</small>
+        <button onClick={() => onNavigate("Transactions")}>
+          <span className="premium-service-icon">▤</span>
+          <strong>{tr("transactions")}</strong>
+          <small>{tr("viewActivity")}</small>
         </button>
-
-      </div>
-
-      {/* ACCOUNT UPDATES */}
-
-      <div className="section-title-row">
-        <h3>{tr("accountUpdates")}</h3>
 
         <button onClick={() => onNavigate("Notifications")}>
-          {tr("viewNotifications")} →
+          <span className="premium-service-icon">♢</span>
+          <strong>{tr("viewNotifications")}</strong>
+          <small>{tr("accountUpdates")}</small>
         </button>
+
       </div>
 
-      {/* RECENT ACTIVITY */}
-
-      <div className="section-title-row">
+      <div className="dashboard-section-heading">
         <h3>{tr("recentActivity")}</h3>
-
         <button onClick={() => onNavigate("Transactions")}>
-          {tr("viewAll")}
+          {tr("viewAll")} →
         </button>
       </div>
 
-      <div className="activity-card">
-
+      <div className="premium-activity-card">
         {transactions.length === 0 ? (
           <p className="empty-state">
             {tr("noTransactions")}
           </p>
         ) : (
-
           transactions.slice(0, 5).map((item: any) => (
+            <div className="premium-activity-row" key={item.id}>
+              <div className="activity-symbol">
+                {String(item.transaction_type).toLowerCase().includes("credit")
+                  ? "+"
+                  : "↗"}
+              </div>
 
-            <div className="activity-row" key={item.id}>
-
-              <div>
-                <strong>{item.transaction_type}</strong>
-
+              <div className="activity-description">
+                <strong>{tr("transfer")}</strong>
                 <small>
-                  {new Date(
-                    item.created_at
-                  ).toLocaleDateString()}
+                  {new Date(item.created_at).toLocaleDateString()}
                 </small>
               </div>
 
-              <strong>
+              <strong className="activity-amount">
                 {formatCurrency(
                   Number(item.amount),
                   customerCountry,
                   exchangeRates
                 )}
               </strong>
-
             </div>
-
           ))
-
         )}
-
       </div>
+
+      <button
+        className="dashboard-support-link"
+        onClick={() => onNavigate("Support")}
+      >
+        Need assistance? Contact Western Bill Support →
+      </button>
 
     </div>
   );
