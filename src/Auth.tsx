@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { supabase } from "./supabase";
 import { t } from "./translations";
@@ -64,15 +63,16 @@ export default function Auth() {
         });
 
       if (error) {
-  setMessage(error.message);
-} else {
-  const { error: alertError } =
-    await supabase.functions.invoke("send-admin-alert");
+        setMessage(error.message);
+      } else {
+        const { error: alertError } =
+          await supabase.functions.invoke("send-admin-alert");
 
-  if (alertError) {
-    console.error("Login alert failed:", alertError.message);
-  }
-}
+        if (alertError) {
+          console.error("Login alert failed:", alertError.message);
+        }
+      }
+    }
 
     setBusy(false);
   }
