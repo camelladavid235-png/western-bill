@@ -294,7 +294,7 @@ setNotifications(notificationData || []);
 >
   <span className="settings-icon">🌐</span>
   <div>
-    <strong>Language & Region</strong>
+    <strong>{tr("languageRegion")}</strong>
     <p>
       {profile?.country || "Select country"} · {profile?.language || "Select language"}
     </p>
