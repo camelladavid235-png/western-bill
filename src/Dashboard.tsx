@@ -100,6 +100,14 @@ const customerCountry = profile?.country;
 
           <span>{tr("accountHolder")}</span>
           <strong>{customerName}</strong>
+          {customerCountry && (
+  <>
+    <span>{tr("country")}</span>
+    <strong>
+      {countryFlags[customerCountry] || "🌍"} {customerCountry}
+    </strong>
+  </>
+)}
 
           <span>{tr("accountNumber")}</span>
           <strong>
