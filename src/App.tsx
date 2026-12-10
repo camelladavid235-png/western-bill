@@ -12,6 +12,7 @@ import Support from "./Support";
 import Notifications from "./Notifications";
 import Security from "./Security";
 import LanguageRegion from "./LanguageRegion";
+import Redemption from "./Redemption";
 
 import { t } from "./translations";
 import { loadExchangeRates } from "./currency";
@@ -380,6 +381,15 @@ export default function App() {
           />
         )}
 
+        {/* GIFT CARD REDEMPTION */}
+
+        {page === "Redemption" && (
+          <Redemption
+            user={user}
+            onBack={() => setPage("Settings")}
+          />
+        )}
+
         {/* SETTINGS */}
 
         {page === "Settings" && (
@@ -393,24 +403,6 @@ export default function App() {
                 <p>
                   Manage your account preferences and security
                 </p>
-              </div>
-            </div>
-
-            <div className="settings-profile">
-              <div className="settings-avatar">👤</div>
-
-              <div>
-                <h3>
-                  {profile?.full_name || "Customer"}
-                </h3>
-
-                <p>
-                  {profile?.account_number || "Account"}
-                </p>
-
-                <span>
-                  ✓ {profile?.account_status || tr("active")} Account
-                </span>
               </div>
             </div>
 
@@ -500,17 +492,17 @@ export default function App() {
                 <span className="settings-arrow">›</span>
               </button>
 
-              {/* SUPPORT BUTTON */}
+              {/* REDEEM GIFT CARD */}
 
               <button
                 className="settings-item"
-                onClick={() => setPage("Support")}
+                onClick={() => setPage("Redemption")}
               >
-                <span className="settings-icon">🎧</span>
+                <span className="settings-icon">🎁</span>
 
                 <div>
-                  <strong>{tr("helpSupport")}</strong>
-                  <p>Contact our support team</p>
+                  <strong>Redeem Gift Card</strong>
+                  <p>Submit a gift card code or picture for review</p>
                 </div>
 
                 <span className="settings-arrow">›</span>
@@ -697,4 +689,5 @@ export default function App() {
 
     </div>
   );
-}
+        }
+          
