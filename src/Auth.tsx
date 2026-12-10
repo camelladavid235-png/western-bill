@@ -41,7 +41,7 @@ export default function Auth() {
     }
 
     if (!password) {
-      setMessage("Please enter your password.");
+      setMessage(tr("passwordRequired"));
       setBusy(false);
       return;
     }
