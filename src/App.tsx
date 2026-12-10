@@ -30,24 +30,29 @@ export default function App() {
   const [notifications, setNotifications] = useState<any[]>([]);
 
   const [page, setPage] = useState("Home");
+
   const [appearance, setAppearance] = useState(
-  () => localStorage.getItem("westernBillAppearance") || "system"
-);
+    () => localStorage.getItem("westernBillAppearance") || "system"
+  );
+
   const [loading, setLoading] = useState(true);
 
   const language = profile?.language || "English";
   const tr = (key: string) => t(language, key);
+
+  // APPLY APPEARANCE
+
   useEffect(() => {
-  const isDark =
-    appearance === "dark" ||
-    (appearance === "system" &&
-      window.matchMedia("(prefers-color-scheme: dark)").matches);
+    const isDark =
+      appearance === "dark" ||
+      (appearance === "system" &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches);
 
-  document.documentElement.dataset.theme =
-    isDark ? "dark" : "light";
+    document.documentElement.dataset.theme =
+      isDark ? "dark" : "light";
 
-  localStorage.setItem("westernBillAppearance", appearance);
-}, [appearance]);
+    localStorage.setItem("westernBillAppearance", appearance);
+  }, [appearance]);
 
   const unreadMessageCount = notifications.filter(
     item =>
@@ -400,19 +405,26 @@ export default function App() {
                 <span className="settings-arrow">›</span>
               </button>
 
+              {/* APPEARANCE BUTTON */}
+
               <button
-  className="settings-item"
-  onClick={() => setPage("Appearance")}
->
-  <span className="settings-icon">🎨</span>
+                className="settings-item"
+                onClick={() => setPage("Appearance")}
+              >
+                <span className="settings-icon">🎨</span>
 
-  <div>
-    <strong>Appearance</strong>
-    <p>Choose your preferred app theme</p>
-  </div>
+                <div>
+                  <strong>Appearance</strong>
+                  <p>Choose your preferred app theme</p>
+                </div>
 
-  <span className="settings-arrow">›</span>
-</button>
+                <span className="settings-arrow">›</span>
+              </button>
+
+              {/* SUPPORT BUTTON */}
+
+              <button
+                className="settings-item"
                 onClick={() => setPage("Support")}
               >
                 <span className="settings-icon">🎧</span>
@@ -467,62 +479,69 @@ export default function App() {
             onSaved={loadData}
           />
         )}
-       
-{page === "Appearance" && (
-  <div className="settings-page">
-    <h2>Appearance</h2>
-    <p>Choose how Western Bill looks on your device.</p>
 
-    <div className="settings-list">
+        {/* APPEARANCE PAGE */}
 
-      <button
-        className="settings-item"
-        onClick={() => setAppearance("light")}
-      >
-        <span className="settings-icon">☀️</span>
-        <div>
-          <strong>Light Mode</strong>
-          <p>Bright background and white cards</p>
-        </div>
-        {appearance === "light" && <strong>✓</strong>}
-      </button>
+        {page === "Appearance" && (
+          <div className="settings-page">
+            <h2>Appearance</h2>
+            <p>Choose how Western Bill looks on your device.</p>
 
-      <button
-        className="settings-item"
-        onClick={() => setAppearance("dark")}
-      >
-        <span className="settings-icon">🌙</span>
-        <div>
-          <strong>Dark Mode</strong>
-          <p>Dark background for comfortable viewing</p>
-        </div>
-        {appearance === "dark" && <strong>✓</strong>}
-      </button>
+            <div className="settings-list">
 
-      <button
-        className="settings-item"
-        onClick={() => setAppearance("system")}
-      >
-        <span className="settings-icon">📱</span>
-        <div>
-          <strong>System Default</strong>
-          <p>Follow your device appearance</p>
-        </div>
-        {appearance === "system" && <strong>✓</strong>}
-      </button>
+              <button
+                className="settings-item"
+                onClick={() => setAppearance("light")}
+              >
+                <span className="settings-icon">☀️</span>
 
-    </div>
+                <div>
+                  <strong>Light Mode</strong>
+                  <p>Bright background and white cards</p>
+                </div>
 
-    <button
-      className="settings-signout"
-      onClick={() => setPage("Settings")}
-    >
-      Back to Settings
-    </button>
-  </div>
-)}
+                {appearance === "light" && <strong>✓</strong>}
+              </button>
 
- 
+              <button
+                className="settings-item"
+                onClick={() => setAppearance("dark")}
+              >
+                <span className="settings-icon">🌙</span>
+
+                <div>
+                  <strong>Dark Mode</strong>
+                  <p>Dark background for comfortable viewing</p>
+                </div>
+
+                {appearance === "dark" && <strong>✓</strong>}
+              </button>
+
+              <button
+                className="settings-item"
+                onClick={() => setAppearance("system")}
+              >
+                <span className="settings-icon">📱</span>
+
+                <div>
+                  <strong>System Default</strong>
+                  <p>Follow your device appearance</p>
+                </div>
+
+                {appearance === "system" && <strong>✓</strong>}
+              </button>
+
+            </div>
+
+            <button
+              className="settings-signout"
+              onClick={() => setPage("Settings")}
+            >
+              Back to Settings
+            </button>
+          </div>
+        )}
+
       </main>
 
       {/* PREMIUM BOTTOM NAVIGATION */}
