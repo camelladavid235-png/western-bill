@@ -346,6 +346,7 @@ language={language}
 {page === "Security" && (
   <Security
     user={user}
+    language={language} 
     onBack={() => setPage("Settings")}
   />
 )}
