@@ -146,7 +146,6 @@ viewAll: "Ver tudo"
     recipient: "Destinataire",
     note: "Note",
     date: "Date",
-    status: "Statut"
     status: "Statut",
 welcome: "Bienvenue sur Western Bill.",
 accountHolder: "TITULAIRE DU COMPTE",
