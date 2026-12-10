@@ -282,7 +282,7 @@ setNotifications(notificationData || []);
         onClick={() => setPage("Notifications")}>
         <span className="settings-icon">🔔</span>
         <div>
-          <strong>Notifications</strong>
+          <strong>{tr("notifications")}</strong>
           <p>View your account updates</p>
         </div>
         <span className="settings-arrow">›</span>
