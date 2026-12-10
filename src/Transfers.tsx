@@ -725,6 +725,8 @@ export default function Transfers({
               onChange={e => setAccountName(e.target.value)}
               placeholder="Enter beneficiary name"
             />
+          </div>
+        )}
 
         {!external && (
           <div className="wb-card">
