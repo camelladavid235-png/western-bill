@@ -272,7 +272,7 @@ setNotifications(notificationData || []);
 >
   <span className="settings-icon">🛡️</span>
   <div>
-    <strong>Security & Privacy</strong>
+    <strong>{tr("securityPrivacy")}</strong>
     <p>Manage your password and account security</p>
   </div>
   <span className="settings-arrow">›</span>
