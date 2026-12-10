@@ -30,6 +30,9 @@ export default function App() {
   const [notifications, setNotifications] = useState<any[]>([]);
 
   const [page, setPage] = useState("Home");
+  const [appearance, setAppearance] = useState(
+  () => localStorage.getItem("westernBillAppearance") || "system"
+);
   const [loading, setLoading] = useState(true);
 
   const language = profile?.language || "English";
