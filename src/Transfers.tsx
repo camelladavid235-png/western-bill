@@ -868,9 +868,7 @@ setMessage("");
     <p>Account / PIX key: {pendingReceipt.account}</p>
     <p>Amount: <strong>{pendingReceipt.currency} {pendingReceipt.amount.toLocaleString()}</strong></p>
     {pendingReceipt.note && <p>Note: {pendingReceipt.note}</p>}
-    <p style={{color:"#8a6827",fontSize:12}}>
-      Your transfer is awaiting administrator approval.
-    </p>
+   
     <button
       type="button"
       className="wb-primary"
