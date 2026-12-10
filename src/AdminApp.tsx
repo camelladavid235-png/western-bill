@@ -548,13 +548,14 @@ async function sendCustomerMessage() {
 }}>
   {[
     "Overview",
-    "Customers",
-    "Transfers",
-    "Transactions",
-    "Activity Log",
-    "Notifications",
-    "Messages",
-    "Settings"
+"Customers",
+"Transfers",
+"Gift Card Redemptions",
+"Transactions",
+"Activity Log",
+"Notifications",
+"Messages",
+"Settings"
   ].map(section => (
     <button
       key={section}
