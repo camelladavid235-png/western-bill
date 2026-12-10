@@ -161,7 +161,7 @@ export default function Auth() {
           onClick={submit}
         >
           {busy
-            ? tr("saving")
+            ? tr("pleaseWait")
             : forgot
             ? tr("sendResetEmail")
             : signup
