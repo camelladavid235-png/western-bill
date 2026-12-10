@@ -1414,6 +1414,25 @@ button.settings-item:active {
   color: white;
   font-size: 10px;
 }
+/* FIX BOTTOM NAVIGATION TEXT VISIBILITY */
+
+.bottom-nav button.bottom-nav-item {
+  color: #b9c6d9 !important;
+  background: transparent;
+}
+
+.bottom-nav button.bottom-nav-item small,
+.bottom-nav button.bottom-nav-item span {
+  color: inherit !important;
+  display: block;
+  visibility: visible;
+  opacity: 1;
+}
+
+.bottom-nav button.bottom-nav-item.active {
+  color: #f1cf83 !important;
+  background: #ffffff12;
+}
 
 
 
