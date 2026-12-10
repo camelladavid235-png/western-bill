@@ -992,6 +992,7 @@ export default function Transfers({
         </button>
 
         
+      
       {!external && (
         <div className="wb-card">
           <div className="wb-card-title">
@@ -1062,7 +1063,6 @@ export default function Transfers({
           Back to Home
         </button>
       </div>
-
     </div>
   );
 }
