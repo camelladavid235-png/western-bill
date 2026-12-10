@@ -314,7 +314,7 @@ setNotifications(notificationData || []);
         onClick={() => setPage("Support")}>
         <span className="settings-icon">🎧</span>
         <div>
-          <strong>Help & Support</strong>
+          <strong>{tr("helpSupport")}</strong>
           <p>Contact our support team</p>
         </div>
         <span className="settings-arrow">›</span>
