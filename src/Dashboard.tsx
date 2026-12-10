@@ -21,10 +21,10 @@ type Props = {
                   function greeting() {
                       const hour = new Date().getHours();
 
-                          if (hour < 5 || hour >= 21) return "Good night";
-                              if (hour < 12) return "Good morning";
-                                  if (hour < 17) return "Good afternoon";
-                                      return "Good evening";
+                          if (hour < 5 || hour >= 21) return tr("goodNight");
+if (hour < 12) return tr("goodMorning");
+if (hour < 17) return tr("goodAfternoon");
+return tr("goodEvening");
                                         }
 
                                           const customerName =
