@@ -166,7 +166,14 @@ externalTransferUpdate: "Atualização de transferência externa",
 approved: "Aprovada",
 pendingReview: "Aguardando análise",
 importantUpdates: "Atualizações importantes sobre a sua conta Western Bill.",
-noNotifications: "Ainda não tem notificações."
+noNotifications: "Ainda não tem notificações.",
+supportIntro: "A nossa equipa de suporte está disponível para ajudar com a sua conta Western Bill.",
+whatsappSupport: "Suporte por WhatsApp",
+whatsappMessage: "Converse diretamente com a nossa equipa de suporte.",
+contactWhatsApp: "Contactar pelo WhatsApp",
+telegramSupport: "Suporte por Telegram",
+telegramMessage: "Envie uma mensagem à nossa equipa pelo Telegram.",
+contactTelegram: "Contactar pelo Telegram"
   },
 
   French: {
