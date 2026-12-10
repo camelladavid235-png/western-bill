@@ -835,11 +835,7 @@ export default function Transfers({
         </div>
 
         {external && (
-          <div className="wb-hint">
-            External transfer requests are submitted for
-            administrator review. No actual bank transfer is
-            performed by this demo application.
-          </div>
+          
         )}
 
         <button
