@@ -5,6 +5,7 @@ type Props = {
   user: any;
     profile: any;
       transactions: any[];
+       language: string;
         onNavigate: (page: string) => void;
         };
 
