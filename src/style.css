@@ -1059,3 +1059,288 @@ button.settings-item:active {
   opacity: .6;
 }
 
+/* WESTERN BILL PREMIUM HOME DASHBOARD */
+
+.dashboard-content {
+  max-width: 1100px;
+  margin: auto;
+  padding: 22px 16px 100px;
+}
+
+.dashboard-welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.dashboard-welcome .profile-heading {
+  gap: 14px;
+}
+
+.dashboard-welcome h1 {
+  margin: 4px 0;
+  font-size: 23px;
+  color: #071b3a;
+}
+
+.dashboard-welcome p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.dashboard-welcome small {
+  color: #64748b;
+}
+
+.premium-balance-card {
+  padding: 25px;
+  border: 1px solid #d8ad55;
+  border-radius: 22px;
+  color: white;
+  background: linear-gradient(135deg,#061630,#123d70);
+  box-shadow: 0 12px 28px #071b3a25;
+}
+
+.balance-top,
+.balance-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.balance-top {
+  color: #dce6f5;
+  font-size: 13px;
+}
+
+.balance-chip {
+  padding: 6px 10px;
+  border: 1px solid #d8ad55;
+  border-radius: 20px;
+  color: #f1cf83;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.premium-balance-card h1 {
+  margin: 22px 0 30px;
+  color: #f1cf83;
+  font-size: clamp(27px, 6vw, 38px);
+  overflow-wrap: anywhere;
+}
+
+.balance-bottom {
+  padding-top: 17px;
+  border-top: 1px solid #ffffff35;
+}
+
+.balance-bottom div {
+  min-width: 0;
+}
+
+.balance-bottom small,
+.balance-bottom strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.balance-bottom small {
+  margin-bottom: 7px;
+  color: #c9d4e4;
+  font-size: 10px;
+}
+
+.balance-bottom strong {
+  font-size: 12px;
+  color: white;
+}
+
+.dashboard-action-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 20px 0 28px;
+}
+
+.dashboard-action-row button {
+  padding: 15px 5px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: white;
+  color: #071b3a;
+  font-weight: 800;
+  box-shadow: 0 5px 15px #071b3a0d;
+}
+
+.dashboard-action-row button span {
+  display: block;
+  margin-bottom: 7px;
+  color: #b58a36;
+  font-size: 23px;
+}
+
+.dashboard-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 26px 0 15px;
+}
+
+.dashboard-section-heading h3 {
+  margin: 0;
+  color: #071b3a;
+  font-size: 18px;
+}
+
+.dashboard-section-heading button {
+  border: none;
+  background: transparent;
+  color: #987126;
+  font-weight: 800;
+}
+
+.premium-service-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 13px;
+}
+
+.premium-service-grid button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 125px;
+  padding: 17px;
+  border: 1px solid #e2e8f0;
+  border-radius: 17px;
+  background: white;
+  text-align: left;
+  box-shadow: 0 6px 18px #071b3a0c;
+}
+
+.premium-service-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 12px;
+  border-radius: 13px;
+  background: #f7f0df;
+  color: #9b762f;
+  font-size: 23px;
+}
+
+.premium-service-grid strong {
+  color: #071b3a;
+  font-size: 14px;
+}
+
+.premium-service-grid small {
+  margin-top: 5px;
+  color: #718096;
+  font-size: 11px;
+}
+
+.premium-activity-card {
+  padding: 5px 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  background: white;
+  box-shadow: 0 6px 18px #071b3a0c;
+}
+
+.premium-activity-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 0;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.premium-activity-row:last-child {
+  border-bottom: none;
+}
+
+.activity-symbol {
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #edf3ff;
+  color: #123d70;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.activity-description {
+  flex: 1;
+  min-width: 0;
+}
+
+.activity-description strong,
+.activity-description small {
+  display: block;
+}
+
+.activity-description strong {
+  color: #071b3a;
+  font-size: 13px;
+}
+
+.activity-description small {
+  margin-top: 5px;
+  color: #718096;
+  font-size: 11px;
+}
+
+.activity-amount {
+  color: #071b3a;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.dashboard-support-link {
+  width: 100%;
+  margin-top: 20px;
+  padding: 16px;
+  border: 1px solid #d8ad55;
+  border-radius: 13px;
+  background: #071b3a;
+  color: #f1cf83;
+  font-weight: 700;
+}
+
+@media (min-width: 700px) {
+  .premium-service-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .dashboard-content {
+    padding-top: 30px;
+  }
+}
+
+@media (max-width: 380px) {
+  .dashboard-welcome h1 {
+    font-size: 19px;
+  }
+
+  .premium-balance-card {
+    padding: 19px;
+  }
+
+  .balance-bottom {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+
