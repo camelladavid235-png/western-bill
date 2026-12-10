@@ -25,7 +25,11 @@ export default function History({
 
   const tr = (key: string) => t(language, key);
 
-  function formatAmount(amount: any, type = "internal", currency = "USD") {
+  function formatAmount(
+    amount: any,
+    type = "internal",
+    currency = "USD"
+  ) {
     if (type === "internal") {
       return formatCurrency(
         Number(amount || 0),
@@ -41,6 +45,8 @@ export default function History({
   }
 
   function reference(item: any) {
+    if (item.reference) return item.reference;
+
     return `WB-${String(item.id || "NEW")
       .slice(0, 8)
       .toUpperCase()}`;
@@ -52,8 +58,14 @@ export default function History({
   }
 
   function getStatus(status: string) {
-    if (status === "approved") return tr("successful");
-    if (status === "rejected") return tr("rejected");
+    if (status === "approved" || status === "successful") {
+      return tr("successful");
+    }
+
+    if (status === "rejected") {
+      return tr("rejected");
+    }
+
     return tr("pending");
   }
 
@@ -70,6 +82,7 @@ export default function History({
         <div className="receipt-card premium-receipt">
           <div className="receipt-brand">
             <div className="receipt-logo">WB</div>
+
             <div>
               <h2>WESTERN BILL</h2>
               <p>{tr("officialReceipt")}</p>
@@ -99,24 +112,64 @@ export default function History({
           <div className="receipt-details">
             <h3>{tr("transactionDetails")}</h3>
 
-            <p>{tr("reference")}: {reference(selected)}</p>
-
             <p>
-              {tr("date")}: {new Date(
-                selected.created_at
-              ).toLocaleString()}
+              {tr("reference")}: {reference(selected)}
             </p>
 
             <p>
-              {tr("description")}: {selected.description || tr("transfer")}
+              {tr("date")}:{" "}
+              {new Date(selected.created_at).toLocaleString()}
+            </p>
+
+            {receiptType === "internal" && (
+              <>
+                <div className="receipt-divider"></div>
+
+                <h3>Transfer Information</h3>
+
+                <p>
+                  Sender: {selected.sender_name || "Not available"}
+                </p>
+
+                <p>
+                  Sender Account:{" "}
+                  {selected.sender_account || "Not available"}
+                </p>
+
+                <p>
+                  {tr("recipient")}:{" "}
+                  {selected.recipient_name || "Not available"}
+                </p>
+
+                <p>
+                  Recipient Account:{" "}
+                  {selected.recipient_account || "Not available"}
+                </p>
+              </>
+            )}
+
+            <p>
+              {tr("description")}:{" "}
+              {selected.description || tr("transfer")}
             </p>
 
             {receiptType === "external" && (
               <>
-                <p>{tr("country")}: {selected.bank_country}</p>
-                <p>{tr("bank")}: {selected.bank_name}</p>
-                <p>{tr("beneficiary")}: {selected.beneficiary_name}</p>
-                <p>{tr("account")}: {selected.beneficiary_account}</p>
+                <p>
+                  {tr("country")}: {selected.bank_country}
+                </p>
+
+                <p>
+                  {tr("bank")}: {selected.bank_name}
+                </p>
+
+                <p>
+                  {tr("beneficiary")}: {selected.beneficiary_name}
+                </p>
+
+                <p>
+                  {tr("account")}: {selected.beneficiary_account}
+                </p>
               </>
             )}
           </div>
@@ -148,12 +201,20 @@ export default function History({
                     <strong>
                       <span className={
                         ["credit", "deposit", "received"].some(type =>
-                          String(item.transaction_type).toLowerCase().includes(type)
-                        ) ? "credit-icon" : "debit-icon"
+                          String(item.transaction_type)
+                            .toLowerCase()
+                            .includes(type)
+                        )
+                          ? "credit-icon"
+                          : "debit-icon"
                       }>
                         {["credit", "deposit", "received"].some(type =>
-                          String(item.transaction_type).toLowerCase().includes(type)
-                        ) ? "+" : "−"}
+                          String(item.transaction_type)
+                            .toLowerCase()
+                            .includes(type)
+                        )
+                          ? "+"
+                          : "−"}
                       </span>
                       {" "}{tr("transfer")}
                     </strong>
@@ -174,7 +235,9 @@ export default function History({
 
                     <button
                       className="text-button"
-                      onClick={() => showReceipt(item, "internal")}
+                      onClick={() =>
+                        showReceipt(item, "internal")
+                      }
                     >
                       {tr("viewReceipt")}
                     </button>
@@ -223,7 +286,9 @@ export default function History({
 
                     <button
                       className="text-button"
-                      onClick={() => showReceipt(item, "external")}
+                      onClick={() =>
+                        showReceipt(item, "external")
+                      }
                     >
                       {tr("viewReceipt")}
                     </button>
