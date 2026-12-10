@@ -223,6 +223,7 @@ language={language}
     transactions={transactions}
     externalRequests={externalRequests}
     notifications={notifications}
+    language={language}
     onMarkRead={async (id: string) => {
       const { data } = await supabase.auth.getUser();
 
