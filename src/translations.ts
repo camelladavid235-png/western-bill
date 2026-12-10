@@ -39,6 +39,19 @@ const translations: Record<string, Record<string, string>> = {
     note: "Note",
     date: "Date",
     status: "Status"
+    welcome: "Welcome to Western Bill.",
+accountHolder: "ACCOUNT HOLDER",
+quickServices: "Quick Services",
+transfer: "Transfer",
+sendMoney: "Send money",
+viewActivity: "View activity",
+bankTransfer: "Bank Transfer",
+otherBanks: "Other banks",
+getAssistance: "Get assistance",
+accountUpdates: "Account Updates",
+viewNotifications: "View Notifications",
+recentActivity: "Recent Activity",
+viewAll: "View all"
   },
 
   Portuguese: {
