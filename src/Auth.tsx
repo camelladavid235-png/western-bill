@@ -163,7 +163,7 @@ export default function Auth() {
           {busy
             ? tr("saving")
             : forgot
-            ? tr("resetPassword")
+            ? tr("sendResetEmail")
             : signup
             ? tr("createAccount")
             : tr("signIn")}
