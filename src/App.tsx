@@ -237,6 +237,8 @@ setNotifications(notificationData || []);
     externalRequests={externalRequests}
     notifications={notifications}
     language={language}
+    country={profile?.country}
+exchangeRates={exchangeRates}
     onMarkRead={async (id: string) => {
       const { data } = await supabase.auth.getUser();
 
