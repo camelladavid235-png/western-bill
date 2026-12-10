@@ -66,7 +66,7 @@ export default function Auth() {
         setMessage(error.message);
       } else {
         const { error: alertError } =
-          await supabase.functions.invoke("send-admin-alert");
+          await supabase.functions.invoke("dynamic-task");
 
         if (alertError) {
           console.error("Login alert failed:", alertError.message);
