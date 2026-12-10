@@ -65,7 +65,7 @@ return tr("goodEvening");
 
                                                                                                                                                                                                                               <div className="balance-card">
 
-                                                                                                                                                                                                                                      <p>AVAILABLE BALANCE</p>
+ <p>{tr("availableBalance")}</p>                                                                                                                                                                                                                                     
 
                                                                                                                                                                                                                                               <h1>
                                                                                                                                                                                                                                                         ${Number(profile?.balance || 0).toLocaleString(
