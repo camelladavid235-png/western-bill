@@ -397,7 +397,23 @@ whatsappMessage: "Chatea directamente con nuestro equipo de soporte.",
 contactWhatsApp: "Contactar por WhatsApp",
 telegramSupport: "Soporte por Telegram",
 telegramMessage: "Envía un mensaje a nuestro equipo de soporte por Telegram.",
-contactTelegram: "Contactar por Telegram"
+contactTelegram: "Contactar por Telegram",
+backToSettings: "Volver a Configuración",
+protectAccount: "Protege tu cuenta de Western Bill.",
+changePassword: "Cambiar contraseña",
+passwordInstructions: "Introduce tu contraseña actual y elige una nueva.",
+currentPassword: "Contraseña actual",
+enterCurrentPassword: "Introduce la contraseña actual",
+newPassword: "Nueva contraseña",
+passwordMinimum: "Al menos 8 caracteres",
+confirmNewPassword: "Confirmar nueva contraseña",
+confirmPasswordPlaceholder: "Introduce de nuevo la contraseña",
+updating: "Actualizando...",
+updatePassword: "Actualizar contraseña",
+completePasswordFields: "Completa todos los campos de contraseña.",
+passwordMismatch: "Las nuevas contraseñas no coinciden.",
+incorrectPassword: "Tu contraseña actual es incorrecta.",
+passwordChanged: "La contraseña se ha cambiado correctamente."
   }
 };
 
