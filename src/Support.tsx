@@ -1,42 +1,44 @@
-// WESTERN BILL CUSTOMER SUPPORT
 
-export default function Support() {
+import { t } from "./translations";
+
+type Props = {
+  language: string;
+};
+
+export default function Support({ language }: Props) {
+  const tr = (key: string) => t(language, key);
+
   return (
-      <div className="form-section">
-            <h2>Help & Support</h2>
+    <div className="form-section">
+      <h2>{tr("helpSupport")}</h2>
 
-                  <p>
-                          Our support team is available to assist
-                                  you with your Western Bill account.
-                                        </p>
+      <p>{tr("supportIntro")}</p>
 
-                                              <div className="activity-card">
-                                                      <h3>WhatsApp Support</h3>
-                                                              <p>Chat directly with our support team.</p>
+      <div className="activity-card">
+        <h3>{tr("whatsappSupport")}</h3>
+        <p>{tr("whatsappMessage")}</p>
+        <a
+          href="https://wa.me/2348130810352"
+          target="_blank"
+          rel="noreferrer"
+          className="primary-button"
+        >
+          {tr("contactWhatsApp")}
+        </a>
+      </div>
 
-                                                                      <a
-                                                                                href="https://wa.me/2348130810352"
-                                                                                          target="_blank"
-                                                                                                    rel="noreferrer"
-                                                                                                              className="primary-button"
-                                                                                                                      >
-                                                                                                                                Contact on WhatsApp
-                                                                                                                                        </a>
-                                                                                                                                              </div>
-
-                                                                                                                                                    <div className="activity-card">
-                                                                                                                                                            <h3>Telegram Support</h3>
-                                                                                                                                                                    <p>Message our support team on Telegram.</p>
-
-                                                                                                                                                                            <a
-                                                                                                                                                                                      href="https://t.me/Westernbillsupport"
-                                                                                                                                                                                                target="_blank"
-                                                                                                                                                                                                          rel="noreferrer"
-                                                                                                                                                                                                                    className="primary-button"
-                                                                                                                                                                                                                            >
-                                                                                                                                                                                                                                      Contact on Telegram
-                                                                                                                                                                                                                                              </a>
-                                                                                                                                                                                                                                                    </div>
-                                                                                                                                                                                                                                                        </div>
-                                                                                                                                                                                                                                                          );
-                                                                                                                                                                                                                                                          }
+      <div className="activity-card">
+        <h3>{tr("telegramSupport")}</h3>
+        <p>{tr("telegramMessage")}</p>
+        <a
+          href="https://t.me/Westernbillsupport"
+          target="_blank"
+          rel="noreferrer"
+          className="primary-button"
+        >
+          {tr("contactTelegram")}
+        </a>
+      </div>
+    </div>
+  );
+}
