@@ -37,6 +37,17 @@ export default function App() {
 
   const language = profile?.language || "English";
   const tr = (key: string) => t(language, key);
+  useEffect(() => {
+  const isDark =
+    appearance === "dark" ||
+    (appearance === "system" &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches);
+
+  document.documentElement.dataset.theme =
+    isDark ? "dark" : "light";
+
+  localStorage.setItem("westernBillAppearance", appearance);
+}, [appearance]);
 
   const unreadMessageCount = notifications.filter(
     item =>
