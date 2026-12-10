@@ -1,0 +1,19 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1">
+      <stop stop-color="#10105b"/>
+      <stop offset="1" stop-color="#020b35"/>
+    </linearGradient>
+    <linearGradient id="gold" x2="1" y2="1">
+      <stop stop-color="#fff0a0"/>
+      <stop offset=".5" stop-color="#e6a928"/>
+      <stop offset="1" stop-color="#a96a08"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="105" fill="url(#bg)"/>
+  <path d="M0 0h160L0 145zM512 512H340l172-150z" fill="url(#gold)"/>
+  <path d="M105 155h75l75 130 75-130h77L280 365h-55z" fill="url(#gold)"/>
+  <path d="M165 155l95 165 170-165" fill="none" stroke="#ffe69a" stroke-width="15" stroke-linecap="round"/>
+  <text x="256" y="425" text-anchor="middle" font-family="Arial,sans-serif" font-size="43" font-weight="bold" fill="#fff">WESTERN BILL</text>
+</svg>
