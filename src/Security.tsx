@@ -1,26 +1,29 @@
 
 import { useState } from "react";
 import { supabase } from "./supabase";
+import { t } from "./translations";
 
-export default function Security({ user, onBack }: any) {
+export default function Security({ user, onBack, language = "English" }: any) {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const tr = (key: string) => t(language, key);
+
   async function changePassword() {
     if (!currentPassword || !newPassword || !confirmPassword) {
-      alert("Please complete all password fields.");
+      alert(tr("completePasswordFields"));
       return;
     }
 
     if (newPassword.length < 8) {
-      alert("Your new password must be at least 8 characters.");
+      alert(tr("passwordMinimum"));
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      alert("The new passwords do not match.");
+      alert(tr("passwordMismatch"));
       return;
     }
 
@@ -33,7 +36,7 @@ export default function Security({ user, onBack }: any) {
       });
 
     if (loginError) {
-      alert("Your current password is incorrect.");
+      alert(tr("incorrectPassword"));
       setLoading(false);
       return;
     }
@@ -49,7 +52,7 @@ export default function Security({ user, onBack }: any) {
       return;
     }
 
-    alert("Password changed successfully.");
+    alert(tr("passwordChanged"));
     setCurrentPassword("");
     setNewPassword("");
     setConfirmPassword("");
@@ -58,38 +61,38 @@ export default function Security({ user, onBack }: any) {
   return (
     <div className="security-page">
       <button className="text-button" onClick={onBack}>
-        ← Back to Settings
+        ← {tr("backToSettings")}
       </button>
 
-      <h2>Security & Privacy</h2>
-      <p>Protect your Western Bill account.</p>
+      <h2>{tr("securityPrivacy")}</h2>
+      <p>{tr("protectAccount")}</p>
 
       <div className="security-card">
-        <h3>Change Password</h3>
-        <p>Enter your current password and choose a new one.</p>
+        <h3>{tr("changePassword")}</h3>
+        <p>{tr("passwordInstructions")}</p>
 
-        <label>Current Password</label>
+        <label>{tr("currentPassword")}</label>
         <input
           type="password"
           value={currentPassword}
           onChange={e => setCurrentPassword(e.target.value)}
-          placeholder="Enter current password"
+          placeholder={tr("enterCurrentPassword")}
         />
 
-        <label>New Password</label>
+        <label>{tr("newPassword")}</label>
         <input
           type="password"
           value={newPassword}
           onChange={e => setNewPassword(e.target.value)}
-          placeholder="At least 8 characters"
+          placeholder={tr("passwordMinimum")}
         />
 
-        <label>Confirm New Password</label>
+        <label>{tr("confirmNewPassword")}</label>
         <input
           type="password"
           value={confirmPassword}
           onChange={e => setConfirmPassword(e.target.value)}
-          placeholder="Enter new password again"
+          placeholder={tr("confirmPasswordPlaceholder")}
         />
 
         <button
@@ -97,7 +100,7 @@ export default function Security({ user, onBack }: any) {
           onClick={changePassword}
           disabled={loading}
         >
-          {loading ? "Updating..." : "Update Password"}
+          {loading ? tr("updating") : tr("updatePassword")}
         </button>
       </div>
     </div>
