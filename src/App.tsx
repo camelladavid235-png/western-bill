@@ -332,7 +332,7 @@ setNotifications(notificationData || []);
 
     <button className="settings-signout"
       onClick={() => supabase.auth.signOut()}>
-      ⇥ Sign Out
+      ⇥ {tr("signOut")}
     </button>
 
   </div>
