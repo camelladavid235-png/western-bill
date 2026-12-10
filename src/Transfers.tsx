@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { supabase } from "./supabase";
 import {
@@ -338,668 +337,445 @@ const styles = `
   .wb-hero h2 { font-size: 22px; }
 }
 `;
-
 export default function Transfers({
   user,
   page,
   onNavigate,
   onRefresh,
-  country,
+  country = "Nigeria",
   exchangeRates
 }: Props) {
-  const [recipient, setRecipient] = useState("");
-  const [recipientName, setRecipientName] = useState("");
+  const [external, setExternal] = useState(false);
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
-
-  const [bankCountry, setBankCountry] = useState("Nigeria");
-  const [paymentMethod, setPaymentMethod] =
-    useState("Local Bank Transfer");
+  const [recipient, setRecipient] = useState("");
+  const [recipientName, setRecipientName] = useState("");
+  const [destination, setDestination] = useState(country);
   const [bank, setBank] = useState("");
-  const [beneficiary, setBeneficiary] = useState("");
-  const [account, setAccount] = useState("");
-  const [currency, setCurrency] = useState("NGN");
-
+  const [method, setMethod] = useState("");
+  const [accountNumber, setAccountNumber] = useState("");
+  const [accountName, setAccountName] = useState("");
   const [swiftBic, setSwiftBic] = useState("");
-  const [pixKeyType, setPixKeyType] = useState("Phone");
+  const [pixKeyType, setPixKeyType] = useState("phone");
   const [pixKey, setPixKey] = useState("");
-
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const [verificationMessage, setVerificationMessage] =
-    useState("");
-  const [detailsChecked, setDetailsChecked] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [verified, setVerified] = useState(false);
 
-  const localCurrency =
-    countryCurrencies[country || ""] || "USD";
+  const selectedCountry =
+    countries.find(item => item.name === destination) || countries[0];
 
-  const amountCurrency =
-    page === "Internal Transfer"
-      ? localCurrency
-      : currency.toUpperCase();
+  const amountCurrency = external
+    ? selectedCountry.currency
+    : countryCurrencies[country] || "USD";
 
-  const methods =
-    bankCountry === "Brazil"
-      ? ["PIX", "SWIFT"]
-      : ["Local Bank Transfer", "SWIFT"];
+  const numericAmount = Number(amount);
+  const validAmount = Number.isFinite(numericAmount) && numericAmount > 0;
 
   function resetVerification() {
-    setDetailsChecked(false);
-    setVerificationMessage("");
+    setVerified(false);
+    setMessage("");
   }
 
-  function changeCountry(value: string) {
-    const selected = countries.find(c => c.name === value);
-
-    setBankCountry(value);
-    setCurrency(selected?.currency || "USD");
-    setBank("");
-    setAccount("");
-    setSwiftBic("");
-    setPixKey("");
-    setBeneficiary("");
-    setPaymentMethod(
-      value === "Brazil" ? "PIX" : "Local Bank Transfer"
-    );
+  async function checkRecipient() {
     setMessage("");
-    resetVerification();
-  }
+    setVerified(false);
 
-  function verifyBeneficiary() {
-    setMessage("");
-    resetVerification();
+    if (!recipient.trim()) {
+      setMessage("Enter the recipient's Western Bill account number.");
+      return;
+    }
 
-    if (!bank.trim() || !beneficiary.trim()) {
-      setVerificationMessage(
-        "Select a bank and enter the beneficiary name first."
+    setChecking(true);
+
+    try {
+      const { data, error } = await supabase.rpc(
+        "verify_recipient",
+        { recipient_account: recipient.trim() }
       );
-      return;
-    }
 
-    if (paymentMethod === "PIX") {
-      if (!pixKey.trim()) {
-        setVerificationMessage("Enter the PIX key first.");
+      if (error) throw error;
+
+      const result = Array.isArray(data) ? data[0] : data;
+
+      if (!result || result.exists === false || result.valid === false) {
+        setMessage("Western Bill account could not be verified.");
         return;
       }
 
-      if (
-        pixKeyType === "Email" &&
-        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(pixKey.trim())
-      ) {
-        setVerificationMessage(
-          "Please check the PIX email format."
-        );
-        return;
-      }
-    }
-
-    if (paymentMethod === "SWIFT") {
-      if (!swiftBic.trim() || !account.trim()) {
-        setVerificationMessage(
-          "Enter the SWIFT/BIC and account or IBAN."
-        );
-        return;
-      }
-
-      if (
-        !/^[A-Za-z0-9]{8}([A-Za-z0-9]{3})?$/.test(
-          swiftBic.trim()
-        )
-      ) {
-        setVerificationMessage(
-          "Please check the SWIFT/BIC format."
-        );
-        return;
-      }
-    }
-
-    if (
-      paymentMethod === "Local Bank Transfer" &&
-      !account.trim()
-    ) {
-      setVerificationMessage(
-        "Enter the beneficiary bank account number."
+      setRecipientName(
+        result.full_name || result.name || "Verified recipient"
       );
-      return;
+      setVerified(true);
+      setMessage("Recipient account verified successfully.");
+    } catch (error: any) {
+      setMessage(error.message || "Unable to verify recipient.");
+    } finally {
+      setChecking(false);
     }
-
-    setDetailsChecked(true);
-    setVerificationMessage(
-      "Details checked for completeness and format. External bank account ownership has NOT been confirmed."
-    );
-  }
-
-  async function verifyRecipient() {
-    setMessage("");
-    setRecipientName("");
-
-    const { data, error } = await supabase.rpc(
-      "verify_recipient",
-      { p_recipient_account: recipient.trim() }
-    );
-
-    if (error || !data || !data.length) {
-      setMessage("Account not found.");
-      return;
-    }
-
-    if (
-      data[0].account_status?.toLowerCase() !== "active"
-    ) {
-      setMessage("Account is not active.");
-      return;
-    }
-
-    setRecipientName(data[0].full_name);
-    setMessage("Recipient verified successfully.");
   }
 
   async function sendInternal() {
-    if (!recipientName || Number(amount) <= 0) {
-      setMessage(
-        "Verify recipient and enter a valid amount."
-      );
+    setMessage("");
+
+    if (!recipient.trim() || !verified) {
+      setMessage("Verify the recipient's account before continuing.");
       return;
     }
 
-    const amountUSD = convertToUSD(
-      Number(amount),
-      country,
-      exchangeRates
-    );
-
-    if (amountUSD === null) {
-      setMessage(
-        "Exchange rates are unavailable. Please try again."
-      );
+    if (!validAmount) {
+      setMessage("Enter a valid transfer amount.");
       return;
     }
 
     setBusy(true);
-    setMessage("");
 
     try {
-      const { error } = await supabase.rpc(
-        "internal_transfer",
-        {
-          p_recipient_account: recipient.trim(),
-          p_amount: amountUSD,
-          p_description: note || "Western Bill transfer"
-        }
+      const usdAmount = await convertToUSD(
+        numericAmount,
+        amountCurrency,
+        exchangeRates
       );
 
-      if (error) {
-        setMessage(error.message);
-      } else {
-        const sentAmount = formatCurrency(
-          amountUSD,
-          country,
-          exchangeRates
-        );
+      const { error } = await supabase.rpc("internal_transfer", {
+        recipient_account: recipient.trim(),
+        transfer_amount: usdAmount,
+        transfer_note: note.trim()
+      });
 
-        setMessage(
-          `Transfer successful! ${sentAmount} sent to ${recipientName}.`
-        );
+      if (error) throw error;
 
-        setAmount("");
-        setRecipient("");
-        setRecipientName("");
-        setNote("");
-
-        await onRefresh();
-      }
-    } catch {
-      setMessage(
-        "Transfer could not be completed. Please try again."
-      );
+      setMessage("Transfer successful.");
+      setAmount("");
+      setNote("");
+      setRecipient("");
+      setRecipientName("");
+      setVerified(false);
+      onRefresh();
+    } catch (error: any) {
+      setMessage(error.message || "Transfer could not be completed.");
+    } finally {
+      setBusy(false);
     }
-
-    setBusy(false);
   }
 
   async function sendExternal() {
-    if (
-      !bank ||
-      !beneficiary.trim() ||
-      Number(amount) <= 0
-    ) {
-      setMessage(
-        "Complete all required details correctly."
-      );
+    setMessage("");
+
+    if (!validAmount) {
+      setMessage("Enter a valid transfer amount.");
       return;
     }
 
-    if (!detailsChecked) {
-      setMessage(
-        "Please check the beneficiary details before continuing."
-      );
+    if (!bank || !accountName.trim()) {
+      setMessage("Select a bank and enter the beneficiary name.");
+      return;
+    }
+
+    if (destination === "Brazil" && method === "PIX") {
+      if (!pixKey.trim()) {
+        setMessage("Enter the PIX key.");
+        return;
+      }
+    } else {
+      if (!accountNumber.trim()) {
+        setMessage("Enter the beneficiary account number.");
+        return;
+      }
+    }
+
+    if (method === "SWIFT" && !swiftBic.trim()) {
+      setMessage("Enter the SWIFT/BIC code.");
       return;
     }
 
     setBusy(true);
-    setMessage("");
 
     try {
+      const usdAmount = await convertToUSD(
+        numericAmount,
+        amountCurrency,
+        exchangeRates
+      );
+
       const { error } = await supabase
         .from("external_transfer_requests")
         .insert({
-          sender_id: user.id,
-          bank_country: bankCountry,
+          user_id: user.id,
+          country: destination,
           bank_name: bank,
-          beneficiary_name: beneficiary,
-          beneficiary_account:
-            paymentMethod === "PIX" ? pixKey : account,
-          amount: Number(amount),
-          currency: currency.toUpperCase(),
-          description: note,
-          status: "pending",
-          payment_method: paymentMethod,
-          swift_bic:
-            paymentMethod === "SWIFT" ? swiftBic : null,
+          beneficiary_name: accountName.trim(),
+          account_number: accountNumber.trim() || null,
+          amount: usdAmount,
+          currency: amountCurrency,
+          payment_method: method,
+          swift_bic: swiftBic.trim() || null,
           pix_key_type:
-            paymentMethod === "PIX" ? pixKeyType : null,
+            destination === "Brazil" && method === "PIX"
+              ? pixKeyType
+              : null,
           pix_key:
-            paymentMethod === "PIX" ? pixKey : null
+            destination === "Brazil" && method === "PIX"
+              ? pixKey.trim()
+              : null,
+          note: note.trim() || null,
+          status: "pending"
         });
 
-      if (error) {
-        setMessage(error.message);
-      } else {
-        setMessage(
-          "External transfer request submitted. Status: Pending Admin Review."
-        );
+      if (error) throw error;
 
-        setAmount("");
-        setNote("");
-        setAccount("");
-        setPixKey("");
-        setSwiftBic("");
-        setDetailsChecked(false);
-        setVerificationMessage("");
-
-        await onRefresh();
-        onNavigate("Transactions");
-      }
-    } catch {
-      setMessage(
-        "Request could not be submitted. Please try again."
-      );
+      setMessage("Transfer request submitted for administrator review.");
+      setAmount("");
+      setNote("");
+      setAccountNumber("");
+      setAccountName("");
+      setSwiftBic("");
+      setPixKey("");
+      setBank("");
+      setMethod("");
+      onRefresh();
+    } catch (error: any) {
+      setMessage(error.message || "Transfer request could not be submitted.");
+    } finally {
+      setBusy(false);
     }
-
-    setBusy(false);
   }
 
-  const external = page !== "Internal Transfer";
+  const isBrazilPix = destination === "Brazil" && method === "PIX";
+  const isSwift = method === "SWIFT";
+  const banks = bankDirectory[destination] || [];
 
   return (
-    <div className="wb-transfer">
+    <>
       <style>{styles}</style>
 
-      <div className="wb-hero">
-        <small>WESTERN BILL • TRANSFERS</small>
-        <h2>
-          {external
-            ? "International Bank Transfer"
-            : "Western Bill Transfer"}
-        </h2>
-        <p>
-          {external
-            ? "Send a transfer request to a bank account in your selected destination country."
-            : "Send funds securely to another Western Bill customer."}
-        </p>
-        <div className="wb-secure">
-          <span>◆</span> Secure transfer request
+      <div className="wb-transfer">
+        <div className="wb-hero">
+          <small>WESTERN BILL • PAYMENTS</small>
+          <h2>Secure Transfers</h2>
+          <p>
+            Send funds to another Western Bill customer or submit
+            an external bank transfer request.
+          </p>
+          <div className="wb-secure">
+            <span>✦</span> Secure demo transfer service
+          </div>
         </div>
-      </div>
 
-      {external ? (
-        <>
+        <div className="wb-card">
+          <div className="wb-card-title">
+            <div className="wb-step">01</div>
+            <div>
+              <strong>Choose transfer type</strong>
+              <small>Select where you want to send funds</small>
+            </div>
+          </div>
+
+          <div className="wb-methods">
+            <button
+              type="button"
+              className={!external ? "active" : ""}
+              onClick={() => {
+                setExternal(false);
+                setMessage("");
+              }}
+            >
+              Western Bill
+            </button>
+
+            <button
+              type="button"
+              className={external ? "active" : ""}
+              onClick={() => {
+                setExternal(true);
+                setMessage("");
+              }}
+            >
+              Bank Transfer
+            </button>
+          </div>
+        </div>
+
+        {external && (
           <div className="wb-card">
             <div className="wb-card-title">
-              <div className="wb-step">01</div>
+              <div className="wb-step">02</div>
               <div>
                 <strong>Destination details</strong>
-                <small>Choose where the transfer is going</small>
+                <small>Choose the receiving country and bank</small>
               </div>
             </div>
 
             <label>Destination country</label>
             <select
-              value={bankCountry}
-              onChange={e => changeCountry(e.target.value)}
+              value={destination}
+              onChange={e => {
+                setDestination(e.target.value);
+                setBank("");
+                setMethod("");
+                setAccountNumber("");
+                setAccountName("");
+                setSwiftBic("");
+                setPixKey("");
+                resetVerification();
+              }}
             >
-              {countries.map(c => (
-                <option key={c.name} value={c.name}>
-                  {c.flag} {c.name}
+              {countries.map(item => (
+                <option key={item.name} value={item.name}>
+                  {item.flag} {item.name}
                 </option>
               ))}
             </select>
 
             <label>Payment method</label>
-            <div className="wb-methods">
-              {methods.map(method => (
-                <button
-                  type="button"
-                  key={method}
-                  className={
-                    paymentMethod === method ? "active" : ""
-                  }
-                  onClick={() => {
-                    setPaymentMethod(method);
-                    setAccount("");
-                    setPixKey("");
-                    setSwiftBic("");
-                    resetVerification();
-                  }}
-                >
-                  {method === "PIX" ? "PIX Payment" : method}
-                </button>
-              ))}
-            </div>
-
-            <label>Select bank</label>
             <select
-              value={bank}
+              value={method}
               onChange={e => {
-                setBank(e.target.value);
+                setMethod(e.target.value);
+                setBank("");
+                setAccountNumber("");
+                setSwiftBic("");
+                setPixKey("");
                 resetVerification();
               }}
             >
-              <option value="">Choose a bank</option>
-              {(bankDirectory[bankCountry] || []).map(name => (
-                <option key={name} value={name}>
-                  {name}
+              <option value="">Choose payment method</option>
+              {destination === "Brazil" && (
+                <option value="PIX">PIX</option>
+              )}
+              <option value="Local Bank Transfer">
+                Local Bank Transfer
+              </option>
+              <option value="SWIFT">SWIFT</option>
+            </select>
+
+            <label>Receiving bank</label>
+            <select
+              value={bank}
+              onChange={e => setBank(e.target.value)}
+            >
+              <option value="">Choose bank</option>
+              {banks.map(item => (
+                <option key={item} value={item}>
+                  {item}
                 </option>
               ))}
             </select>
-          </div>
 
-          <div className="wb-card">
-            <div className="wb-card-title">
-              <div className="wb-step">02</div>
-              <div>
-                <strong>Beneficiary information</strong>
-                <small>Enter the recipient's bank details</small>
-              </div>
-            </div>
-
-            <label>Beneficiary full name</label>
-            <input
-              placeholder="Enter account holder's name"
-              value={beneficiary}
-              onChange={e => {
-                setBeneficiary(e.target.value);
-                resetVerification();
-              }}
-            />
-
-            {paymentMethod === "PIX" ? (
+            {isBrazilPix && (
               <>
                 <label>PIX key type</label>
                 <select
                   value={pixKeyType}
-                  onChange={e => {
-                    setPixKeyType(e.target.value);
-                    resetVerification();
-                  }}
+                  onChange={e => setPixKeyType(e.target.value)}
                 >
-                  <option>Phone</option>
-                  <option>Email</option>
-                  <option>Random key</option>
+                  <option value="phone">Phone</option>
+                  <option value="email">Email</option>
+                  <option value="random">Random key</option>
                 </select>
 
                 <label>PIX key</label>
                 <input
-                  placeholder="Enter recipient's PIX key"
                   value={pixKey}
-                  onChange={e => {
-                    setPixKey(e.target.value);
-                    resetVerification();
-                  }}
-                />
-              </>
-            ) : (
-              <>
-                {paymentMethod === "SWIFT" && (
-                  <>
-                    <label>SWIFT / BIC code</label>
-                    <input
-                      placeholder="Enter 8 or 11 character SWIFT/BIC"
-                      value={swiftBic}
-                      onChange={e => {
-                        setSwiftBic(e.target.value);
-                        resetVerification();
-                      }}
-                    />
-                  </>
-                )}
-
-                <label>
-                  {paymentMethod === "SWIFT"
-                    ? "Account number / IBAN"
-                    : "Bank account number"}
-                </label>
-                <input
-                  placeholder="Enter beneficiary account number"
-                  value={account}
-                  onChange={e => {
-                    setAccount(e.target.value);
-                    resetVerification();
-                  }}
+                  onChange={e => setPixKey(e.target.value)}
+                  placeholder="Enter PIX key"
                 />
               </>
             )}
 
-            <div className="wb-hint">
-              Your beneficiary details will be included in the
-              transfer request for administrator review.
+            {!isBrazilPix && (
+              <>
+                <label>Beneficiary account number</label>
+                <input
+                  value={accountNumber}
+                  onChange={e => setAccountNumber(e.target.value)}
+                  placeholder="Enter account number"
+                />
+              </>
+            )}
+
+            {isSwift && (
+              <>
+                <label>SWIFT / BIC code</label>
+                <input
+                  value={swiftBic}
+                  onChange={e => setSwiftBic(e.target.value)}
+                  placeholder="Enter SWIFT/BIC code"
+                />
+              </>
+            )}
+
+            <label>Beneficiary full name</label>
+            <input
+              value={accountName}
+              onChange={e => setAccountName(e.target.value)}
+              placeholder="Enter beneficiary name"
+            />
+
+            <div className="wb-warning">
+              External transfer requests are for demonstration only.
+              Account ownership is not verified and no actual bank
+              transfer is performed.
             </div>
+          </div>
+        )}
+        {!external && (
+          <div className="wb-card">
+            <div className="wb-card-title">
+              <div className="wb-step">02</div>
+              <div>
+                <strong>Recipient details</strong>
+                <small>Send to another Western Bill customer</small>
+              </div>
+            </div>
+
+            <label>Recipient account number</label>
+            <input
+              value={recipient}
+              onChange={e => {
+                setRecipient(e.target.value);
+                setVerified(false);
+                setRecipientName("");
+                setMessage("");
+              }}
+              placeholder="Enter Western Bill account number"
+            />
 
             <button
               type="button"
               className="wb-check"
-              onClick={verifyBeneficiary}
-              disabled={busy}
+              onClick={checkRecipient}
+              disabled={checking || !recipient.trim()}
             >
-              {detailsChecked
-                ? "✓ Details Checked"
-                : "Check Beneficiary Details"}
+              {checking ? "Checking..." : "Verify Recipient"}
             </button>
 
-            {verificationMessage && (
-              <p className={
-                "wb-message" +
-                (detailsChecked ? " success" : "")
-              }>
-                {verificationMessage}
-              </p>
+            {verified && (
+              <div className="wb-summary">
+                <div className="wb-summary-row">
+                  <span>Recipient</span>
+                  <strong>{recipientName}</strong>
+                </div>
+                <div className="wb-summary-row">
+                  <span>Account number</span>
+                  <strong>{recipient}</strong>
+                </div>
+                <div className="wb-summary-row">
+                  <span>Verification</span>
+                  <strong>Verified</strong>
+                </div>
+              </div>
             )}
-
-            <div className="wb-warning">
-              <strong>Verification notice:</strong> This check
-              validates required details and basic formatting.
-              It does not confirm ownership of the external bank
-              account.
-            </div>
           </div>
-
-          <div className="wb-card">
-            <div className="wb-card-title">
-              <div className="wb-step">03</div>
-              <div>
-                <strong>Transfer amount</strong>
-                <small>Enter the amount and payment note</small>
-              </div>
-            </div>
-
-            <label>Destination currency</label>
-            <input
-              value={currency}
-              onChange={e => {
-                setCurrency(e.target.value.toUpperCase());
-                resetVerification();
-              }}
-              placeholder="Example: NGN, BRL, EUR"
-            />
-
-            <label>Amount ({amountCurrency})</label>
-            <input
-              type="number"
-              min="0"
-              step="any"
-              placeholder={`Enter amount in ${amountCurrency}`}
-              value={amount}
-              onChange={e => setAmount(e.target.value)}
-            />
-
-            <label>Transfer note (optional)</label>
-            <input
-              placeholder="Add a payment description"
-              value={note}
-              onChange={e => setNote(e.target.value)}
-            />
-
-            <div className="wb-summary">
-              <div className="wb-summary-row">
-                <span>Destination</span>
-                <strong>
-                  {countries.find(c => c.name === bankCountry)?.flag}{" "}
-                  {bankCountry}
-                </strong>
-              </div>
-              <div className="wb-summary-row">
-                <span>Payment method</span>
-                <strong>{paymentMethod}</strong>
-              </div>
-              <div className="wb-summary-row">
-                <span>Selected bank</span>
-                <strong>{bank || "Not selected"}</strong>
-              </div>
-              <div className="wb-summary-row">
-                <span>Beneficiary</span>
-                <strong>{beneficiary || "Not entered"}</strong>
-              </div>
-              <div className="wb-summary-row">
-                <span>Transfer amount</span>
-                <strong>
-                  {amount
-                    ? `${currency} ${Number(amount).toLocaleString()}`
-                    : "Not entered"}
-                </strong>
-              </div>
-              <div className="wb-summary-row">
-                <span>Request status</span>
-                <strong>Pending Admin Review</strong>
-              </div>
-            </div>
-          </div>
-        </>
-      ) : (
-        <div className="wb-card">
-          <div className="wb-card-title">
-            <div className="wb-step">01</div>
-            <div>
-              <strong>Recipient information</strong>
-              <small>Send to another Western Bill customer</small>
-            </div>
-          </div>
-
-          <label>Recipient account number</label>
-          <input
-            placeholder="Enter Western Bill account number"
-            value={recipient}
-            onChange={e => {
-              setRecipient(e.target.value);
-              setRecipientName("");
-              setMessage("");
-            }}
-          />
-
-          <button
-            type="button"
-            className="wb-check"
-            onClick={verifyRecipient}
-            disabled={busy}
-          >
-            Verify Western Bill Recipient
-          </button>
-
-          {recipientName && (
-            <p className="wb-message success">
-              ✓ Recipient verified: {recipientName}
-            </p>
-          )}
-        </div>
-      )}
-
-      {!external && (
-        <div className="wb-card">
-          <div className="wb-card-title">
-            <div className="wb-step">02</div>
-            <div>
-              <strong>Transfer amount</strong>
-              <small>Enter the amount to send</small>
-            </div>
-          </div>
-        </div>
-      )}
-
-      <div className="wb-card">
-        <label>Amount ({amountCurrency})</label>
-        <input
-          type="number"
-          min="0"
-          step="any"
-          placeholder={`Enter amount in ${amountCurrency}`}
-          value={external ? undefined : amount}
-          onChange={external ? undefined : e => setAmount(e.target.value)}
-          readOnly={external}
-          style={external ? { display: "none" } : undefined}
-        />
-
-        {!external && (
-          <>
-            <label>Transfer note (optional)</label>
-            <input
-              placeholder="Add a payment description"
-              value={note}
-              onChange={e => setNote(e.target.value)}
-            />
-          </>
         )}
 
-        {message && (
-          <p className={
-            "wb-message" +
-            (message.includes("successful") ||
-            message.includes("submitted") ? " success" : "")
-          }>
-            {message}
-          </p>
-        )}
-
-        <button
-          type="button"
-          className="wb-primary"
-          disabled={busy}
-          onClick={external ? sendExternal : sendInternal}
-        >
-          {busy
-            ? "Processing..."
-            : external
-              ? "Submit Transfer Request"
-              : "Continue Transfer"}
-        </button>
-
-        
-      
-      {!external && (
         <div className="wb-card">
           <div className="wb-card-title">
-            <div className="wb-step">02</div>
+            <div className="wb-step">{external ? "03" : "03"}</div>
             <div>
               <strong>Transfer amount</strong>
-              <small>Enter the amount to send</small>
+              <small>Enter the amount you want to send</small>
             </div>
           </div>
 
@@ -1008,61 +784,82 @@ export default function Transfers({
             type="number"
             min="0"
             step="any"
-            placeholder={`Enter amount in ${amountCurrency}`}
             value={amount}
             onChange={e => setAmount(e.target.value)}
+            placeholder={`Enter amount in ${amountCurrency}`}
           />
 
           <label>Transfer note (optional)</label>
           <input
-            placeholder="Add a payment description"
             value={note}
             onChange={e => setNote(e.target.value)}
+            placeholder="Add a payment description"
           />
+
+          {validAmount && (
+            <div className="wb-summary">
+              <div className="wb-summary-row">
+                <span>Transfer amount</span>
+                <strong>
+                  {formatCurrency(numericAmount, amountCurrency)}
+                </strong>
+              </div>
+              <div className="wb-summary-row">
+                <span>Transfer type</span>
+                <strong>
+                  {external ? "External bank request" : "Internal transfer"}
+                </strong>
+              </div>
+            </div>
+          )}
         </div>
-      )}
 
-      <div className="wb-card">
-        {message && (
-          <p className={
-            "wb-message" +
-            (message.includes("successful") ||
-            message.includes("submitted") ? " success" : "")
-          }>
-            {message}
-          </p>
-        )}
+        <div className="wb-card">
+          {message && (
+            <p
+              className={
+                "wb-message" +
+                (message.toLowerCase().includes("successful") ||
+                message.toLowerCase().includes("submitted")
+                  ? " success"
+                  : "")
+              }
+            >
+              {message}
+            </p>
+          )}
 
-        <button
-          type="button"
-          className="wb-primary"
-          disabled={busy}
-          onClick={external ? sendExternal : sendInternal}
-        >
-          {busy
-            ? "Processing..."
-            : external
-              ? "Submit Transfer Request"
-              : "Continue Transfer"}
-        </button>
+          <button
+            type="button"
+            className="wb-primary"
+            disabled={busy}
+            onClick={external ? sendExternal : sendInternal}
+          >
+            {busy
+              ? "Processing..."
+              : external
+                ? "Submit Transfer Request"
+                : "Continue Transfer"}
+          </button>
 
-        {external && (
-          <div className="wb-hint">
-            External transfer requests are submitted for
-            administrator review. No actual bank transfer is
-            performed by this demo application.
-          </div>
-        )}
+          {external && (
+            <div className="wb-hint">
+              External transfer requests require administrator
+              review. No actual bank transfer is performed by
+              this demo application.
+            </div>
+          )}
 
-        <button
-          type="button"
-          className="wb-back"
-          onClick={() => onNavigate("Home")}
-          disabled={busy}
-        >
-          Back to Home
-        </button>
+          <button
+            type="button"
+            className="wb-back"
+            onClick={() => onNavigate("Home")}
+            disabled={busy}
+          >
+            Back to Home
+          </button>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
