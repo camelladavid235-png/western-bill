@@ -1,7 +1,6 @@
 
 import { useState } from "react";
 import { t } from "./translations";
-import { formatCurrency } from "./currency";
 
 type Props = {
   notifications: any[];
@@ -18,8 +17,6 @@ export default function Notifications({
   transactions,
   externalRequests,
   language,
-  country,
-  exchangeRates,
   onMarkRead
 }: Props) {
   const [filter, setFilter] = useState("all");
