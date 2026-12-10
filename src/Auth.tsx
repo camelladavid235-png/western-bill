@@ -87,7 +87,10 @@ export default function Auth() {
 
         <select
           value={language}
-          onChange={e => setLanguage(e.target.value)}
+          onChange={e => {
+  setLanguage(e.target.value);
+  localStorage.setItem("westernBillLanguage", e.target.value);
+}}
         >
           <option value="English">English</option>
           <option value="Portuguese">Portuguese</option>
