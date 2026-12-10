@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { supabase } from "./supabase";
+import { t } from "./translations";
 
 export default function Auth() {
   const [signup, setSignup] = useState(false);
@@ -11,6 +12,7 @@ export default function Auth() {
           const [password, setPassword] = useState("");
            const [country, setCountry] = useState("Nigeria");
 const [language, setLanguage] = useState("English");
+             const tr = (key: string) => t(language, key);
 
             const [message, setMessage] = useState("");
               const [busy, setBusy] = useState(false);
