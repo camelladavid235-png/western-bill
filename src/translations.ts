@@ -267,7 +267,25 @@ getAssistance: "Obtener ayuda",
 accountUpdates: "Actualizaciones de la cuenta",
 viewNotifications: "Ver notificaciones",
 recentActivity: "Actividad reciente",
-viewAll: "Ver todo"
+viewAll: "Ver todo",
+transactionHistory: "Historial de transacciones",
+reviewActivity: "Consulta la actividad de tu cuenta.",
+officialReceipt: "RECIBO OFICIAL DE TRANSACCIÓN",
+transactionAmount: "IMPORTE DE LA TRANSACCIÓN",
+transactionDetails: "Detalles de la transacción",
+reference: "Referencia",
+description: "Descripción",
+country: "País",
+bank: "Banco",
+beneficiary: "Beneficiario",
+account: "Cuenta",
+thankYou: "Gracias por utilizar Western Bill.",
+backToHistory: "Volver al historial",
+westernBillTransfers: "Transferencias Western Bill",
+viewReceipt: "Ver recibo",
+externalTransferRequests: "Solicitudes de transferencias externas",
+noExternalRequests: "Todavía no hay solicitudes externas.",
+backToHome: "Volver al inicio"
   }
 };
 
