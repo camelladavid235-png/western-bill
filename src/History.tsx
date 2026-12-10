@@ -155,21 +155,61 @@ export default function History({
 
             {receiptType === "external" && (
               <>
+                <div className="receipt-divider"></div>
+
+                <h3>Beneficiary Information</h3>
+
                 <p>
-                  {tr("country")}: {selected.bank_country}
+                  {tr("country")}:{" "}
+                  {selected.bank_country || "Not available"}
                 </p>
 
                 <p>
-                  {tr("bank")}: {selected.bank_name}
+                  {tr("bank")}:{" "}
+                  {selected.bank_name || "Not available"}
                 </p>
 
                 <p>
-                  {tr("beneficiary")}: {selected.beneficiary_name}
+                  Payment Method:{" "}
+                  {selected.payment_method || "Not available"}
                 </p>
 
                 <p>
-                  {tr("account")}: {selected.beneficiary_account}
+                  {tr("beneficiary")}:{" "}
+                  {selected.beneficiary_name || "Not available"}
                 </p>
+
+                {selected.payment_method === "PIX" ? (
+                  <>
+                    <p>
+                      PIX Key Type:{" "}
+                      {selected.pix_key_type || "Not available"}
+                    </p>
+
+                    <p>
+                      PIX Key:{" "}
+                      {selected.pix_key ||
+                        selected.beneficiary_account ||
+                        "Not available"}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    {selected.payment_method === "SWIFT" && (
+                      <p>
+                        SWIFT / BIC:{" "}
+                        {selected.swift_bic || "Not available"}
+                      </p>
+                    )}
+
+                    <p>
+                      {selected.payment_method === "SWIFT"
+                        ? "Account Number / IBAN"
+                        : "Bank Account Number"}:{" "}
+                      {selected.beneficiary_account || "Not available"}
+                    </p>
+                  </>
+                )}
               </>
             )}
           </div>
@@ -261,6 +301,7 @@ export default function History({
                     <strong>{item.bank_name}</strong>
 
                     <small>
+                      {item.payment_method || "Bank Transfer"} ·{" "}
                       {new Date(item.created_at).toLocaleDateString()}
                     </small>
                   </div>
