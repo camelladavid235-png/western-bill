@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { supabase } from "./supabase";
+import GiftCardAdmin from "./GiftCardAdmin";
 
 type Customer = {
   id: string;
