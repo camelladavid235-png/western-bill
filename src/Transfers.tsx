@@ -842,42 +842,140 @@ setMessage("");
             </div>
           )}
         </div>
-        {pendingReceipt && (
+        
+{pendingReceipt && (
   <div style={{
     background: "#fff",
-    border: "1px solid #e5d5ad",
-    borderRadius: 18,
-    padding: 22,
-    marginBottom: 20,
-    boxShadow: "0 8px 25px rgba(10,30,60,.08)"
+    border: "1px solid #d9c79b",
+    borderRadius: 20,
+    overflow: "hidden",
+    marginBottom: 22,
+    boxShadow: "0 12px 35px rgba(10,30,60,.13)"
   }}>
-    <h2 style={{color:"#102e56",textAlign:"center"}}>
-      Western Bill
-    </h2>
-    <h3 style={{textAlign:"center"}}>Transfer Receipt</h3>
-    <p style={{textAlign:"center",color:"#b38632",fontWeight:800}}>
-      PENDING
-    </p>
-    <hr />
-    <p>Reference: <strong>{pendingReceipt.reference}</strong></p>
-    <p>Date: {pendingReceipt.date}</p>
-    <p>Beneficiary: {pendingReceipt.beneficiary}</p>
-    <p>Country: {pendingReceipt.country}</p>
-    <p>Bank: {pendingReceipt.bank}</p>
-    <p>Payment method: {pendingReceipt.method}</p>
-    <p>Account / PIX key: {pendingReceipt.account}</p>
-    <p>Amount: <strong>{pendingReceipt.currency} {pendingReceipt.amount.toLocaleString()}</strong></p>
-    {pendingReceipt.note && <p>Note: {pendingReceipt.note}</p>}
-   
-    <button
-      type="button"
-      className="wb-primary"
-      onClick={() => setPendingReceipt(null)}
-    >
-      Done
-    </button>
+    <div style={{
+      background: "linear-gradient(135deg,#071b35,#173c68)",
+      padding: "25px 20px",
+      textAlign: "center",
+      borderBottom: "4px solid #c9a34e"
+    }}>
+      <div style={{
+        color: "#d9b65e",
+        fontSize: 12,
+        letterSpacing: 3,
+        fontWeight: 800
+      }}>
+        WESTERN BILL
+      </div>
+      <h2 style={{
+        color: "#fff",
+        margin: "12px 0 5px",
+        fontSize: 23
+      }}>
+        Transfer Receipt
+      </h2>
+      <div style={{
+        display: "inline-block",
+        marginTop: 10,
+        padding: "6px 17px",
+        borderRadius: 30,
+        background: "rgba(226,179,77,.16)",
+        color: "#f0c96e",
+        fontSize: 12,
+        fontWeight: 800,
+        letterSpacing: 1
+      }}>
+        PENDING
+      </div>
+    </div>
+
+    <div style={{padding: 20}}>
+      <div style={{
+        background: "#f5f7fa",
+        borderRadius: 14,
+        padding: 17,
+        textAlign: "center",
+        marginBottom: 20
+      }}>
+        <div style={{color: "#718096",fontSize: 12}}>
+          TRANSFER AMOUNT
+        </div>
+        <div style={{
+          color: "#102d50",
+          fontSize: 27,
+          fontWeight: 800,
+          marginTop: 7
+        }}>
+          {pendingReceipt.currency}{" "}
+          {pendingReceipt.amount.toLocaleString()}
+        </div>
+      </div>
+
+      <div style={{
+        color: "#b18a3d",
+        fontSize: 12,
+        fontWeight: 800,
+        letterSpacing: 1,
+        marginBottom: 12
+      }}>
+        TRANSACTION DETAILS
+      </div>
+
+      {[
+        ["Reference", pendingReceipt.reference],
+        ["Date", pendingReceipt.date],
+        ["Beneficiary", pendingReceipt.beneficiary],
+        ["Country", pendingReceipt.country],
+        ["Bank", pendingReceipt.bank],
+        ["Payment method", pendingReceipt.method],
+        ["Account / PIX key", pendingReceipt.account]
+      ].map(([label, value]) => (
+        <div key={label} style={{
+          display: "flex",
+          justifyContent: "space-between",
+          gap: 12,
+          padding: "11px 0",
+          borderBottom: "1px solid #edf0f4",
+          fontSize: 13
+        }}>
+          <span style={{color: "#718096"}}>{label}</span>
+          <strong style={{
+            color: "#172f4d",
+            textAlign: "right",
+            overflowWrap: "anywhere"
+          }}>
+            {value}
+          </strong>
+        </div>
+      ))}
+
+      {pendingReceipt.note && (
+        <div style={{padding: "12px 0",fontSize: 13}}>
+          <span style={{color: "#718096"}}>Note: </span>
+          <strong>{pendingReceipt.note}</strong>
+        </div>
+      )}
+
+      <div style={{
+        textAlign: "center",
+        color: "#9a7836",
+        fontSize: 11,
+        margin: "20px 0"
+      }}>
+        WESTERN BILL • OFFICIAL TRANSACTION RECEIPT
+      </div>
+
+      <button
+        type="button"
+        className="wb-primary"
+        style={{width: "100%"}}
+        onClick={() => setPendingReceipt(null)}
+      >
+        Done
+      </button>
+    </div>
   </div>
 )}
+
 
         <button
           type="button"
