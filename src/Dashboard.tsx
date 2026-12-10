@@ -36,6 +36,22 @@ export default function Dashboard({
 
   const accountStatus =
     profile?.account_status || "Active";
+   const countryFlags: Record<string, string> = {
+  Nigeria: "🇳🇬",
+  Brazil: "🇧🇷",
+  USA: "🇺🇸",
+  "United Kingdom": "🇬🇧",
+  Portugal: "🇵🇹",
+  France: "🇫🇷",
+  Spain: "🇪🇸",
+  Canada: "🇨🇦",
+  Australia: "🇦🇺",
+  Ghana: "🇬🇭",
+  "South Africa": "🇿🇦",
+  Angola: "🇦🇴"
+};
+
+const customerCountry = profile?.country;
 
   return (
     <div className="dashboard-content">
