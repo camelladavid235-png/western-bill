@@ -1,11 +1,14 @@
 
 import { useState } from "react";
 import { t } from "./translations";
+import { formatCurrency } from "./currency";
 
 type Props = {
   transactions: any[];
   externalRequests: any[];
   language: string;
+  country?: string;
+  exchangeRates: Record<string, number> | null;
   onNavigate: (page: string) => void;
 };
 
@@ -13,6 +16,8 @@ export default function History({
   transactions,
   externalRequests,
   language,
+  country,
+  exchangeRates,
   onNavigate
 }: Props) {
   const [selected, setSelected] = useState<any>(null);
@@ -20,7 +25,15 @@ export default function History({
 
   const tr = (key: string) => t(language, key);
 
-  function formatAmount(amount: any, currency = "USD") {
+  function formatAmount(amount: any, type = "internal", currency = "USD") {
+    if (type === "internal") {
+      return formatCurrency(
+        Number(amount || 0),
+        country,
+        exchangeRates
+      );
+    }
+
     return `${currency} ${Number(amount || 0).toLocaleString(
       "en-US",
       { minimumFractionDigits: 2 }
@@ -71,9 +84,8 @@ export default function History({
             <h1>
               {formatAmount(
                 selected.amount,
-                receiptType === "external"
-                  ? selected.currency || "USD"
-                  : "USD"
+                receiptType,
+                selected.currency || "USD"
               )}
             </h1>
 
@@ -152,7 +164,9 @@ export default function History({
                   </div>
 
                   <div>
-                    <strong>{formatAmount(item.amount)}</strong>
+                    <strong>
+                      {formatAmount(item.amount)}
+                    </strong>
 
                     <span className="transaction-status status-successful">
                       {tr("successful")}
@@ -190,7 +204,11 @@ export default function History({
 
                   <div>
                     <strong>
-                      {formatAmount(item.amount, item.currency)}
+                      {formatAmount(
+                        item.amount,
+                        "external",
+                        item.currency || "USD"
+                      )}
                     </strong>
 
                     <span className={`transaction-status ${
