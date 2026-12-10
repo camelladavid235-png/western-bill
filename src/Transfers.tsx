@@ -1,7 +1,11 @@
 
 import { useState } from "react";
 import { supabase } from "./supabase";
-import { convertToUSD, countryCurrencies } from "./currency";
+import {
+  convertToUSD,
+  countryCurrencies,
+  formatCurrency
+} from "./currency";
 
 type Props = {
   user: any;
@@ -93,21 +97,38 @@ export default function Transfers({
     setBusy(true);
     setMessage("");
 
-    const { error } = await supabase.rpc(
-      "internal_transfer",
-      {
-        p_recipient_account: recipient.trim(),
-        p_amount: amountUSD,
-        p_description: note || "Western Bill transfer"
-      }
-    );
+    try {
+      const { error } = await supabase.rpc(
+        "internal_transfer",
+        {
+          p_recipient_account: recipient.trim(),
+          p_amount: amountUSD,
+          p_description: note || "Western Bill transfer"
+        }
+      );
 
-    if (error) {
-      setMessage(error.message);
-    } else {
-      setMessage("Transfer successful.");
-      await onRefresh();
-      onNavigate("Home");
+      if (error) {
+        setMessage(error.message);
+      } else {
+        const sentAmount = formatCurrency(
+          amountUSD,
+          country,
+          exchangeRates
+        );
+
+        setMessage(
+          `Transfer successful! ${sentAmount} sent to ${recipientName}.`
+        );
+
+        setAmount("");
+        setRecipient("");
+        setRecipientName("");
+        setNote("");
+
+        await onRefresh();
+      }
+    } catch {
+      setMessage("Transfer could not be completed. Please try again.");
     }
 
     setBusy(false);
@@ -130,28 +151,36 @@ export default function Transfers({
     setBusy(true);
     setMessage("");
 
-    const { error } = await supabase
-      .from("external_transfer_requests")
-      .insert({
-        sender_id: user.id,
-        bank_country: bankCountry,
-        bank_name: bank,
-        beneficiary_name: beneficiary,
-        beneficiary_account: account,
-        amount: Number(amount),
-        currency: currency.toUpperCase(),
-        description: note,
-        status: "pending"
-      });
+    try {
+      const { error } = await supabase
+        .from("external_transfer_requests")
+        .insert({
+          sender_id: user.id,
+          bank_country: bankCountry,
+          bank_name: bank,
+          beneficiary_name: beneficiary,
+          beneficiary_account: account,
+          amount: Number(amount),
+          currency: currency.toUpperCase(),
+          description: note,
+          status: "pending"
+        });
 
-    if (error) {
-      setMessage(error.message);
-    } else {
-      setMessage(
-        "External transfer request is Pending."
-      );
-      await onRefresh();
-      onNavigate("Transactions");
+      if (error) {
+        setMessage(error.message);
+      } else {
+        setMessage(
+          "External transfer request is Pending."
+        );
+
+        setAmount("");
+        setNote("");
+
+        await onRefresh();
+        onNavigate("Transactions");
+      }
+    } catch {
+      setMessage("Request could not be submitted. Please try again.");
     }
 
     setBusy(false);
@@ -181,6 +210,7 @@ export default function Transfers({
           <button
             className="secondary-button"
             onClick={verifyRecipient}
+            disabled={busy}
           >
             Verify Recipient
           </button>
@@ -277,6 +307,7 @@ export default function Transfers({
       <button
         className="text-button"
         onClick={() => onNavigate("Home")}
+        disabled={busy}
       >
         Back to Home
       </button>
