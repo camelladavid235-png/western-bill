@@ -16,6 +16,151 @@ type Props = {
   exchangeRates: Record<string, number> | null;
 };
 
+const countries = [
+  { name: "Nigeria", flag: "🇳🇬", currency: "NGN" },
+  { name: "Brazil", flag: "🇧🇷", currency: "BRL" },
+  { name: "United Kingdom", flag: "🇬🇧", currency: "GBP" },
+  { name: "United States", flag: "🇺🇸", currency: "USD" },
+  { name: "Portugal", flag: "🇵🇹", currency: "EUR" },
+  { name: "France", flag: "🇫🇷", currency: "EUR" },
+  { name: "Germany", flag: "🇩🇪", currency: "EUR" },
+  { name: "Canada", flag: "🇨🇦", currency: "CAD" },
+  { name: "Spain", flag: "🇪🇸", currency: "EUR" },
+  { name: "Mexico", flag: "🇲🇽", currency: "MXN" }
+];
+
+const bankDirectory: Record<string, string[]> = {
+  Nigeria: [
+    "Access Bank",
+    "Citibank Nigeria",
+    "Ecobank Nigeria",
+    "Fidelity Bank",
+    "First Bank of Nigeria",
+    "First City Monument Bank",
+    "Globus Bank",
+    "Guaranty Trust Bank",
+    "Keystone Bank",
+    "Lotus Bank",
+    "Moniepoint MFB",
+    "Optimus Bank",
+    "Parallex Bank",
+    "Polaris Bank",
+    "Premium Trust Bank",
+    "Providus Bank",
+    "Stanbic IBTC Bank",
+    "Standard Chartered Bank",
+    "Sterling Bank",
+    "SunTrust Bank",
+    "TAJBank",
+    "The Alternative Bank",
+    "Union Bank",
+    "United Bank for Africa",
+    "Unity Bank",
+    "Wema Bank",
+    "Zenith Bank",
+    "Jaiz Bank"
+  ],
+  Brazil: [
+    "Banco do Brasil",
+    "Caixa Econômica Federal",
+    "Itaú Unibanco",
+    "Bradesco",
+    "Santander Brasil",
+    "Nubank",
+    "Banco Inter",
+    "C6 Bank",
+    "BTG Pactual",
+    "Sicredi",
+    "Sicoob"
+  ],
+  "United Kingdom": [
+    "Barclays",
+    "HSBC UK",
+    "Lloyds Bank",
+    "NatWest",
+    "Royal Bank of Scotland",
+    "Santander UK",
+    "Nationwide",
+    "TSB",
+    "Monzo",
+    "Starling Bank"
+  ],
+  "United States": [
+    "JPMorgan Chase",
+    "Bank of America",
+    "Wells Fargo",
+    "Citibank",
+    "U.S. Bank",
+    "PNC Bank",
+    "Capital One",
+    "TD Bank",
+    "Truist Bank",
+    "Goldman Sachs"
+  ],
+  Portugal: [
+    "Caixa Geral de Depósitos",
+    "Millennium BCP",
+    "Santander Portugal",
+    "Novo Banco",
+    "Banco BPI",
+    "ActivoBank",
+    "Bankinter Portugal"
+  ],
+  France: [
+    "BNP Paribas",
+    "Crédit Agricole",
+    "Société Générale",
+    "Groupe BPCE",
+    "La Banque Postale",
+    "Crédit Mutuel",
+    "CIC",
+    "Boursorama Banque"
+  ],
+  Germany: [
+    "Deutsche Bank",
+    "Commerzbank",
+    "DZ Bank",
+    "KfW",
+    "Sparkasse",
+    "Volksbank",
+    "ING Germany",
+    "N26",
+    "DKB",
+    "Postbank"
+  ],
+  Canada: [
+    "Royal Bank of Canada",
+    "TD Canada Trust",
+    "Scotiabank",
+    "Bank of Montreal",
+    "CIBC",
+    "National Bank of Canada",
+    "Desjardins",
+    "Tangerine"
+  ],
+  Spain: [
+    "Banco Santander",
+    "BBVA",
+    "CaixaBank",
+    "Banco Sabadell",
+    "Bankinter",
+    "Unicaja Banco",
+    "Abanca",
+    "ING Spain"
+  ],
+  Mexico: [
+    "BBVA México",
+    "Banorte",
+    "Santander México",
+    "Citibanamex",
+    "HSBC México",
+    "Scotiabank México",
+    "Banco Azteca",
+    "Inbursa",
+    "Banco del Bajío"
+  ]
+};
+
 export default function Transfers({
   user,
   page,
@@ -28,11 +173,19 @@ export default function Transfers({
   const [recipientName, setRecipientName] = useState("");
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
+
   const [bankCountry, setBankCountry] = useState("Nigeria");
+  const [paymentMethod, setPaymentMethod] =
+    useState("Local Bank Transfer");
   const [bank, setBank] = useState("");
   const [beneficiary, setBeneficiary] = useState("");
   const [account, setAccount] = useState("");
   const [currency, setCurrency] = useState("NGN");
+
+  const [swiftBic, setSwiftBic] = useState("");
+  const [pixKeyType, setPixKeyType] = useState("Phone");
+  const [pixKey, setPixKey] = useState("");
+
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -44,16 +197,30 @@ export default function Transfers({
       ? localCurrency
       : currency.toUpperCase();
 
-  // VERIFY RECIPIENT
+  const methods =
+    bankCountry === "Brazil"
+      ? ["PIX", "SWIFT"]
+      : ["Local Bank Transfer", "SWIFT"];
+
+  function changeCountry(value: string) {
+    const selected = countries.find(c => c.name === value);
+    setBankCountry(value);
+    setCurrency(selected?.currency || "USD");
+    setBank("");
+    setAccount("");
+    setSwiftBic("");
+    setPixKey("");
+    setPaymentMethod(value === "Brazil" ? "PIX" : "Local Bank Transfer");
+    setMessage("");
+  }
+
   async function verifyRecipient() {
     setMessage("");
     setRecipientName("");
 
     const { data, error } = await supabase.rpc(
       "verify_recipient",
-      {
-        p_recipient_account: recipient.trim()
-      }
+      { p_recipient_account: recipient.trim() }
     );
 
     if (error || !data || !data.length) {
@@ -61,9 +228,7 @@ export default function Transfers({
       return;
     }
 
-    if (
-      data[0].account_status?.toLowerCase() !== "active"
-    ) {
+    if (data[0].account_status?.toLowerCase() !== "active") {
       setMessage("Account is not active.");
       return;
     }
@@ -72,12 +237,9 @@ export default function Transfers({
     setMessage("Recipient verified successfully.");
   }
 
-  // INTERNAL TRANSFER
   async function sendInternal() {
     if (!recipientName || Number(amount) <= 0) {
-      setMessage(
-        "Verify recipient and enter a valid amount."
-      );
+      setMessage("Verify recipient and enter a valid amount.");
       return;
     }
 
@@ -88,9 +250,7 @@ export default function Transfers({
     );
 
     if (amountUSD === null) {
-      setMessage(
-        "Exchange rates are unavailable. Please try again."
-      );
+      setMessage("Exchange rates are unavailable. Please try again.");
       return;
     }
 
@@ -98,14 +258,11 @@ export default function Transfers({
     setMessage("");
 
     try {
-      const { error } = await supabase.rpc(
-        "internal_transfer",
-        {
-          p_recipient_account: recipient.trim(),
-          p_amount: amountUSD,
-          p_description: note || "Western Bill transfer"
-        }
-      );
+      const { error } = await supabase.rpc("internal_transfer", {
+        p_recipient_account: recipient.trim(),
+        p_amount: amountUSD,
+        p_description: note || "Western Bill transfer"
+      });
 
       if (error) {
         setMessage(error.message);
@@ -134,17 +291,34 @@ export default function Transfers({
     setBusy(false);
   }
 
-  // EXTERNAL TRANSFER
   async function sendExternal() {
     if (
-      !bankCountry.trim() ||
       !bank.trim() ||
       !beneficiary.trim() ||
-      !account.trim() ||
-      !currency.trim() ||
       Number(amount) <= 0
     ) {
-      setMessage("Complete all details correctly.");
+      setMessage("Complete all required details correctly.");
+      return;
+    }
+
+    if (paymentMethod === "PIX" && !pixKey.trim()) {
+      setMessage("Enter the PIX key.");
+      return;
+    }
+
+    if (
+      paymentMethod === "SWIFT" &&
+      (!swiftBic.trim() || !account.trim())
+    ) {
+      setMessage("Enter the SWIFT/BIC code and account or IBAN.");
+      return;
+    }
+
+    if (
+      paymentMethod === "Local Bank Transfer" &&
+      !account.trim()
+    ) {
+      setMessage("Enter the beneficiary bank account number.");
       return;
     }
 
@@ -159,22 +333,28 @@ export default function Transfers({
           bank_country: bankCountry,
           bank_name: bank,
           beneficiary_name: beneficiary,
-          beneficiary_account: account,
+          beneficiary_account:
+            paymentMethod === "PIX" ? pixKey : account,
           amount: Number(amount),
           currency: currency.toUpperCase(),
           description: note,
-          status: "pending"
+          status: "pending",
+          payment_method: paymentMethod,
+          swift_bic: paymentMethod === "SWIFT" ? swiftBic : null,
+          pix_key_type: paymentMethod === "PIX" ? pixKeyType : null,
+          pix_key: paymentMethod === "PIX" ? pixKey : null
         });
 
       if (error) {
         setMessage(error.message);
       } else {
-        setMessage(
-          "External transfer request is Pending."
-        );
+        setMessage("External transfer request is Pending.");
 
         setAmount("");
         setNote("");
+        setAccount("");
+        setPixKey("");
+        setSwiftBic("");
 
         await onRefresh();
         onNavigate("Transactions");
@@ -197,7 +377,6 @@ export default function Transfers({
       {page === "Internal Transfer" ? (
         <>
           <label>Recipient account number</label>
-
           <input
             placeholder="Enter account number"
             value={recipient}
@@ -215,62 +394,109 @@ export default function Transfers({
             Verify Recipient
           </button>
 
-          {recipientName && (
-            <p>Recipient: {recipientName}</p>
-          )}
+          {recipientName && <p>Recipient: {recipientName}</p>}
         </>
       ) : (
         <>
-          <label>Country</label>
-
-          <input
+          <label>Destination country</label>
+          <select
             value={bankCountry}
-            onChange={e =>
-              setBankCountry(e.target.value)
-            }
-          />
+            onChange={e => changeCountry(e.target.value)}
+          >
+            {countries.map(c => (
+              <option key={c.name} value={c.name}>
+                {c.flag} {c.name}
+              </option>
+            ))}
+          </select>
+
+          <label>Payment method</label>
+          <select
+            value={paymentMethod}
+            onChange={e => setPaymentMethod(e.target.value)}
+          >
+            {methods.map(method => (
+              <option key={method} value={method}>
+                {method}
+              </option>
+            ))}
+          </select>
 
           <label>Bank name</label>
-
           <input
+            list="western-bill-banks"
+            placeholder="Search or enter bank name"
             value={bank}
             onChange={e => setBank(e.target.value)}
           />
+          <datalist id="western-bill-banks">
+            {(bankDirectory[bankCountry] || []).map(name => (
+              <option key={name} value={name} />
+            ))}
+          </datalist>
 
           <label>Beneficiary name</label>
-
           <input
+            placeholder="Account holder name"
             value={beneficiary}
-            onChange={e =>
-              setBeneficiary(e.target.value)
-            }
+            onChange={e => setBeneficiary(e.target.value)}
           />
 
-          <label>Bank account number</label>
+          {paymentMethod === "PIX" ? (
+            <>
+              <label>PIX key type</label>
+              <select
+                value={pixKeyType}
+                onChange={e => setPixKeyType(e.target.value)}
+              >
+                <option>Phone</option>
+                <option>Email</option>
+                <option>Random key</option>
+              </select>
 
-          <input
-            value={account}
-            onChange={e =>
-              setAccount(e.target.value)
-            }
-          />
+              <label>PIX key</label>
+              <input
+                placeholder="Enter PIX key"
+                value={pixKey}
+                onChange={e => setPixKey(e.target.value)}
+              />
+            </>
+          ) : (
+            <>
+              {paymentMethod === "SWIFT" && (
+                <>
+                  <label>SWIFT / BIC code</label>
+                  <input
+                    placeholder="Enter SWIFT/BIC code"
+                    value={swiftBic}
+                    onChange={e => setSwiftBic(e.target.value)}
+                  />
+                </>
+              )}
+
+              <label>
+                {paymentMethod === "SWIFT"
+                  ? "Account number / IBAN"
+                  : "Bank account number"}
+              </label>
+              <input
+                placeholder="Enter account number"
+                value={account}
+                onChange={e => setAccount(e.target.value)}
+              />
+            </>
+          )}
 
           <label>Destination currency</label>
-
           <input
             value={currency}
-            onChange={e =>
-              setCurrency(e.target.value)
-            }
-            placeholder="Example: NGN, BRL, GBP"
+            onChange={e => setCurrency(e.target.value)}
+            placeholder="Example: NGN, BRL, EUR"
           />
         </>
       )}
 
-      <label>
-        Amount ({amountCurrency})
-      </label>
-
+      <label>Amount ({amountCurrency})</label>
       <input
         type="number"
         min="0"
@@ -281,16 +507,13 @@ export default function Transfers({
       />
 
       <label>Transfer note</label>
-
       <input
         placeholder="Optional note"
         value={note}
         onChange={e => setNote(e.target.value)}
       />
 
-      {message && (
-        <p className="message">{message}</p>
-      )}
+      {message && <p className="message">{message}</p>}
 
       <button
         className="primary-button"
