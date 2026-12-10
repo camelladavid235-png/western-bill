@@ -91,6 +91,85 @@ export default function App() {
       listener.subscription.unsubscribe();
   }, []);
 
+  // AUTO LOGOUT AFTER 30 SECONDS OF INACTIVITY
+
+  useEffect(() => {
+    if (!user) return;
+
+    const timeout = 30 * 1000;
+    const key = "westernBillLastActivity:" + user.id;
+
+    let timer: ReturnType<typeof setTimeout>;
+    let loggingOut = false;
+
+    async function logout() {
+      if (loggingOut) return;
+      loggingOut = true;
+      localStorage.removeItem(key);
+      await supabase.auth.signOut();
+    }
+
+    function resetTimer() {
+      if (loggingOut) return;
+
+      localStorage.setItem(key, String(Date.now()));
+      clearTimeout(timer);
+      timer = setTimeout(logout, timeout);
+    }
+
+    const lastActivity = Number(localStorage.getItem(key) || 0);
+
+    if (lastActivity && Date.now() - lastActivity >= timeout) {
+      void logout();
+      return;
+    }
+
+    resetTimer();
+
+    const events = [
+      "click",
+      "pointerdown",
+      "keydown",
+      "touchstart",
+      "scroll",
+      "wheel"
+    ];
+
+    events.forEach(event =>
+      window.addEventListener(event, resetTimer)
+    );
+
+    function checkWhenVisible() {
+      if (document.visibilityState === "visible") {
+        const last = Number(localStorage.getItem(key) || 0);
+
+        if (last && Date.now() - last >= timeout) {
+          void logout();
+        } else {
+          resetTimer();
+        }
+      }
+    }
+
+    document.addEventListener(
+      "visibilitychange",
+      checkWhenVisible
+    );
+
+    return () => {
+      clearTimeout(timer);
+
+      events.forEach(event =>
+        window.removeEventListener(event, resetTimer)
+      );
+
+      document.removeEventListener(
+        "visibilitychange",
+        checkWhenVisible
+      );
+    };
+  }, [user]);
+
   // LOAD CUSTOMER DATA
 
   async function loadData() {
