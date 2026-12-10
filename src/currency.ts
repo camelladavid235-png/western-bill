@@ -55,3 +55,28 @@ export function formatCurrency(
     currency
   }).format((Number(amountUSD) || 0) * rate);
 }
+
+// Convert a customer's local currency amount back to USD.
+export function convertToUSD(
+  amountLocal: number,
+  country: string | null | undefined,
+  rates: Record<string, number> | null
+): number | null {
+  const currency = countryCurrencies[country || ""] || "USD";
+
+  if (currency === "USD") {
+    return amountLocal;
+  }
+
+  const rate = rates?.[currency];
+
+  if (
+    typeof rate !== "number" ||
+    !Number.isFinite(rate) ||
+    rate <= 0
+  ) {
+    return null;
+  }
+
+  return amountLocal / rate;
+}
