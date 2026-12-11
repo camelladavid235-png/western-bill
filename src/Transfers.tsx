@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { supabase } from "./supabase";
 import { countryCurrencies } from "./currency";
@@ -359,8 +360,6 @@ export default function Transfers({
       );
       if (error) throw error;
 
-      await new Promise(resolve => setTimeout(resolve, 6000));
-
       const result = Array.isArray(data) ? data[0] : data;
       if (!result || !result.account_number) {
         setMessage("Western Bill account could not be verified.");
@@ -405,6 +404,8 @@ export default function Transfers({
       });
       if (error) throw error;
 
+      await new Promise(resolve => setTimeout(resolve, 6000));
+
       setPendingReceipt({
         reference: `WB-${Date.now()}`,
         date: new Date().toLocaleString(),
@@ -432,7 +433,8 @@ export default function Transfers({
       setBusy(false);
     }
   }
-    async function sendExternal() {
+
+  async function sendExternal() {
     setMessage("");
 
     if (!validAmount) {
@@ -529,8 +531,8 @@ export default function Transfers({
     } finally {
       setBusy(false);
     }
-  }
-
+      }
+  
   if (busy) {
     return (
       <>
@@ -912,4 +914,6 @@ export default function Transfers({
       </div>
     </>
   );
-            }
+          }
+
+        
