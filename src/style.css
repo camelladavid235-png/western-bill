@@ -2032,6 +2032,196 @@ input, select, textarea {
   }
 }
 
+/* WESTERN BILL — PREMIUM TRANSACTION HISTORY */
+
+.history-content {
+  color: #172b47;
+  max-width: 100%;
+}
+
+.history-content .section-title-row h2 {
+  color: #102746;
+  font-weight: 850;
+}
+
+.history-content .section-title-row p {
+  color: #8190a3;
+  font-size: 13px;
+}
+
+.history-content > h3 {
+  color: #102746;
+  font-size: 15px;
+  font-weight: 850;
+  margin: 23px 0 12px;
+}
+
+.history-content .activity-card {
+  background: #fff;
+  border: 1px solid #e4eaf1;
+  border-radius: 18px;
+  padding: 7px 16px;
+  margin-bottom: 19px;
+  box-shadow: 0 7px 22px rgba(10,30,60,.05);
+}
+
+.history-content .activity-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.history-content .activity-row:last-child {
+  border-bottom: 0;
+}
+
+.history-content .activity-row strong {
+  color: #172b47;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.history-content .activity-row small {
+  display: block;
+  color: #8995a5;
+  font-size: 11px;
+  margin-top: 6px;
+}
+
+.history-content .credit-icon,
+.history-content .debit-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border-radius: 10px;
+  font-weight: 900;
+}
+
+.history-content .credit-icon {
+  background: #e9f7ee;
+  color: #21834b;
+}
+
+.history-content .debit-icon {
+  background: #fff2e9;
+  color: #c36b35;
+}
+
+.history-content .transaction-status {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 850;
+  margin-top: 6px;
+}
+
+.history-content .status-successful {
+  background: #eaf7ef;
+  color: #21834b;
+}
+
+.history-content .status-pending {
+  background: #fff5df;
+  color: #9a7029;
+}
+
+.history-content .status-rejected {
+  background: #fff0f0;
+  color: #bd4242;
+}
+
+.history-content .text-button {
+  color: #9a7029;
+  font-weight: 850;
+  font-size: 11px;
+  margin-top: 7px;
+}
+
+.history-content input,
+.history-content select {
+  border: 1px solid #dce3ec !important;
+  border-radius: 12px !important;
+  background: #f9fbfd !important;
+  color: #172b47 !important;
+  min-height: 48px;
+}
+
+.history-content input:focus,
+.history-content select:focus {
+  border-color: #b48a43 !important;
+  outline: none;
+}
+
+.history-content .empty-state {
+  color: #8995a5;
+  font-size: 13px;
+  text-align: center;
+  padding: 22px 10px;
+}
+
+.history-content .premium-receipt,
+.history-content .receipt-card {
+  background: #fff;
+  border: 1px solid #eadbb9;
+  border-radius: 21px;
+  padding: 22px;
+  box-shadow: 0 10px 30px rgba(10,30,60,.07);
+}
+
+.history-content .receipt-logo {
+  background: #102746;
+  color: #e8cb8c;
+}
+
+.history-content .receipt-brand h2 {
+  color: #102746;
+  font-weight: 900;
+}
+
+.history-content .receipt-amount h1 {
+  color: #102746;
+  font-weight: 900;
+}
+
+.history-content .receipt-details h3 {
+  color: #9a7029;
+  font-weight: 850;
+}
+
+.history-content .receipt-divider {
+  border-color: #e8edf3;
+}
+
+.history-content .receipt-footer {
+  color: #8995a5;
+  font-size: 12px;
+}
+
+@media(max-width:480px) {
+  .history-content .activity-card {
+    padding: 5px 12px;
+  }
+
+  .history-content .activity-row {
+    gap: 8px;
+  }
+
+  .history-content .activity-row strong {
+    font-size: 12px;
+  }
+
+  .history-content .premium-receipt,
+  .history-content .receipt-card {
+    padding: 17px;
+  }
+}
+
+
 
 
 
