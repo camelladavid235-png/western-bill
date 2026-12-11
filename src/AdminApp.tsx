@@ -44,7 +44,6 @@ export default function AdminApp() {
   const [message, setMessage] = useState("");
 
   const [activeSection, setActiveSection] = useState("Overview");
-
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [requests, setRequests] = useState<Request[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -58,12 +57,15 @@ export default function AdminApp() {
   });
 
   const [credits, setCredits] = useState<Record<string, string>>({});
+  const [debits, setDebits] = useState<Record<string, string>>({});
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-const [selectedCustomer, setSelectedCustomer] = useState("");
-const [messageSubject, setMessageSubject] = useState("");
-const [messageBody, setMessageBody] = useState("");
-const [sendingMessage, setSendingMessage] = useState(false);
+
+  const [selectedCustomer, setSelectedCustomer] = useState("");
+  const [messageSubject, setMessageSubject] = useState("");
+  const [messageBody, setMessageBody] = useState("");
+  const [sendingMessage, setSendingMessage] = useState(false);
+  const [deletingCustomer, setDeletingCustomer] = useState("");
 
   async function loadCustomers() {
     const { data, error } = await supabase
@@ -105,6 +107,25 @@ const [sendingMessage, setSendingMessage] = useState(false);
     else setActivities(data || []);
   }
 
+  async function loadSettings() {
+    const { data, error } = await supabase
+      .from("admin_settings")
+      .select("*")
+      .eq("id", 1)
+      .single();
+
+    if (error) {
+      setError(error.message);
+    } else if (data) {
+      setSettings({
+        app_name: data.app_name,
+        support_whatsapp: data.support_whatsapp,
+        support_telegram: data.support_telegram,
+        app_info: data.app_info
+      });
+    }
+  }
+
   async function recordActivity(
     customerId: string,
     activity: string,
@@ -129,7 +150,7 @@ const [sendingMessage, setSendingMessage] = useState(false);
   async function notifyCustomer(
     customerId: string,
     title: string,
-    message: string,
+    notificationMessage: string,
     type = "account"
   ) {
     const { error } = await supabase
@@ -137,62 +158,44 @@ const [sendingMessage, setSendingMessage] = useState(false);
       .insert({
         customer_id: customerId,
         title,
-        message,
+        message: notificationMessage,
         notification_type: type
       });
 
     if (error) setError(error.message);
   }
 
-  async function loadSettings() {
-    const { data, error } = await supabase
-      .from("admin_settings")
-      .select("*")
-      .eq("id", 1)
-      .single();
+  async function sendCustomerMessage() {
+    if (!selectedCustomer || !messageSubject.trim() || !messageBody.trim()) {
+      setError("Select a customer and enter a subject and message.");
+      return;
+    }
+
+    setSendingMessage(true);
+    setError("");
+    setMessage("");
+
+    const { error } = await supabase
+      .from("customer_notifications")
+      .insert({
+        customer_id: selectedCustomer,
+        title: messageSubject.trim(),
+        message: messageBody.trim(),
+        notification_type: "admin_message"
+      });
+
+    setSendingMessage(false);
 
     if (error) {
       setError(error.message);
-    } else if (data) {
-      setSettings({
-        app_name: data.app_name,
-        support_whatsapp: data.support_whatsapp,
-        support_telegram: data.support_telegram,
-        app_info: data.app_info
-      });
+      return;
     }
+
+    setMessage("Message sent successfully.");
+    setMessageSubject("");
+    setMessageBody("");
+    setSelectedCustomer("");
   }
-async function sendCustomerMessage() {
-  if (!selectedCustomer || !messageSubject.trim() || !messageBody.trim()) {
-    setError("Select a customer and enter a subject and message.");
-    return;
-  }
-
-  setSendingMessage(true);
-  setError("");
-  setMessage("");
-
-  const { error } = await supabase
-    .from("customer_notifications")
-    .insert({
-      customer_id: selectedCustomer,
-      title: messageSubject.trim(),
-      message: messageBody.trim(),
-      notification_type: "admin_message"
-    });
-
-  setSendingMessage(false);
-
-  if (error) {
-    setError(error.message);
-    return;
-  }
-
-  setMessage("Message sent successfully.");
-  setMessageSubject("");
-  setMessageBody("");
-  setSelectedCustomer("");
-}
 
   async function saveSettings() {
     const { data } = await supabase.auth.getUser();
@@ -215,6 +218,7 @@ async function sendCustomerMessage() {
 
   async function refreshAll() {
     setError("");
+
     await Promise.all([
       loadCustomers(),
       loadRequests(),
@@ -308,10 +312,10 @@ async function sendCustomerMessage() {
       setError(error.message);
     } else {
       await recordActivity(
-  user.id,
-  "Balance credited",
-  "Balance credited successfully."
-);
+        user.id,
+        "Balance credited",
+        "Balance credited successfully."
+      );
 
       await notifyCustomer(
         user.id,
@@ -322,8 +326,104 @@ async function sendCustomerMessage() {
 
       setCredits(old => ({ ...old, [user.id]: "" }));
       setMessage("Demo balance credited successfully.");
-      await loadCustomers();
-      await loadActivities();
+
+      await Promise.all([
+        loadCustomers(),
+        loadTransactions(),
+        loadActivities()
+      ]);
+    }
+  }
+
+  async function debitCustomer(user: Customer) {
+    const amount = Number(debits[user.id]);
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      setError("Enter a valid deduction amount.");
+      return;
+    }
+
+    if (amount > Number(user.balance || 0)) {
+      setError("Insufficient customer balance.");
+      return;
+    }
+
+    setError("");
+    setMessage("");
+
+    const { error } = await supabase.rpc("admin_debit_customer", {
+      p_customer_id: user.id,
+      p_amount: amount
+    });
+
+    if (error) {
+      setError(error.message);
+      return;
+    }
+
+    setDebits(old => ({ ...old, [user.id]: "" }));
+    setMessage("Customer balance debited successfully.");
+
+    await Promise.all([
+      loadCustomers(),
+      loadTransactions(),
+      loadActivities()
+    ]);
+  }
+
+  async function deleteCustomer(user: Customer) {
+    const confirmed = window.confirm(
+      `PERMANENTLY DELETE CUSTOMER?\n\n` +
+      `Name: ${user.full_name || "Customer"}\n` +
+      `Email: ${user.email}\n` +
+      `Account: ${user.account_number}\n\n` +
+      `This action is irreversible.`
+    );
+
+    if (!confirmed) return;
+
+    const secondConfirmation = window.confirm(
+      "Confirm permanent deletion of this customer's entire Western Bill account?"
+    );
+
+    if (!secondConfirmation) return;
+
+    setDeletingCustomer(user.id);
+    setError("");
+    setMessage("");
+
+    try {
+      const { data, error } = await supabase.functions.invoke(
+        "admin-delete-customer",
+        {
+          body: {
+            customer_id: user.id
+          }
+        }
+      );
+
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+
+      setMessage("Customer account permanently deleted.");
+
+      setCustomers(old =>
+        old.filter(customer => customer.id !== user.id)
+      );
+
+      await Promise.all([
+        loadCustomers(),
+        loadRequests(),
+        loadTransactions(),
+        loadActivities()
+      ]);
+    } catch (err: any) {
+      setError(
+        err.message ||
+        "Customer deletion failed. Please try again."
+      );
+    } finally {
+      setDeletingCustomer("");
     }
   }
 
@@ -370,6 +470,7 @@ async function sendCustomerMessage() {
     setCustomers([]);
     setRequests([]);
     setTransactions([]);
+    setActivities([]);
   }
 
   const totalBalance = customers.reduce(
@@ -433,7 +534,7 @@ async function sendCustomerMessage() {
     return matchesSearch && matchesStatus;
   });
 
-  const card = {
+  const card: React.CSSProperties = {
     background: "#ffffff",
     padding: 20,
     borderRadius: 16,
@@ -443,7 +544,7 @@ async function sendCustomerMessage() {
     color: "#14243d"
   };
 
-  const buttonStyle = {
+  const buttonStyle: React.CSSProperties = {
     background: "#142f52",
     color: "white",
     padding: "11px 16px",
@@ -454,12 +555,12 @@ async function sendCustomerMessage() {
     margin: 4
   };
 
-  const inputStyle = {
+  const inputStyle: React.CSSProperties = {
     width: "100%",
     padding: 12,
     border: "1px solid #d8e0eb",
     borderRadius: 9,
-    boxSizing: "border-box" as const,
+    boxSizing: "border-box",
     marginBottom: 10
   };
 
@@ -537,57 +638,55 @@ async function sendCustomerMessage() {
         <p style={{ marginBottom: 0 }}>Administration Centre</p>
       </header>
 
-       
-<div style={{
-  display: "flex",
-  flexWrap: "wrap",
-  gap: 8,
-  padding: 14,
-  background: "#14243d",
-  borderRadius: 12
-}}>
-  {[
-    "Overview",
-"Customers",
-"Transfers",
-"Gift Card Redemptions",
-"Transactions",
-"Activity Log",
-"Notifications",
-"Messages",
-"Settings"
-  ].map(section => (
-    <button
-      key={section}
-      onClick={() => {
-        setActiveSection(section);
-        setError("");
-        setMessage("");
-      }}
-      style={{
-        ...buttonStyle,
-        background:
-          activeSection === section ? "#e6c477" : "#203957",
-        color:
-          activeSection === section ? "#14243d" : "white"
-      }}
-    >
-      {section}
-    </button>
-  ))}
+      <div style={{
+        display: "flex",
+        flexWrap: "wrap",
+        gap: 8,
+        padding: 14,
+        background: "#14243d",
+        borderRadius: 12
+      }}>
+        {[
+          "Overview",
+          "Customers",
+          "Transfers",
+          "Gift Card Redemptions",
+          "Transactions",
+          "Activity Log",
+          "Notifications",
+          "Messages",
+          "Settings"
+        ].map(section => (
+          <button
+            key={section}
+            onClick={() => {
+              setActiveSection(section);
+              setError("");
+              setMessage("");
+            }}
+            style={{
+              ...buttonStyle,
+              background:
+                activeSection === section ? "#e6c477" : "#203957",
+              color:
+                activeSection === section ? "#14243d" : "white"
+            }}
+          >
+            {section}
+          </button>
+        ))}
 
-  <button
-    onClick={logout}
-    style={{
-      ...buttonStyle,
-      background: "#8c3540",
-      color: "white"
-    }}
-  >
-    Sign Out
-  </button>
-</div>
-
+        <button
+          onClick={logout}
+          style={{
+            ...buttonStyle,
+            background: "#8c3540",
+            color: "white"
+          }}
+        >
+          Sign Out
+        </button>
+      </div>
 
       <main style={{
         padding: 16,
@@ -602,7 +701,9 @@ async function sendCustomerMessage() {
             color: "#a32121",
             padding: 12,
             borderRadius: 8
-          }}>{error}</p>
+          }}>
+            {error}
+          </p>
         )}
 
         {message && (
@@ -611,7 +712,9 @@ async function sendCustomerMessage() {
             color: "#176b39",
             padding: 12,
             borderRadius: 8
-          }}>{message}</p>
+          }}>
+            {message}
+          </p>
         )}
 
         {activeSection === "Overview" && (
@@ -641,8 +744,14 @@ async function sendCustomerMessage() {
 
             <div style={card}>
               <h3>Western Bill Overview</h3>
-              <p>Manage customers, demo balances, transfers and account activity from the sections above.</p>
-              <p>External transfers remain pending until reviewed by an administrator.</p>
+              <p>
+                Manage customers, demo balances, transfers and account
+                activity from the sections above.
+              </p>
+              <p>
+                External transfers remain pending until reviewed by
+                an administrator.
+              </p>
             </div>
           </>
         )}
@@ -663,7 +772,9 @@ async function sendCustomerMessage() {
                   user.email,
                   user.account_number
                 ].some(value =>
-                  String(value || "").toLowerCase().includes(search.toLowerCase())
+                  String(value || "")
+                    .toLowerCase()
+                    .includes(search.toLowerCase())
                 )
               )
               .map(user => (
@@ -671,12 +782,16 @@ async function sendCustomerMessage() {
                   <h3>{user.full_name || "Customer"}</h3>
                   <p>{user.email}</p>
                   <p>Account: {user.account_number}</p>
-                  <p>Balance: ${Number(user.balance || 0).toFixed(2)}</p>
+                  <p>
+                    Balance: ${Number(user.balance || 0).toFixed(2)}
+                  </p>
                   <p>Status: {user.account_status}</p>
 
                   <input
                     style={inputStyle}
                     type="number"
+                    min="0.01"
+                    step="0.01"
                     placeholder="Credit demo balance"
                     value={credits[user.id] || ""}
                     onChange={e =>
@@ -699,18 +814,63 @@ async function sendCustomerMessage() {
                     Credit Demo Balance
                   </button>
 
+                  <input
+                    style={inputStyle}
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    placeholder="Enter amount to deduct"
+                    value={debits[user.id] || ""}
+                    onChange={e =>
+                      setDebits(old => ({
+                        ...old,
+                        [user.id]: e.target.value
+                      }))
+                    }
+                  />
+
+                  <button
+                    onClick={() => debitCustomer(user)}
+                    style={{
+                      ...buttonStyle,
+                      background: "#9b3943",
+                      color: "white",
+                      width: "100%"
+                    }}
+                  >
+                    Deduct Balance
+                  </button>
+
                   <button
                     onClick={() => changeStatus(user)}
                     style={{
                       ...buttonStyle,
-                      background: user.account_status?.toLowerCase() === "suspended"
-                        ? "#237547"
-                        : "#9b3943"
+                      background:
+                        user.account_status?.toLowerCase() === "suspended"
+                          ? "#237547"
+                          : "#9b3943"
                     }}
                   >
                     {user.account_status?.toLowerCase() === "suspended"
                       ? "Activate Account"
                       : "Suspend Account"}
+                  </button>
+
+                  <button
+                    onClick={() => deleteCustomer(user)}
+                    disabled={deletingCustomer === user.id}
+                    style={{
+                      ...buttonStyle,
+                      background: "#701d28",
+                      color: "white",
+                      width: "100%",
+                      opacity:
+                        deletingCustomer === user.id ? 0.6 : 1
+                    }}
+                  >
+                    {deletingCustomer === user.id
+                      ? "Deleting Account..."
+                      : "Permanently Delete Customer"}
                   </button>
                 </div>
               ))}
@@ -719,19 +879,33 @@ async function sendCustomerMessage() {
 
         {activeSection === "Transfers" && (
           <>
-            <p>External transfer requests. Approval changes the request status only; no real money is transferred.</p>
+            <p>
+              External transfer requests. Approval changes the request
+              status only; no real money is transferred.
+            </p>
 
-            {requests.length === 0 && <p>No external transfer requests.</p>}
+            {requests.length === 0 && (
+              <p>No external transfer requests.</p>
+            )}
 
             {requests.map(request => (
               <div key={request.id} style={card}>
-                <h3>{request.currency} {Number(request.amount).toFixed(2)}</h3>
-                <p>Customer: {customerById.get(request.sender_id)?.full_name || request.sender_id}</p>
+                <h3>
+                  {request.currency} {Number(request.amount).toFixed(2)}
+                </h3>
+                <p>
+                  Customer: {customerById.get(request.sender_id)?.full_name
+                    || request.sender_id}
+                </p>
                 <p>Country: {request.bank_country}</p>
                 <p>Bank: {request.bank_name}</p>
                 <p>Beneficiary: {request.beneficiary_name}</p>
                 <p>Account: {request.beneficiary_account}</p>
-                <p>Status: {request.status === "pending" ? "Pending" : request.status}</p>
+                <p>
+                  Status: {request.status === "pending"
+                    ? "Pending"
+                    : request.status}
+                </p>
                 <p>{request.description}</p>
 
                 {request.status.toLowerCase() === "pending" && (
@@ -783,12 +957,19 @@ async function sendCustomerMessage() {
             {transactionRows.map(item => (
               <div key={item.id} style={card}>
                 <h3>{item.type}</h3>
-                <p>Customer: {customerById.get(item.user_id)?.full_name || item.user_id}</p>
-                <p>Amount: {item.currency} {Number(item.amount).toFixed(2)}</p>
+                <p>
+                  Customer: {customerById.get(item.user_id)?.full_name
+                    || item.user_id}
+                </p>
+                <p>
+                  Amount: {item.currency} {Number(item.amount).toFixed(2)}
+                </p>
                 <p>Source: {item.source}</p>
                 <p>Status: {item.status}</p>
                 <p>{item.description}</p>
-                <small>{new Date(item.created_at).toLocaleString()}</small>
+                <small>
+                  {new Date(item.created_at).toLocaleString()}
+                </small>
               </div>
             ))}
           </>
@@ -796,13 +977,20 @@ async function sendCustomerMessage() {
 
         {activeSection === "Activity Log" && (
           <>
-            {activities.length === 0 && <p>No activity recorded yet.</p>}
+            {activities.length === 0 && (
+              <p>No activity recorded yet.</p>
+            )}
 
             {activities.map((activity, index) => (
               <div key={activity.id || index} style={card}>
-                <h3>{activity.activity_type || "Account activity"}</h3>
+                <h3>
+                  {activity.activity_type || "Account activity"}
+                </h3>
                 <p>{activity.details}</p>
-                <p>Customer: {customerById.get(activity.customer_id)?.full_name || activity.customer_id}</p>
+                <p>
+                  Customer: {customerById.get(activity.customer_id)?.full_name
+                    || activity.customer_id}
+                </p>
                 <small>
                   {activity.created_at
                     ? new Date(activity.created_at).toLocaleString()
@@ -819,86 +1007,99 @@ async function sendCustomerMessage() {
             <p>Registered customers: {customers.length}</p>
             <p>Recorded transactions: {transactions.length}</p>
             <p>Pending external requests: {pending}</p>
-            <p>Approved external requests: {requests.filter(r => r.status.toLowerCase() === "approved").length}</p>
-            <p>Rejected external requests: {requests.filter(r => r.status.toLowerCase() === "rejected").length}</p>
+            <p>
+              Approved external requests: {
+                requests.filter(r =>
+                  r.status.toLowerCase() === "approved"
+                ).length
+              }
+            </p>
+            <p>
+              Rejected external requests: {
+                requests.filter(r =>
+                  r.status.toLowerCase() === "rejected"
+                ).length
+              }
+            </p>
             <button onClick={refreshAll} style={buttonStyle}>
               Refresh Summary
             </button>
           </div>
         )}
-         
-{activeSection === "Messages" && (
-  <div style={card}>
-    <h2>Customer Messages</h2>
-    <p style={{ color: "#64748b" }}>
-      Send private messages to individual Western Bill customers.
-    </p>
 
-    <label>Select Customer</label>
-    <select
-      value={selectedCustomer}
-      onChange={e => setSelectedCustomer(e.target.value)}
-      style={{
-        ...inputStyle,
-        width: "100%",
-        marginTop: 8,
-        marginBottom: 16
-      }}
-    >
-      <option value="">Choose a customer</option>
-      {customers.map(customer => (
-        <option key={customer.id} value={customer.id}>
-          {customer.full_name || customer.email} - {customer.account_number}
-        </option>
-      ))}
-    </select>
+        {activeSection === "Messages" && (
+          <div style={card}>
+            <h2>Customer Messages</h2>
+            <p style={{ color: "#64748b" }}>
+              Send private messages to individual Western Bill customers.
+            </p>
 
-    <label>Message Subject</label>
-    <input
-      value={messageSubject}
-      onChange={e => setMessageSubject(e.target.value)}
-      placeholder="Enter message subject"
-      style={{
-        ...inputStyle,
-        width: "100%",
-        marginTop: 8,
-        marginBottom: 16
-      }}
-    />
+            <label>Select Customer</label>
+            <select
+              value={selectedCustomer}
+              onChange={e => setSelectedCustomer(e.target.value)}
+              style={{
+                ...inputStyle,
+                width: "100%",
+                marginTop: 8,
+                marginBottom: 16
+              }}
+            >
+              <option value="">Choose a customer</option>
+              {customers.map(customer => (
+                <option key={customer.id} value={customer.id}>
+                  {customer.full_name || customer.email} - {customer.account_number}
+                </option>
+              ))}
+            </select>
 
-    <label>Message</label>
-    <textarea
-      value={messageBody}
-      onChange={e => setMessageBody(e.target.value)}
-      placeholder="Write your message to the customer..."
-      rows={5}
-      style={{
-        ...inputStyle,
-        width: "100%",
-        marginTop: 8,
-        marginBottom: 16
-      }}
-    />
+            <label>Message Subject</label>
+            <input
+              value={messageSubject}
+              onChange={e => setMessageSubject(e.target.value)}
+              placeholder="Enter message subject"
+              style={{
+                ...inputStyle,
+                width: "100%",
+                marginTop: 8,
+                marginBottom: 16
+              }}
+            />
 
-    <button
-      onClick={sendCustomerMessage}
-      disabled={sendingMessage}
-      style={{
-        ...buttonStyle,
-        background: "#c5a45b",
-        color: "#14243d",
-        width: "100%"
-      }}
-    >
-      {sendingMessage ? "Sending..." : "Send Message"}
-    </button>
+            <label>Message</label>
+            <textarea
+              value={messageBody}
+              onChange={e => setMessageBody(e.target.value)}
+              placeholder="Write your message to the customer..."
+              rows={5}
+              style={{
+                ...inputStyle,
+                width: "100%",
+                marginTop: 8,
+                marginBottom: 16
+              }}
+            />
 
-    <p style={{ color: "#64748b", marginTop: 14 }}>
-      Messages are one-way. Customers can receive messages but cannot reply.
-    </p>
-  </div>
-)}
-    
+            <button
+              onClick={sendCustomerMessage}
+              disabled={sendingMessage}
+              style={{
+                ...buttonStyle,
+                background: "#c5a45b",
+                color: "#14243d",
+                width: "100%"
+              }}
+            >
+              {sendingMessage ? "Sending..." : "Send Message"}
+            </button>
+
+            <p style={{ color: "#64748b", marginTop: 14 }}>
+              Messages are one-way. Customers can receive messages but
+              cannot reply.
+            </p>
+          </div>
+        )}
+
         {activeSection === "Gift Card Redemptions" && (
           <GiftCardAdmin />
         )}
@@ -960,7 +1161,6 @@ async function sendCustomerMessage() {
             </button>
           </div>
         )}
-
       </main>
     </div>
   );
