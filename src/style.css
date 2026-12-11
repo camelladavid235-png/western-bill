@@ -2379,6 +2379,150 @@ input, select, textarea {
   }
 }
 
+/* WESTERN BILL PREMIUM SECURITY PAGE */
+
+.security-page {
+  max-width: 760px;
+  margin: auto;
+  padding: 22px 16px 110px;
+}
+
+.security-page > .text-button {
+  margin: 0 0 22px;
+  padding: 11px 15px;
+  border-radius: 12px;
+  background: #edf3fc;
+  color: #123d78;
+  font-weight: 800;
+}
+
+.security-page h2 {
+  margin: 0 0 9px;
+  color: #071b3a;
+  font-size: 27px;
+  font-weight: 850;
+}
+
+.security-page > p {
+  color: #718096;
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+
+.security-card {
+  padding: 25px 22px;
+  border: 1px solid #dfc27f;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #ffffff, #f7f9fd);
+  box-shadow: 0 12px 28px #071b3a12;
+}
+
+.security-card h3 {
+  color: #102f59;
+  font-size: 20px;
+  font-weight: 850;
+}
+
+.security-card > p {
+  color: #718096;
+  line-height: 1.6;
+  margin-bottom: 22px;
+}
+
+/* SECURITY PASSWORD INPUTS */
+
+.security-card label {
+  display: block;
+  margin: 20px 0 8px;
+  color: #102f59;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.security-card input {
+  width: 100%;
+  min-height: 51px;
+  padding: 14px 15px;
+  border: 1px solid #dce4ef;
+  border-radius: 13px;
+  background: #f8fafd;
+  color: #071b3a;
+  font-size: 15px;
+  box-sizing: border-box;
+  outline: none;
+  transition: .2s ease;
+}
+
+.security-card input:focus {
+  border-color: #c49a45;
+  background: #fff;
+  box-shadow: 0 0 0 3px #d8ad5525;
+}
+
+.security-card .primary-button {
+  min-height: 52px;
+  margin-top: 27px;
+  border: 1px solid #d8ad55;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #071b3a, #174b88);
+  color: #f5d58c;
+  font-size: 15px;
+  font-weight: 850;
+  box-shadow: 0 7px 16px #071b3a20;
+}
+
+.security-card .primary-button:active {
+  transform: scale(.985);
+}
+
+.security-card .primary-button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+/* SECURITY DARK MODE */
+
+html[data-theme="dark"] .security-page h2,
+html[data-theme="dark"] .security-card h3,
+html[data-theme="dark"] .security-card label {
+  color: #f0d28d;
+}
+
+html[data-theme="dark"] .security-card > p,
+html[data-theme="dark"] .security-page > p {
+  color: #a9b8ca;
+}
+
+html[data-theme="dark"] .security-page > .text-button {
+  background: #1b304c;
+  color: #f0d28d;
+}
+
+html[data-theme="dark"] .security-card input {
+  background: #0c192b;
+  border-color: #344b68;
+  color: #f3f6fc;
+}
+
+/* MOBILE SECURITY PAGE */
+
+@media (max-width: 600px) {
+  .security-page {
+    padding: 17px 12px 100px;
+  }
+
+  .security-page h2 {
+    font-size: 24px;
+  }
+
+  .security-card {
+    padding: 20px 16px;
+    border-radius: 19px;
+  }
+  }
+
+
+
 
 
 
