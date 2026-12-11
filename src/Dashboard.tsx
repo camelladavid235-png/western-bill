@@ -32,9 +32,12 @@ export default function Dashboard({
     hour < 17 ? tr("goodAfternoon") :
     tr("goodEvening");
 
-  const name = profile?.full_name || user?.email || "Customer";
+  const name = profile?.full_name || user?.email || tr("customer");
   const customerCountry = country || profile?.country || "";
   const status = profile?.account_status || "Active";
+  const translatedStatus = status.toLowerCase() === "active"
+    ? tr("active")
+    : status;
 
   const flags: Record<string, string> = {
     Nigeria: "🇳🇬",
@@ -87,7 +90,7 @@ export default function Dashboard({
     { icon: "⇄", label: tr("transfer"), page: "Internal Transfer", color: "#1769e0", bg: "#eaf2ff" },
     { icon: "▤", label: tr("transactions"), page: "Transactions", color: "#7952d8", bg: "#f1edff" },
     { icon: "🏦", label: tr("bankTransfer"), page: "External Transfer", color: "#079b83", bg: "#e5f8f3" },
-    { icon: "🎁", label: "Gift Cards", page: "Redemption", color: "#e18a24", bg: "#fff4e5" },
+    { icon: "🎁", label: tr("giftCards"), page: "Redemption", color: "#e18a24", bg: "#fff4e5" },
     { icon: "🔔", label: tr("notifications"), page: "Notifications", color: "#db5b83", bg: "#fff0f5" },
     { icon: "🎧", label: tr("support"), page: "Support", color: "#3978bd", bg: "#eaf3fc" }
   ];
@@ -265,7 +268,7 @@ export default function Dashboard({
               fontSize: 13,
               overflowWrap: "anywhere"
             }}>
-              {profile?.account_number || "Loading..."}
+              {profile?.account_number || tr("loading")}
             </strong>
           </div>
         </div>
@@ -422,7 +425,7 @@ export default function Dashboard({
           fontSize: 11,
           fontWeight: 800
         }}>
-          {status}
+          {translatedStatus}
         </span>
       </div>
 
@@ -527,5 +530,5 @@ export default function Dashboard({
 
     </div>
   );
-      }
-           
+             }
+      
