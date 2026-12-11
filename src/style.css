@@ -2521,6 +2521,137 @@ html[data-theme="dark"] .security-card input {
   }
   }
 
+/* WESTERN BILL PREMIUM LANGUAGE & REGION */
+
+.settings-page:has(.settings-item select) {
+  max-width: 800px;
+  padding: 24px 16px 110px;
+}
+
+.settings-page:has(.settings-item select) > button:first-child {
+  padding: 11px 16px;
+  margin-bottom: 20px;
+  border: 1px solid #dce5f1;
+  border-radius: 12px;
+  background: #edf3fc;
+  color: #123d78;
+  font-weight: 800;
+}
+
+.settings-page:has(.settings-item select) .settings-heading {
+  margin-bottom: 22px;
+}
+
+.settings-page:has(.settings-item select) .settings-list {
+  gap: 15px;
+}
+
+.settings-page:has(.settings-item select) .settings-item {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 15px;
+  padding: 21px;
+  border: 1px solid #e0e7f1;
+  border-radius: 19px;
+  background: #fff;
+  box-shadow: 0 7px 20px #071b3a0d;
+}
+
+.settings-page:has(.settings-item select) .settings-item strong {
+  color: #102f59;
+  font-size: 16px;
+}
+
+.settings-page:has(.settings-item select) .settings-item p {
+  margin-top: 6px;
+  color: #718096;
+}
+
+/* COUNTRY AND LANGUAGE SELECTORS */
+
+.settings-page:has(.settings-item select) .settings-item select {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 14px;
+  border: 1px solid #d8e1ed;
+  border-radius: 13px;
+  background: #f7f9fd;
+  color: #102f59;
+  font-size: 15px;
+  font-weight: 700;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.settings-page:has(.settings-item select) .settings-item select:focus {
+  border-color: #c49a45;
+  box-shadow: 0 0 0 3px #d8ad5525;
+}
+
+/* SAVE CHANGES BUTTON */
+
+.settings-page:has(.settings-item select) > .settings-signout {
+  width: 100%;
+  min-height: 54px;
+  margin-top: 22px;
+  border: 1px solid #d8ad55;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #071b3a, #174b88);
+  color: #f5d58c;
+  font-size: 15px;
+  font-weight: 850;
+  box-shadow: 0 8px 18px #071b3a20;
+}
+
+.settings-page:has(.settings-item select) > .settings-signout:active {
+  transform: scale(.985);
+}
+
+.settings-page:has(.settings-item select) > .settings-signout:disabled {
+  opacity: .6;
+}
+
+/* DARK MODE */
+
+html[data-theme="dark"] .settings-page:has(.settings-item select) .settings-item {
+  background: #122238;
+  border-color: #29415e;
+}
+
+html[data-theme="dark"] .settings-page:has(.settings-item select) .settings-item strong {
+  color: #f0d28d;
+}
+
+html[data-theme="dark"] .settings-page:has(.settings-item select) .settings-item p {
+  color: #a9b8ca;
+}
+
+html[data-theme="dark"] .settings-page:has(.settings-item select) .settings-item select {
+  background: #0c192b;
+  border-color: #344b68;
+  color: #f3f6fc;
+}
+
+html[data-theme="dark"] .settings-page:has(.settings-item select) > button:first-child {
+  background: #1b304c;
+  color: #f0d28d;
+}
+
+/* MOBILE LAYOUT */
+
+@media (max-width: 600px) {
+  .settings-page:has(.settings-item select) {
+    padding: 17px 12px 100px;
+  }
+
+  .settings-page:has(.settings-item select) .settings-item {
+    padding: 18px 15px;
+    border-radius: 17px;
+  }
+}
+
+
 
 
 
