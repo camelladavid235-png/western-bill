@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { supabase } from "./supabase";
 import { t } from "./translations";
@@ -47,7 +46,7 @@ export default function Auth() {
         const { error } = await supabase.auth.verifyOtp({
           email: email.trim(),
           token: otp.trim(),
-          type: "signup"
+          type: "email"
         });
 
         if (error) {
@@ -85,7 +84,9 @@ export default function Auth() {
         } else {
           setOtpSent(true);
           setOtp("");
-          setMessage("A six-digit verification code has been sent to your email.");
+          setMessage(
+            "A six-digit verification code has been sent to your email."
+          );
         }
       } else {
         const { error } =
@@ -231,8 +232,7 @@ export default function Auth() {
               </div>
               <div className="auth-secure-icon">✦</div>
             </div>
-
-            {!otpSent && (
+                        {!otpSent && (
               <>
                 <label className="auth-field-label">
                   App language
@@ -317,7 +317,9 @@ export default function Auth() {
                   placeholder="Enter 6-digit code"
                   value={otp}
                   onChange={e =>
-                    setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
+                    setOtp(
+                      e.target.value.replace(/\D/g, "").slice(0, 6)
+                    )
                   }
                 />
 
@@ -445,4 +447,4 @@ export default function Auth() {
       </div>
     </div>
   );
-                  }
+}
