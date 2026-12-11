@@ -1889,6 +1889,150 @@ html[data-theme="dark"] .bottom-nav {
   }
 }
 
+/* WESTERN BILL — PREMIUM GLOBAL FOUNDATION */
+
+:root {
+  --wb-navy: #071b3a;
+  --wb-blue: #123c70;
+  --wb-gold: #d8ad55;
+  --wb-gold-light: #f1cf83;
+  --wb-page: #f3f6fb;
+  --wb-border: #e2e8f0;
+  --wb-shadow: 0 8px 24px rgba(7,27,58,.07);
+}
+
+html {
+  min-height: 100%;
+  background: var(--wb-page);
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  background: var(--wb-page);
+  color: #17243b;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+  transition: .2s ease;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgba(216,173,85,.32);
+  outline-offset: 2px;
+}
+
+.app-shell {
+  min-height: 100vh;
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  background: var(--wb-page);
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 82px;
+  padding: 16px 5%;
+  color: white;
+  background: linear-gradient(115deg,#071b3a,#102f58,#173e6b);
+  border-bottom: 1px solid var(--wb-gold);
+  box-shadow: 0 5px 20px rgba(7,27,58,.12);
+}
+
+.app-header h2 {
+  margin: 0;
+  color: white;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 1.7px;
+}
+
+.app-header p {
+  margin: 5px 0 0;
+  color: #c8d4e4;
+  font-size: 11px;
+}
+
+.app-header button {
+  min-height: 39px;
+  padding: 9px 14px;
+  border: 1px solid var(--wb-gold);
+  border-radius: 10px;
+  color: var(--wb-gold-light);
+  background: rgba(255,255,255,.06);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.app-header button:hover {
+  background: rgba(255,255,255,.13);
+}
+
+.main-content {
+  width: 100%;
+  max-width: 1180px;
+  min-height: calc(100vh - 82px);
+  margin: auto;
+  padding: 24px clamp(14px,4vw,34px) 32px;
+}
+
+.settings-list,
+.premium-activity-card,
+.notification-card,
+.security-card,
+.activity-card,
+.receipt-card {
+  border-radius: 18px;
+  box-shadow: var(--wb-shadow);
+}
+
+input, select, textarea {
+  max-width: 100%;
+}
+
+@media (min-width: 900px) {
+  .main-content {
+    padding-top: 32px;
+  }
+}
+
+@media (max-width: 600px) {
+  .app-header {
+    min-height: 72px;
+    padding: 14px 16px;
+  }
+
+  .app-header h2 {
+    font-size: 15px;
+  }
+
+  .app-header p {
+    font-size: 10px;
+  }
+
+  .app-header button {
+    min-height: 36px;
+    padding: 8px 11px;
+  }
+
+  .main-content {
+    padding: 16px 12px 28px;
+  }
+}
+
+
 
 
 
