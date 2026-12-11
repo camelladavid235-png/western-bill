@@ -223,7 +223,7 @@ export default function Dashboard({
               fontSize: 12
             }}
           >
-            {showBalance ? "Hide" : "Show"}
+            {showBalance ? tr("hide") : tr("show")}
           </button>
         </div>
 
