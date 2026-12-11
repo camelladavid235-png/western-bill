@@ -30,7 +30,27 @@ export default function App() {
   const [externalRequests, setExternalRequests] = useState<any[]>([]);
   const [notifications, setNotifications] = useState<any[]>([]);
 
-  const [page, setPage] = useState("Home");
+  // PAGE NAVIGATION HISTORY
+  const [page, setCurrentPage] = useState("Home");
+  const [pageHistory, setPageHistory] = useState<string[]>([]);
+
+  const setPage = (nextPage: string) => {
+    if (nextPage === "Home") {
+      setPageHistory([]);
+    } else if (nextPage !== page) {
+      setPageHistory(previous => [...previous, page]);
+    }
+
+    setCurrentPage(nextPage);
+  };
+
+  const goBack = () => {
+    const previousPage =
+      pageHistory[pageHistory.length - 1] || "Home";
+
+    setCurrentPage(previousPage);
+    setPageHistory(previous => previous.slice(0, -1));
+  };
 
   const [appearance, setAppearance] = useState(
     () => localStorage.getItem("westernBillAppearance") || "system"
@@ -308,6 +328,30 @@ export default function App() {
 
       <main className="main-content">
 
+        {/* PREVIOUS PAGE BUTTON */}
+
+        {page !== "Home" && (
+          <button
+            type="button"
+            onClick={goBack}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 8,
+              margin: "0 0 16px 14px",
+              padding: "10px 15px",
+              border: "1px solid #dce5f2",
+              borderRadius: 12,
+              background: "#ffffff",
+              color: "#1769e0",
+              fontWeight: 700,
+              cursor: "pointer"
+            }}
+          >
+            ← {tr("back")}
+          </button>
+        )}
+
         {/* HOME DASHBOARD */}
 
         {page === "Home" && (
@@ -386,7 +430,7 @@ export default function App() {
         {page === "Redemption" && (
           <Redemption
             user={user}
-            onBack={() => setPage("Settings")}
+            onBack={goBack}
           />
         )}
 
@@ -535,7 +579,7 @@ export default function App() {
           <Security
             user={user}
             language={language}
-            onBack={() => setPage("Settings")}
+            onBack={goBack}
           />
         )}
 
@@ -546,7 +590,7 @@ export default function App() {
             user={user}
             profile={profile}
             language={language}
-            onBack={() => setPage("Settings")}
+            onBack={goBack}
             onSaved={loadData}
           />
         )}
@@ -689,5 +733,5 @@ export default function App() {
 
     </div>
   );
-        }
-          
+    }
+      
