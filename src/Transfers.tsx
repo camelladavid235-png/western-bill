@@ -96,28 +96,14 @@ const styles = `
 }
 .wb-transfer * { box-sizing: border-box; }
 .wb-hero {
-  background: linear-gradient(135deg,#071a36,#102e56 65%,#183d68);
+  background: linear-gradient(135deg,#092b55,#1265ad);
   color: white;
   padding: 25px 22px;
   border-radius: 20px;
   margin-bottom: 20px;
-  position: relative;
-  overflow: hidden;
-}
-.wb-hero:after {
-  content: "";
-  position: absolute;
-  width: 180px;
-  height: 180px;
-  border: 1px solid rgba(221,184,93,.25);
-  border-radius: 50%;
-  right: -55px;
-  top: -75px;
-  box-shadow: 0 0 0 22px rgba(221,184,93,.05),
-              0 0 0 45px rgba(221,184,93,.04);
 }
 .wb-hero small {
-  color: #e4c77f;
+  color: #b9dcff;
   letter-spacing: 2px;
   font-size: 11px;
   font-weight: 800;
@@ -129,19 +115,16 @@ const styles = `
   font-weight: 800;
 }
 .wb-hero p {
-  color: #d5dfec;
+  color: #e0edfb;
   font-size: 13px;
   margin: 0;
-  max-width: 430px;
   line-height: 1.6;
 }
 .wb-secure {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin-top: 17px;
-  background: rgba(255,255,255,.1);
-  color: #f0d58d;
+  display: inline-block;
+  margin-top: 16px;
+  background: rgba(255,255,255,.13);
+  color: #e3f1ff;
   padding: 8px 12px;
   border-radius: 30px;
   font-size: 11px;
@@ -149,7 +132,7 @@ const styles = `
 }
 .wb-card {
   background: white;
-  border: 1px solid #e8edf4;
+  border: 1px solid #e3eaf3;
   border-radius: 17px;
   padding: 20px;
   margin-bottom: 16px;
@@ -167,8 +150,8 @@ const styles = `
   border-radius: 11px;
   display: grid;
   place-items: center;
-  color: #9a7428;
-  background: #fbf4e4;
+  color: #1265ad;
+  background: #eaf4ff;
   font-weight: 800;
   flex-shrink: 0;
 }
@@ -191,9 +174,10 @@ const styles = `
   margin: 15px 0 7px;
 }
 .wb-transfer input,
-.wb-transfer select {
+.wb-transfer select,
+.wb-transfer textarea {
   width: 100%;
-  min-height: 49px;
+  min-height: 48px;
   border: 1px solid #dce3ed;
   border-radius: 11px;
   background: #fbfcfe;
@@ -202,13 +186,17 @@ const styles = `
   font-size: 14px;
   outline: none;
 }
+.wb-transfer textarea {
+  min-height: 85px;
+  resize: vertical;
+}
 .wb-transfer input:focus,
-.wb-transfer select:focus {
-  border-color: #b18a3b;
-  box-shadow: 0 0 0 3px rgba(177,138,59,.12);
+.wb-transfer select:focus,
+.wb-transfer textarea:focus {
+  border-color: #2383d2;
+  box-shadow: 0 0 0 3px rgba(35,131,210,.12);
   background: white;
 }
-.wb-transfer input::placeholder { color: #a1aaba; }
 .wb-methods {
   display: grid;
   grid-template-columns: repeat(2,minmax(0,1fr));
@@ -225,48 +213,38 @@ const styles = `
   cursor: pointer;
 }
 .wb-methods button.active {
-  border: 1.5px solid #b18a3b;
-  background: #fbf5e8;
-  color: #805e1d;
-}
-.wb-hint {
-  background: #f5f8fc;
-  border: 1px solid #e7edf5;
-  border-radius: 11px;
-  padding: 12px;
-  color: #68768b;
-  font-size: 11px;
-  line-height: 1.6;
-  margin-top: 13px;
-}
-.wb-check {
-  width: 100%;
-  border: 1px solid #d5b76f;
-  background: #fffaf0;
-  color: #80601f;
-  border-radius: 11px;
-  padding: 13px;
-  margin-top: 16px;
-  font-size: 13px;
-  font-weight: 800;
-  cursor: pointer;
-}
-.wb-check:disabled,
-.wb-primary:disabled {
-  opacity: .6;
-  cursor: not-allowed;
+  border: 1.5px solid #1676c5;
+  background: #eaf4ff;
+  color: #075da5;
 }
 .wb-primary {
   width: 100%;
   border: 0;
   border-radius: 12px;
   padding: 15px;
-  background: linear-gradient(135deg,#b58c3e,#d5b66d);
-  color: #14243d;
+  background: linear-gradient(135deg,#1265ad,#2388d5);
+  color: white;
   font-weight: 900;
   font-size: 14px;
   cursor: pointer;
-  box-shadow: 0 5px 14px rgba(181,140,62,.18);
+  margin-top: 15px;
+}
+.wb-primary:disabled,
+.wb-check:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+.wb-check {
+  width: 100%;
+  border: 1px solid #1676c5;
+  background: #eaf4ff;
+  color: #075da5;
+  border-radius: 11px;
+  padding: 13px;
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
 }
 .wb-back {
   width: 100%;
@@ -290,33 +268,27 @@ const styles = `
   margin: 12px 0;
   overflow-wrap: anywhere;
 }
-.wb-message.success {
+.wb-success {
+  padding: 12px;
+  border-radius: 10px;
   background: #eff8f2;
-  border-color: #cce8d5;
+  border: 1px solid #cce8d5;
   color: #27633b;
+  font-size: 12px;
+  margin-top: 12px;
 }
-.wb-summary {
-  background: #f8f9fc;
-  border: 1px solid #e8edf4;
-  border-radius: 13px;
-  padding: 14px;
-  margin: 15px 0;
-}
-.wb-summary-row {
+.wb-amount-preview {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
-  padding: 9px 0;
-  border-bottom: 1px solid #e8edf4;
+  gap: 10px;
+  padding: 12px;
+  margin-top: 10px;
+  border-radius: 10px;
+  background: #edf6ff;
+  color: #315b82;
   font-size: 12px;
 }
-.wb-summary-row:last-child { border-bottom: 0; }
-.wb-summary-row span { color: #7b8798; }
-.wb-summary-row strong {
-  color: #243650;
-  text-align: right;
-  overflow-wrap: anywhere;
-}
+.wb-amount-preview strong { color: #075da5; }
 .wb-warning {
   padding: 12px;
   border-radius: 11px;
@@ -333,6 +305,21 @@ const styles = `
   .wb-hero h2 { font-size: 22px; }
 }
 `;
+
+type ReceiptData = {
+  reference: string;
+  date: string;
+  status: string;
+  beneficiary: string;
+  country: string;
+  bank: string;
+  amount: number;
+  currency: string;
+  method: string;
+  account: string;
+  note: string;
+};
+
 export default function Transfers({
   user,
   onNavigate,
@@ -354,7 +341,8 @@ export default function Transfers({
   const [pixKeyType, setPixKeyType] = useState("phone");
   const [pixKey, setPixKey] = useState("");
   const [message, setMessage] = useState("");
-  const [pendingReceipt, setPendingReceipt] = useState<any>(null);
+  const [pendingReceipt, setPendingReceipt] =
+    useState<ReceiptData | null>(null);
   const [busy, setBusy] = useState(false);
   const [checking, setChecking] = useState(false);
   const [verified, setVerified] = useState(false);
@@ -367,10 +355,16 @@ export default function Transfers({
     : countryCurrencies[country] || "USD";
 
   const numericAmount = Number(amount);
-  const validAmount = Number.isFinite(numericAmount) && numericAmount > 0;
+  const validAmount =
+    Number.isFinite(numericAmount) && numericAmount > 0;
+
+  const isBrazilPix = destination === "Brazil" && method === "PIX";
+  const isSwift = method === "SWIFT";
+  const banks = bankDirectory[destination] || [];
 
   function resetVerification() {
     setVerified(false);
+    setRecipientName("");
     setMessage("");
   }
 
@@ -399,6 +393,7 @@ export default function Transfers({
   async function checkRecipient() {
     setMessage("");
     setVerified(false);
+    setRecipientName("");
 
     if (!recipient.trim()) {
       setMessage("Enter the recipient's Western Bill account number.");
@@ -410,21 +405,24 @@ export default function Transfers({
     try {
       const { data, error } = await supabase.rpc(
         "verify_recipient",
-        { recipient_account: recipient.trim() }
+        { p_recipient_account: recipient.trim() }
       );
 
       if (error) throw error;
 
       const result = Array.isArray(data) ? data[0] : data;
 
-      if (!result || result.exists === false || result.valid === false) {
+      if (!result || !result.account_number) {
         setMessage("Western Bill account could not be verified.");
         return;
       }
 
-      setRecipientName(
-        result.full_name || result.name || "Verified recipient"
-      );
+      if (result.account_status?.toLowerCase() !== "active") {
+        setMessage("This recipient account is not active.");
+        return;
+      }
+
+      setRecipientName(result.full_name || "Western Bill customer");
       setVerified(true);
       setMessage("Recipient account verified successfully.");
     } catch (error: any) {
@@ -433,7 +431,6 @@ export default function Transfers({
       setChecking(false);
     }
   }
-
   async function sendInternal() {
     setMessage("");
 
@@ -463,7 +460,21 @@ export default function Transfers({
 
       if (error) throw error;
 
-      setMessage("Transfer successful.");
+      setPendingReceipt({
+        reference: `WB-${Date.now()}`,
+        date: new Date().toLocaleString(),
+        status: "Successful",
+        beneficiary: recipientName,
+        country: "Western Bill",
+        bank: "Western Bill",
+        amount: numericAmount,
+        currency: amountCurrency,
+        method: "Internal Transfer",
+        account: recipient.trim(),
+        note: note.trim()
+      });
+
+      setMessage("");
       setAmount("");
       setNote("");
       setRecipient("");
@@ -486,11 +497,13 @@ export default function Transfers({
     }
 
     if (!method || !bank || !accountName.trim()) {
-      setMessage("Choose a payment method and bank, then enter the beneficiary name.");
+      setMessage(
+        "Choose a payment method and bank, then enter the beneficiary name."
+      );
       return;
     }
 
-    if (destination === "Brazil" && method === "PIX") {
+    if (isBrazilPix) {
       if (!pixKey.trim()) {
         setMessage("Enter the PIX key.");
         return;
@@ -500,7 +513,7 @@ export default function Transfers({
       return;
     }
 
-    if (method === "SWIFT" && !swiftBic.trim()) {
+    if (isSwift && !swiftBic.trim()) {
       setMessage("Enter the SWIFT/BIC code.");
       return;
     }
@@ -513,46 +526,49 @@ export default function Transfers({
         amountCurrency
       );
 
+      const beneficiaryAccount = isBrazilPix
+        ? pixKey.trim()
+        : accountNumber.trim();
+
       const { error } = await supabase
         .from("external_transfer_requests")
         .insert({
+          sender_id: user.id,
           user_id: user.id,
+          bank_country: destination,
           country: destination,
           bank_name: bank,
           beneficiary_name: accountName.trim(),
-          account_number: accountNumber.trim() || null,
+          beneficiary_account: beneficiaryAccount,
+          account_number: beneficiaryAccount,
           amount: usdAmount,
           currency: amountCurrency,
+          description: note.trim() || null,
+          note: note.trim() || null,
           payment_method: method,
           swift_bic: swiftBic.trim() || null,
-          pix_key_type:
-            destination === "Brazil" && method === "PIX"
-              ? pixKeyType
-              : null,
-          pix_key:
-            destination === "Brazil" && method === "PIX"
-              ? pixKey.trim()
-              : null,
-          note: note.trim() || null,
+          pix_key_type: isBrazilPix ? pixKeyType : null,
+          pix_key: isBrazilPix ? pixKey.trim() : null,
           status: "pending"
         });
 
       if (error) throw error;
 
       setPendingReceipt({
-  reference: `WB-${Date.now()}`,
-  date: new Date().toLocaleString(),
-  status: "Pending",
-  beneficiary: accountName.trim(),
-  country: destination,
-  bank: bank,
-  amount: numericAmount,
-  currency: amountCurrency,
-  method: method,
-  account: isBrazilPix ? pixKey.trim() : accountNumber.trim(),
-  note: note.trim()
-});
-setMessage("");
+        reference: `WB-${Date.now()}`,
+        date: new Date().toLocaleString(),
+        status: "Pending Admin Review",
+        beneficiary: accountName.trim(),
+        country: destination,
+        bank,
+        amount: numericAmount,
+        currency: amountCurrency,
+        method,
+        account: beneficiaryAccount,
+        note: note.trim()
+      });
+
+      setMessage("");
       setAmount("");
       setNote("");
       setAccountNumber("");
@@ -563,15 +579,13 @@ setMessage("");
       setMethod("");
       onRefresh();
     } catch (error: any) {
-      setMessage(error.message || "Transfer request could not be submitted.");
+      setMessage(
+        error.message || "Transfer request could not be submitted."
+      );
     } finally {
       setBusy(false);
     }
   }
-
-  const isBrazilPix = destination === "Brazil" && method === "PIX";
-  const isSwift = method === "SWIFT";
-  const banks = bankDirectory[destination] || [];
 
   return (
     <>
@@ -586,7 +600,7 @@ setMessage("");
             an external bank transfer request.
           </p>
           <div className="wb-secure">
-            <span>✦</span> Secure demo transfer service
+            ✦ Secure demo transfer service
           </div>
         </div>
 
@@ -645,7 +659,7 @@ setMessage("");
                 setAccountName("");
                 setSwiftBic("");
                 setPixKey("");
-                resetVerification();
+                setMessage("");
               }}
             >
               {countries.map(item => (
@@ -664,7 +678,6 @@ setMessage("");
                 setAccountNumber("");
                 setSwiftBic("");
                 setPixKey("");
-                resetVerification();
               }}
             >
               <option value="">Choose payment method</option>
@@ -739,6 +752,11 @@ setMessage("");
               onChange={e => setAccountName(e.target.value)}
               placeholder="Enter beneficiary name"
             />
+
+            <div className="wb-warning">
+              External bank transfers are demo requests and require
+              administrator review. No real bank payment is made.
+            </div>
           </div>
         )}
 
@@ -757,7 +775,6 @@ setMessage("");
               value={recipient}
               onChange={e => {
                 setRecipient(e.target.value);
-                setRecipientName("");
                 resetVerification();
               }}
               placeholder="Enter Western Bill account number"
@@ -765,7 +782,7 @@ setMessage("");
 
             <button
               type="button"
-              className="wb-secondary"
+              className="wb-check"
               onClick={checkRecipient}
               disabled={checking || !recipient.trim()}
             >
@@ -774,7 +791,7 @@ setMessage("");
 
             {verified && (
               <div className="wb-success">
-                ✓ {recipientName}
+                ✓ Verified recipient: {recipientName}
               </div>
             )}
           </div>
@@ -782,7 +799,7 @@ setMessage("");
 
         <div className="wb-card">
           <div className="wb-card-title">
-            <div className="wb-step">{external ? "03" : "03"}</div>
+            <div className="wb-step">03</div>
             <div>
               <strong>Transfer amount</strong>
               <small>Enter the amount you want to send</small>
@@ -819,7 +836,11 @@ setMessage("");
           <button
             type="button"
             className="wb-primary"
-            disabled={busy || !validAmount}
+            disabled={
+              busy ||
+              !validAmount ||
+              (!external && !verified)
+            }
             onClick={external ? sendExternal : sendInternal}
           >
             {busy
@@ -832,8 +853,7 @@ setMessage("");
           {message && (
             <div
               className={
-                message.toLowerCase().includes("success") ||
-                message.toLowerCase().includes("submitted")
+                message.toLowerCase().includes("success")
                   ? "wb-success"
                   : "wb-message"
               }
@@ -842,140 +862,167 @@ setMessage("");
             </div>
           )}
         </div>
-        
-{pendingReceipt && (
-  <div style={{
-    background: "#fff",
-    border: "1px solid #d9c79b",
-    borderRadius: 20,
-    overflow: "hidden",
-    marginBottom: 22,
-    boxShadow: "0 12px 35px rgba(10,30,60,.13)"
-  }}>
-    <div style={{
-      background: "linear-gradient(135deg,#071b35,#173c68)",
-      padding: "25px 20px",
-      textAlign: "center",
-      borderBottom: "4px solid #c9a34e"
-    }}>
-      <div style={{
-        color: "#d9b65e",
-        fontSize: 12,
-        letterSpacing: 3,
-        fontWeight: 800
-      }}>
-        WESTERN BILL
-      </div>
-      <h2 style={{
-        color: "#fff",
-        margin: "12px 0 5px",
-        fontSize: 23
-      }}>
-        Transfer Receipt
-      </h2>
-      <div style={{
-        display: "inline-block",
-        marginTop: 10,
-        padding: "6px 17px",
-        borderRadius: 30,
-        background: "rgba(226,179,77,.16)",
-        color: "#f0c96e",
-        fontSize: 12,
-        fontWeight: 800,
-        letterSpacing: 1
-      }}>
-        PENDING
-      </div>
-    </div>
+        {pendingReceipt && (
+          <div
+            style={{
+              background: "#fff",
+              border: "1px solid #dce8f5",
+              borderRadius: 20,
+              overflow: "hidden",
+              marginBottom: 22,
+              boxShadow: "0 12px 35px rgba(10,30,60,.10)"
+            }}
+          >
+            <div
+              style={{
+                background: "linear-gradient(135deg,#092b55,#1265ad)",
+                padding: "25px 20px",
+                textAlign: "center"
+              }}
+            >
+              <div
+                style={{
+                  color: "#c8e4ff",
+                  fontSize: 12,
+                  letterSpacing: 3,
+                  fontWeight: 800
+                }}
+              >
+                WESTERN BILL
+              </div>
 
-    <div style={{padding: 20}}>
-      <div style={{
-        background: "#f5f7fa",
-        borderRadius: 14,
-        padding: 17,
-        textAlign: "center",
-        marginBottom: 20
-      }}>
-        <div style={{color: "#718096",fontSize: 12}}>
-          TRANSFER AMOUNT
-        </div>
-        <div style={{
-          color: "#102d50",
-          fontSize: 27,
-          fontWeight: 800,
-          marginTop: 7
-        }}>
-          {pendingReceipt.currency}{" "}
-          {pendingReceipt.amount.toLocaleString()}
-        </div>
-      </div>
+              <h2
+                style={{
+                  color: "#fff",
+                  margin: "12px 0 5px",
+                  fontSize: 23
+                }}
+              >
+                Transfer Receipt
+              </h2>
 
-      <div style={{
-        color: "#b18a3d",
-        fontSize: 12,
-        fontWeight: 800,
-        letterSpacing: 1,
-        marginBottom: 12
-      }}>
-        TRANSACTION DETAILS
-      </div>
+              <div
+                style={{
+                  display: "inline-block",
+                  marginTop: 10,
+                  padding: "6px 17px",
+                  borderRadius: 30,
+                  background: "rgba(255,255,255,.15)",
+                  color: "#fff",
+                  fontSize: 12,
+                  fontWeight: 800,
+                  letterSpacing: 1
+                }}
+              >
+                {pendingReceipt.status.toUpperCase()}
+              </div>
+            </div>
 
-      {[
-        ["Reference", pendingReceipt.reference],
-        ["Date", pendingReceipt.date],
-        ["Beneficiary", pendingReceipt.beneficiary],
-        ["Country", pendingReceipt.country],
-        ["Bank", pendingReceipt.bank],
-        ["Payment method", pendingReceipt.method],
-        ["Account / PIX key", pendingReceipt.account]
-      ].map(([label, value]) => (
-        <div key={label} style={{
-          display: "flex",
-          justifyContent: "space-between",
-          gap: 12,
-          padding: "11px 0",
-          borderBottom: "1px solid #edf0f4",
-          fontSize: 13
-        }}>
-          <span style={{color: "#718096"}}>{label}</span>
-          <strong style={{
-            color: "#172f4d",
-            textAlign: "right",
-            overflowWrap: "anywhere"
-          }}>
-            {value}
-          </strong>
-        </div>
-      ))}
+            <div style={{ padding: 20 }}>
+              <div
+                style={{
+                  background: "#f0f6fc",
+                  borderRadius: 14,
+                  padding: 17,
+                  textAlign: "center",
+                  marginBottom: 20
+                }}
+              >
+                <div style={{ color: "#718096", fontSize: 12 }}>
+                  TRANSFER AMOUNT
+                </div>
 
-      {pendingReceipt.note && (
-        <div style={{padding: "12px 0",fontSize: 13}}>
-          <span style={{color: "#718096"}}>Note: </span>
-          <strong>{pendingReceipt.note}</strong>
-        </div>
-      )}
+                <div
+                  style={{
+                    color: "#102d50",
+                    fontSize: 27,
+                    fontWeight: 800,
+                    marginTop: 7
+                  }}
+                >
+                  {pendingReceipt.currency}{" "}
+                  {pendingReceipt.amount.toLocaleString()}
+                </div>
+              </div>
 
-      <div style={{
-        textAlign: "center",
-        color: "#9a7836",
-        fontSize: 11,
-        margin: "20px 0"
-      }}>
-        WESTERN BILL • OFFICIAL TRANSACTION RECEIPT
-      </div>
+              <div
+                style={{
+                  color: "#1265ad",
+                  fontSize: 12,
+                  fontWeight: 800,
+                  letterSpacing: 1,
+                  marginBottom: 12
+                }}
+              >
+                TRANSACTION DETAILS
+              </div>
 
-      <button
-        type="button"
-        className="wb-primary"
-        style={{width: "100%"}}
-        onClick={() => setPendingReceipt(null)}
-      >
-        Done
-      </button>
-    </div>
-  </div>
-)}
+              {[
+                ["Reference", pendingReceipt.reference],
+                ["Date", pendingReceipt.date],
+                ["Status", pendingReceipt.status],
+                ["Beneficiary", pendingReceipt.beneficiary],
+                ["Country", pendingReceipt.country],
+                ["Bank", pendingReceipt.bank],
+                ["Payment method", pendingReceipt.method],
+                ["Account / PIX key", pendingReceipt.account]
+              ].map(([label, value]) => (
+                <div
+                  key={label}
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    gap: 12,
+                    padding: "11px 0",
+                    borderBottom: "1px solid #edf0f4",
+                    fontSize: 13
+                  }}
+                >
+                  <span style={{ color: "#718096" }}>
+                    {label}
+                  </span>
 
+                  <strong
+                    style={{
+                      color: "#172f4d",
+                      textAlign: "right",
+                      overflowWrap: "anywhere"
+                    }}
+                  >
+                    {value}
+                  </strong>
+                </div>
+              ))}
+
+              {pendingReceipt.note && (
+                <div style={{ padding: "12px 0", fontSize: 13 }}>
+                  <span style={{ color: "#718096" }}>Note: </span>
+                  <strong>{pendingReceipt.note}</strong>
+                </div>
+              )}
+
+              <div
+                style={{
+                  textAlign: "center",
+                  color: "#718096",
+                  fontSize: 11,
+                  margin: "20px 0"
+                }}
+              >
+                WESTERN BILL • TRANSACTION RECEIPT
+              </div>
+
+              <button
+                type="button"
+                className="wb-primary"
+                style={{ width: "100%" }}
+                onClick={() => setPendingReceipt(null)}
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        )}
 
         <button
           type="button"
