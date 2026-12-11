@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { supabase } from "./supabase";
 import { t } from "./translations";
@@ -5,9 +6,11 @@ import { t } from "./translations";
 export default function Auth() {
   const [signup, setSignup] = useState(false);
   const [forgot, setForgot] = useState(false);
+  const [otpSent, setOtpSent] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [otp, setOtp] = useState("");
   const [country, setCountry] = useState("Nigeria");
   const [language, setLanguage] = useState(
     () => localStorage.getItem("westernBillLanguage") || "English"
@@ -21,60 +24,110 @@ export default function Auth() {
     setBusy(true);
     setMessage("");
 
-    if (!email.trim()) {
-      setMessage(tr("emailRequired"));
-      setBusy(false);
-      return;
-    }
+    try {
+      if (!email.trim()) {
+        setMessage(tr("emailRequired"));
+        return;
+      }
 
-    if (forgot) {
-      const { error } =
-        await supabase.auth.resetPasswordForEmail(email);
-      setMessage(error ? error.message : tr("resetEmailSent"));
-      setBusy(false);
-      return;
-    }
+      if (forgot) {
+        const { error } =
+          await supabase.auth.resetPasswordForEmail(email.trim());
 
-    if (!password) {
-      setMessage(tr("passwordRequired"));
-      setBusy(false);
-      return;
-    }
+        setMessage(error ? error.message : tr("resetEmailSent"));
+        return;
+      }
 
-    if (signup) {
-      const { error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: {
-            full_name: name,
-            country,
-            language
-          }
+      if (signup && otpSent) {
+        if (otp.trim().length !== 6) {
+          setMessage("Enter the six-digit code sent to your email.");
+          return;
         }
-      });
 
-      setMessage(error ? error.message : tr("accountCreated"));
-    } else {
-      const { error } =
-        await supabase.auth.signInWithPassword({
-          email,
-          password
+        const { error } = await supabase.auth.verifyOtp({
+          email: email.trim(),
+          token: otp.trim(),
+          type: "signup"
         });
 
-      if (error) {
-        setMessage(error.message);
-      } else {
-        const { error: alertError } =
-          await supabase.functions.invoke("dynamic-task");
+        if (error) {
+          setMessage(error.message);
+        }
 
-        if (alertError) {
-          console.error("Login alert failed:", alertError.message);
+        return;
+      }
+
+      if (!password) {
+        setMessage(tr("passwordRequired"));
+        return;
+      }
+
+      if (signup) {
+        if (!name.trim()) {
+          setMessage("Please enter your full name.");
+          return;
+        }
+
+        const { error } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: {
+            data: {
+              full_name: name,
+              country,
+              language
+            }
+          }
+        });
+
+        if (error) {
+          setMessage(error.message);
+        } else {
+          setOtpSent(true);
+          setOtp("");
+          setMessage("A six-digit verification code has been sent to your email.");
+        }
+      } else {
+        const { error } =
+          await supabase.auth.signInWithPassword({
+            email: email.trim(),
+            password
+          });
+
+        if (error) {
+          setMessage(error.message);
+        } else {
+          const { error: alertError } =
+            await supabase.functions.invoke("dynamic-task");
+
+          if (alertError) {
+            console.error("Login alert failed:", alertError.message);
+          }
         }
       }
+    } finally {
+      setBusy(false);
     }
+  }
 
-    setBusy(false);
+  async function resendCode() {
+    setBusy(true);
+    setMessage("");
+
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: email.trim()
+      });
+
+      setMessage(
+        error
+          ? error.message
+          : "A new verification code has been sent to your email."
+      );
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -158,14 +211,18 @@ export default function Auth() {
                   WELCOME TO WESTERN BILL
                 </span>
                 <h2>
-                  {forgot
+                  {otpSent
+                    ? "Verify your email"
+                    : forgot
                     ? tr("resetPassword")
                     : signup
                     ? tr("createAccount")
                     : tr("welcomeBack")}
                 </h2>
                 <p>
-                  {forgot
+                  {otpSent
+                    ? "Enter the six-digit code sent to your email address."
+                    : forgot
                     ? "Enter your email to receive a password reset link."
                     : signup
                     ? "Open your account and get started."
@@ -175,27 +232,31 @@ export default function Auth() {
               <div className="auth-secure-icon">✦</div>
             </div>
 
-            <label className="auth-field-label">
-              App language
-            </label>
-            <select
-              className="auth-input"
-              value={language}
-              onChange={e => {
-                setLanguage(e.target.value);
-                localStorage.setItem(
-                  "westernBillLanguage",
-                  e.target.value
-                );
-              }}
-            >
-              <option value="English">English</option>
-              <option value="Portuguese">Português</option>
-              <option value="French">Français</option>
-              <option value="Spanish">Español</option>
-            </select>
+            {!otpSent && (
+              <>
+                <label className="auth-field-label">
+                  App language
+                </label>
+                <select
+                  className="auth-input"
+                  value={language}
+                  onChange={e => {
+                    setLanguage(e.target.value);
+                    localStorage.setItem(
+                      "westernBillLanguage",
+                      e.target.value
+                    );
+                  }}
+                >
+                  <option value="English">English</option>
+                  <option value="Portuguese">Português</option>
+                  <option value="French">Français</option>
+                  <option value="Spanish">Español</option>
+                </select>
+              </>
+            )}
 
-            {signup && !forgot && (
+            {signup && !forgot && !otpSent && (
               <>
                 <label className="auth-field-label">
                   Full name
@@ -239,10 +300,37 @@ export default function Auth() {
               type="email"
               placeholder={tr("enterEmail")}
               value={email}
+              readOnly={otpSent}
               onChange={e => setEmail(e.target.value)}
             />
 
-            {!forgot && (
+            {otpSent ? (
+              <>
+                <label className="auth-field-label">
+                  Six-digit verification code
+                </label>
+                <input
+                  className="auth-input"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  placeholder="Enter 6-digit code"
+                  value={otp}
+                  onChange={e =>
+                    setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
+                  }
+                />
+
+                <button
+                  type="button"
+                  className="text-button auth-link"
+                  disabled={busy}
+                  onClick={resendCode}
+                >
+                  Resend verification code
+                </button>
+              </>
+            ) : !forgot ? (
               <>
                 <label className="auth-field-label">
                   Password
@@ -255,7 +343,7 @@ export default function Auth() {
                   onChange={e => setPassword(e.target.value)}
                 />
               </>
-            )}
+            ) : null}
 
             {message && (
               <p className="message auth-message">{message}</p>
@@ -268,6 +356,8 @@ export default function Auth() {
             >
               {busy
                 ? tr("pleaseWait")
+                : otpSent
+                ? "Verify email"
                 : forgot
                 ? tr("sendResetEmail")
                 : signup
@@ -275,6 +365,19 @@ export default function Auth() {
                 : tr("signIn")}
               {!busy && <span>→</span>}
             </button>
+
+            {otpSent && (
+              <button
+                className="text-button auth-link"
+                onClick={() => {
+                  setOtpSent(false);
+                  setOtp("");
+                  setMessage("");
+                }}
+              >
+                Back to registration
+              </button>
+            )}
 
             {!signup && !forgot && (
               <button
@@ -288,23 +391,25 @@ export default function Auth() {
               </button>
             )}
 
-            <div className="auth-switch-row">
-              <span>
-                {signup
-                  ? "Already registered?"
-                  : "New to Western Bill?"}
-              </span>
-              <button
-                className="text-button"
-                onClick={() => {
-                  setSignup(!signup);
-                  setForgot(false);
-                  setMessage("");
-                }}
-              >
-                {signup ? tr("alreadyAccount") : tr("register")}
-              </button>
-            </div>
+            {!otpSent && (
+              <div className="auth-switch-row">
+                <span>
+                  {signup
+                    ? "Already registered?"
+                    : "New to Western Bill?"}
+                </span>
+                <button
+                  className="text-button"
+                  onClick={() => {
+                    setSignup(!signup);
+                    setForgot(false);
+                    setMessage("");
+                  }}
+                >
+                  {signup ? tr("alreadyAccount") : tr("register")}
+                </button>
+              </div>
+            )}
 
             {forgot && (
               <button
@@ -340,4 +445,4 @@ export default function Auth() {
       </div>
     </div>
   );
-}
+                  }
