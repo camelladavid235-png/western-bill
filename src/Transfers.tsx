@@ -359,6 +359,8 @@ export default function Transfers({
       );
       if (error) throw error;
 
+      await new Promise(resolve => setTimeout(resolve, 6000));
+
       const result = Array.isArray(data) ? data[0] : data;
       if (!result || !result.account_number) {
         setMessage("Western Bill account could not be verified.");
