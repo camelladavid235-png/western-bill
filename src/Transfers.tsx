@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { supabase } from "./supabase";
 import { countryCurrencies } from "./currency";
@@ -431,6 +432,7 @@ export default function Transfers({
       setChecking(false);
     }
   }
+
   async function sendInternal() {
     setMessage("");
 
@@ -557,7 +559,7 @@ export default function Transfers({
       setPendingReceipt({
         reference: `WB-${Date.now()}`,
         date: new Date().toLocaleString(),
-        status: "Pending Admin Review",
+        status: "Pending",
         beneficiary: accountName.trim(),
         country: destination,
         bank,
@@ -600,7 +602,7 @@ export default function Transfers({
             an external bank transfer request.
           </p>
           <div className="wb-secure">
-            ✦ Secure demo transfer service
+            ✦ Secure transfer service
           </div>
         </div>
 
@@ -752,11 +754,6 @@ export default function Transfers({
               onChange={e => setAccountName(e.target.value)}
               placeholder="Enter beneficiary name"
             />
-
-            <div className="wb-warning">
-              External bank transfers are demo requests and require
-              administrator review. No real bank payment is made.
-            </div>
           </div>
         )}
 
@@ -862,176 +859,84 @@ export default function Transfers({
             </div>
           )}
         </div>
-        {pendingReceipt && (
-          <div
-            style={{
-              background: "#fff",
-              border: "1px solid #dce8f5",
-              borderRadius: 20,
-              overflow: "hidden",
-              marginBottom: 22,
-              boxShadow: "0 12px 35px rgba(10,30,60,.10)"
-            }}
-          >
-            <div
-              style={{
-                background: "linear-gradient(135deg,#092b55,#1265ad)",
-                padding: "25px 20px",
-                textAlign: "center"
-              }}
-            >
-              <div
-                style={{
-                  color: "#c8e4ff",
-                  fontSize: 12,
-                  letterSpacing: 3,
-                  fontWeight: 800
-                }}
-              >
-                WESTERN BILL
-              </div>
-
-              <h2
-                style={{
-                  color: "#fff",
-                  margin: "12px 0 5px",
-                  fontSize: 23
-                }}
-              >
-                Transfer Receipt
-              </h2>
-
-              <div
-                style={{
-                  display: "inline-block",
-                  marginTop: 10,
-                  padding: "6px 17px",
-                  borderRadius: 30,
-                  background: "rgba(255,255,255,.15)",
-                  color: "#fff",
-                  fontSize: 12,
-                  fontWeight: 800,
-                  letterSpacing: 1
-                }}
-              >
-                {pendingReceipt.status.toUpperCase()}
-              </div>
+      {pendingReceipt && (
+        <div className="wb-receipt-overlay">
+          <div className="wb-receipt">
+            <div className="wb-receipt-header">
+              <div className="wb-receipt-logo">WESTERN BILL</div>
+              <h2>Transfer Receipt</h2>
+              <p>Transaction confirmation</p>
             </div>
 
-            <div style={{ padding: 20 }}>
-              <div
-                style={{
-                  background: "#f0f6fc",
-                  borderRadius: 14,
-                  padding: 17,
-                  textAlign: "center",
-                  marginBottom: 20
-                }}
-              >
-                <div style={{ color: "#718096", fontSize: 12 }}>
-                  TRANSFER AMOUNT
-                </div>
+            <div className="wb-receipt-status">
+              <div className="wb-receipt-check">✓</div>
+              <h3>{pendingReceipt.status}</h3>
+              <p>Your transfer request has been recorded.</p>
+            </div>
 
-                <div
-                  style={{
-                    color: "#102d50",
-                    fontSize: 27,
-                    fontWeight: 800,
-                    marginTop: 7
-                  }}
-                >
-                  {pendingReceipt.currency}{" "}
-                  {pendingReceipt.amount.toLocaleString()}
-                </div>
+            <div className="wb-receipt-details">
+              <div>
+                <span>Reference</span>
+                <strong>{pendingReceipt.reference}</strong>
               </div>
-
-              <div
-                style={{
-                  color: "#1265ad",
-                  fontSize: 12,
-                  fontWeight: 800,
-                  letterSpacing: 1,
-                  marginBottom: 12
-                }}
-              >
-                TRANSACTION DETAILS
+              <div>
+                <span>Date</span>
+                <strong>{pendingReceipt.date}</strong>
               </div>
-
-              {[
-                ["Reference", pendingReceipt.reference],
-                ["Date", pendingReceipt.date],
-                ["Status", pendingReceipt.status],
-                ["Beneficiary", pendingReceipt.beneficiary],
-                ["Country", pendingReceipt.country],
-                ["Bank", pendingReceipt.bank],
-                ["Payment method", pendingReceipt.method],
-                ["Account / PIX key", pendingReceipt.account]
-              ].map(([label, value]) => (
-                <div
-                  key={label}
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    gap: 12,
-                    padding: "11px 0",
-                    borderBottom: "1px solid #edf0f4",
-                    fontSize: 13
-                  }}
-                >
-                  <span style={{ color: "#718096" }}>
-                    {label}
-                  </span>
-
-                  <strong
-                    style={{
-                      color: "#172f4d",
-                      textAlign: "right",
-                      overflowWrap: "anywhere"
-                    }}
-                  >
-                    {value}
-                  </strong>
-                </div>
-              ))}
-
+              <div>
+                <span>Status</span>
+                <strong>{pendingReceipt.status}</strong>
+              </div>
+              <div>
+                <span>Beneficiary</span>
+                <strong>{pendingReceipt.beneficiary}</strong>
+              </div>
+              <div>
+                <span>Country</span>
+                <strong>{pendingReceipt.country}</strong>
+              </div>
+              <div>
+                <span>Bank</span>
+                <strong>{pendingReceipt.bank}</strong>
+              </div>
+              <div>
+                <span>Payment method</span>
+                <strong>{pendingReceipt.method}</strong>
+              </div>
+              <div>
+                <span>Account / PIX key</span>
+                <strong>{pendingReceipt.account}</strong>
+              </div>
+              <div>
+                <span>Amount</span>
+                <strong>
+                  {pendingReceipt.currency} {pendingReceipt.amount}
+                </strong>
+              </div>
               {pendingReceipt.note && (
-                <div style={{ padding: "12px 0", fontSize: 13 }}>
-                  <span style={{ color: "#718096" }}>Note: </span>
+                <div>
+                  <span>Note</span>
                   <strong>{pendingReceipt.note}</strong>
                 </div>
               )}
-
-              <div
-                style={{
-                  textAlign: "center",
-                  color: "#718096",
-                  fontSize: 11,
-                  margin: "20px 0"
-                }}
-              >
-                WESTERN BILL • TRANSACTION RECEIPT
-              </div>
-
-              <button
-                type="button"
-                className="wb-primary"
-                style={{ width: "100%" }}
-                onClick={() => setPendingReceipt(null)}
-              >
-                Done
-              </button>
             </div>
-          </div>
-        )}
 
-        <button
-          type="button"
-          className="wb-back"
-          onClick={() => onNavigate("Home")}
-        >
-          ← Back to dashboard
-        </button>
-      </div>
-    </>
+            <button
+              className="wb-submit"
+              onClick={() => setPendingReceipt(null)}
+            >
+              Done
+            </button>
+
+            <button
+              className="wb-back"
+              onClick={() => onNavigate("Home")}
+            >
+              Back to dashboard
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
