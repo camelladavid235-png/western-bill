@@ -898,57 +898,68 @@ async function sendCustomerMessage() {
     </p>
   </div>
 )}
-
-
-        {activeSection === "Settings" && (
-          <div style={card}>
-            {activeSection === "Gift Card Redemptions" && (
+        {activeSection === "Gift Card Redemptions" && (
   <GiftCardAdmin />
 )}
-            <h3>Application Settings</h3>
 
-            <label>Application Name</label>
-            <input
-              style={inputStyle}
-              value={settings.app_name}
-              onChange={e =>
-                setSettings(old => ({ ...old, app_name: e.target.value }))
-              }
-            />
 
-            <label>Support WhatsApp</label>
-            <input
-              style={inputStyle}
-              value={settings.support_whatsapp}
-              onChange={e =>
-                setSettings(old => ({ ...old, support_whatsapp: e.target.value }))
-              }
-            />
+        
+            
+{activeSection === "Settings" && (
+  <div style={card}>
+    <h3>Application Settings</h3>
 
-            <label>Support Telegram</label>
-            <input
-              style={inputStyle}
-              value={settings.support_telegram}
-              onChange={e =>
-                setSettings(old => ({ ...old, support_telegram: e.target.value }))
-              }
-            />
+    <label>Application Name</label>
+    <input
+      style={inputStyle}
+      value={settings.app_name}
+      onChange={e =>
+        setSettings(old => ({
+          ...old,
+          app_name: e.target.value
+        }))
+      }
+    />
 
-            <label>Application Information</label>
-            <input
-              style={inputStyle}
-              value={settings.app_info}
-              onChange={e =>
-                setSettings(old => ({ ...old, app_info: e.target.value }))
-              }
-            />
+    <label>Support WhatsApp</label>
+    <input
+      style={inputStyle}
+      value={settings.support_whatsapp}
+      onChange={e =>
+        setSettings(old => ({
+          ...old,
+          support_whatsapp: e.target.value
+        }))
+      }
+    />
 
-            <button onClick={saveSettings} style={buttonStyle}>
-              Save Settings
-            </button>
-          </div>
-        )}
-      </main>
-    </div>
-  );
-}
+    <label>Support Telegram</label>
+    <input
+      style={inputStyle}
+      value={settings.support_telegram}
+      onChange={e =>
+        setSettings(old => ({
+          ...old,
+          support_telegram: e.target.value
+        }))
+      }
+    />
+
+    <label>Application Information</label>
+    <input
+      style={inputStyle}
+      value={settings.app_info}
+      onChange={e =>
+        setSettings(old => ({
+          ...old,
+          app_info: e.target.value
+        }))
+      }
+    />
+
+    <button onClick={saveSettings} style={buttonStyle}>
+      Save Settings
+    </button>
+  </div>
+)}
+        
