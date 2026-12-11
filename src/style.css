@@ -2221,6 +2221,166 @@ input, select, textarea {
   }
 }
 
+/* WESTERN BILL PREMIUM SETTINGS CARDS */
+
+.settings-page {
+  max-width: 900px;
+  margin: auto;
+  padding: 24px 16px 110px;
+}
+
+.settings-heading {
+  background: linear-gradient(135deg, #071b3a, #1454a3);
+  border: 1px solid #d8ad55;
+  border-radius: 22px;
+  padding: 25px 20px;
+  color: white;
+  box-shadow: 0 12px 28px #071b3a24;
+}
+
+.settings-heading > span {
+  background: #ffffff20;
+  border: 1px solid #d8ad55;
+  border-radius: 16px;
+  padding: 12px;
+}
+
+.settings-heading h2,
+.settings-heading p {
+  color: white;
+}
+
+.settings-list {
+  display: grid;
+  gap: 12px;
+  background: transparent;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  margin-top: 20px;
+}
+
+.settings-item {
+  min-height: 82px;
+  padding: 17px;
+  gap: 14px;
+  border: 1px solid #e0e7f1;
+  border-radius: 18px;
+  background: white;
+  box-shadow: 0 6px 18px #071b3a0c;
+  transition: .2s ease;
+}
+
+.settings-item:active {
+  transform: scale(.985);
+  border-color: #d8ad55;
+}
+
+.settings-icon {
+  width: 49px;
+  height: 49px;
+  flex-shrink: 0;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #eaf1ff, #fff8e8);
+  border: 1px solid #e5d3a5;
+  color: #123d78;
+  font-size: 23px;
+}
+
+.settings-item strong {
+  font-size: 15px;
+  color: #071b3a;
+}
+
+.settings-item p {
+  line-height: 1.5;
+  color: #718096;
+}
+
+/* SETTINGS DETAILS AND INTERACTIONS */
+
+.settings-arrow {
+  color: #9aa9bd;
+  font-size: 20px;
+}
+
+.settings-signout {
+  border: 1px solid #f2d5d5;
+  border-radius: 18px;
+  background: #fff7f7;
+  color: #b42332;
+  min-height: 76px;
+}
+
+.settings-signout .settings-icon {
+  background: #fff0f0;
+  border-color: #f3caca;
+  color: #b42332;
+}
+
+.settings-item:hover {
+  border-color: #d8ad55;
+  box-shadow: 0 9px 22px #071b3a16;
+  transform: translateY(-2px);
+}
+
+/* DARK MODE */
+
+.dark .settings-item,
+[data-theme="dark"] .settings-item {
+  background: #101f35;
+  border-color: #263b57;
+}
+
+.dark .settings-item strong,
+[data-theme="dark"] .settings-item strong {
+  color: #f3f6fc;
+}
+
+.dark .settings-item p,
+[data-theme="dark"] .settings-item p {
+  color: #a8b7ca;
+}
+
+.dark .settings-signout,
+[data-theme="dark"] .settings-signout {
+  background: #301b25;
+  border-color: #69313d;
+}
+
+/* MOBILE SETTINGS LAYOUT */
+
+@media (max-width: 600px) {
+  .settings-page {
+    padding: 16px 12px 100px;
+  }
+
+  .settings-heading {
+    padding: 21px 17px;
+    border-radius: 19px;
+  }
+
+  .settings-list {
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .settings-item {
+    min-height: 76px;
+    padding: 14px;
+    border-radius: 16px;
+  }
+
+  .settings-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    font-size: 21px;
+  }
+}
+
+
+
 
 
 
