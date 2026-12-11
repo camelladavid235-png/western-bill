@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { t } from "./translations";
 import { formatCurrency } from "./currency";
@@ -35,9 +34,6 @@ export default function Dashboard({
   const name = profile?.full_name || user?.email || tr("customer");
   const customerCountry = country || profile?.country || "";
   const status = profile?.account_status || "Active";
-  const translatedStatus = status.toLowerCase() === "active"
-    ? tr("active")
-    : status;
 
   const flags: Record<string, string> = {
     Nigeria: "🇳🇬",
@@ -80,30 +76,30 @@ export default function Dashboard({
 
   const card: React.CSSProperties = {
     background: "#ffffff",
-    border: "1px solid #e8edf5",
-    borderRadius: 18,
+    border: "1px solid #e4eaf4",
+    borderRadius: 19,
     padding: 16,
-    boxShadow: "0 5px 18px rgba(25,65,120,.06)"
+    boxShadow: "0 7px 22px rgba(7,27,58,.07)"
   };
 
   const services = [
-    { icon: "⇄", label: tr("transfer"), page: "Internal Transfer", color: "#1769e0", bg: "#eaf2ff" },
-    { icon: "▤", label: tr("transactions"), page: "Transactions", color: "#7952d8", bg: "#f1edff" },
-    { icon: "🏦", label: tr("bankTransfer"), page: "External Transfer", color: "#079b83", bg: "#e5f8f3" },
-    { icon: "🎁", label: tr("giftCards"), page: "Redemption", color: "#e18a24", bg: "#fff4e5" },
-    { icon: "🔔", label: tr("notifications"), page: "Notifications", color: "#db5b83", bg: "#fff0f5" },
-    { icon: "🎧", label: tr("support"), page: "Support", color: "#3978bd", bg: "#eaf3fc" }
+    { icon: "⇄", label: tr("transfer"), page: "Internal Transfer" },
+    { icon: "▤", label: tr("transactions"), page: "Transactions" },
+    { icon: "🏦", label: tr("bankTransfer"), page: "External Transfer" },
+    { icon: "🎁", label: tr("giftCards"), page: "Redemption" },
+    { icon: "♧", label: tr("notifications"), page: "Notifications" },
+    { icon: "🎧", label: tr("support"), page: "Support" }
   ];
 
   return (
     <div style={{
-      maxWidth: 920,
+      maxWidth: 1000,
       margin: "auto",
-      padding: "18px 14px 100px",
-      color: "#172b4d"
+      padding: "18px 14px 35px",
+      color: "#102448"
     }}>
 
-      {/* TOP HEADER */}
+      {/* WELCOME HEADER */}
       <div style={{
         display: "flex",
         justifyContent: "space-between",
@@ -114,35 +110,41 @@ export default function Dashboard({
         <div style={{
           display: "flex",
           alignItems: "center",
-          gap: 11,
+          gap: 12,
           minWidth: 0
         }}>
           <div style={{
-            width: 47,
-            height: 47,
-            borderRadius: 16,
+            width: 48,
+            height: 48,
             flexShrink: 0,
             display: "grid",
             placeItems: "center",
-            background: "linear-gradient(135deg,#1769e0,#48a2ff)",
-            color: "#fff",
-            fontSize: 20,
+            borderRadius: 15,
+            background: "linear-gradient(145deg,#d9b45b,#f5df9b)",
+            color: "#071b3a",
+            fontSize: 21,
             fontWeight: 900
           }}>
-            {name.charAt(0).toUpperCase()}
+            WB
           </div>
 
           <div style={{ minWidth: 0 }}>
-            <small style={{ color: "#71819a", fontSize: 12 }}>
+            <small style={{
+              color: "#71809a",
+              fontSize: 12
+            }}>
               {greeting}
             </small>
+
             <h2 style={{
               margin: "3px 0",
               fontSize: 18,
+              color: "#071b3a",
               overflowWrap: "anywhere"
             }}>
               {name}
             </h2>
+
             <small style={{ color: "#8290a5" }}>
               {flags[customerCountry] || "🌍"} {customerCountry}
             </small>
@@ -151,40 +153,53 @@ export default function Dashboard({
 
         <button
           onClick={() => onNavigate("Notifications")}
-          aria-label={tr("notifications")}
+          aria-label="Notifications"
           style={{
-            width: 42,
-            height: 42,
+            width: 44,
+            height: 44,
+            flexShrink: 0,
             borderRadius: 14,
-            border: "1px solid #e5ebf4",
+            border: "1px solid #e5eaf2",
             background: "#fff",
-            color: "#1769e0",
-            fontSize: 20
+            color: "#071b3a",
+            fontSize: 22,
+            boxShadow: "0 4px 12px rgba(7,27,58,.06)"
           }}
         >
           ♧
         </button>
       </div>
 
-      {/* WALLET CARD */}
+      {/* PREMIUM BALANCE CARD */}
       <div style={{
-        padding: "23px 20px",
-        borderRadius: 23,
-        color: "#fff",
-        background: "linear-gradient(125deg,#1260d4,#2388f5 70%,#55b5ff)",
-        boxShadow: "0 12px 28px rgba(23,105,224,.22)",
-        marginBottom: 18,
         position: "relative",
-        overflow: "hidden"
+        overflow: "hidden",
+        padding: "23px 20px",
+        borderRadius: 24,
+        color: "#fff",
+        background: "linear-gradient(130deg,#061735,#073b83 65%,#1267c8)",
+        boxShadow: "0 13px 28px rgba(5,35,82,.24)",
+        marginBottom: 20,
+        border: "1px solid #c9a34e"
       }}>
         <div style={{
           position: "absolute",
-          width: 170,
-          height: 170,
+          width: 210,
+          height: 210,
           borderRadius: "50%",
-          border: "30px solid rgba(255,255,255,.07)",
-          right: -65,
-          top: -75
+          border: "1px solid rgba(226,190,104,.3)",
+          right: -90,
+          top: -95
+        }} />
+
+        <div style={{
+          position: "absolute",
+          width: 150,
+          height: 150,
+          borderRadius: "50%",
+          border: "22px solid rgba(255,255,255,.05)",
+          right: -35,
+          bottom: -90
         }} />
 
         <div style={{
@@ -193,16 +208,18 @@ export default function Dashboard({
           alignItems: "center",
           position: "relative"
         }}>
-          <span style={{ fontSize: 13, color: "#e5f1ff" }}>
+          <span style={{
+            fontSize: 13,
+            color: "#dce8fa"
+          }}>
             {tr("availableBalance")}
           </span>
+
           <span style={{
+            color: "#f0d58d",
             fontSize: 11,
             fontWeight: 900,
-            letterSpacing: 1,
-            background: "rgba(255,255,255,.17)",
-            padding: "7px 11px",
-            borderRadius: 20
+            letterSpacing: 1.2
           }}>
             WESTERN BILL
           </span>
@@ -211,25 +228,28 @@ export default function Dashboard({
         <div style={{
           display: "flex",
           alignItems: "center",
+          flexWrap: "wrap",
           gap: 12,
           margin: "17px 0 23px",
           position: "relative"
         }}>
           <h1 style={{
-            fontSize: "clamp(26px,6vw,37px)",
+            fontSize: "clamp(28px,7vw,39px)",
             margin: 0,
+            color: "#fff",
             overflowWrap: "anywhere"
           }}>
             {showBalance ? balance : "••••••••"}
           </h1>
+
           <button
             onClick={() => setShowBalance(!showBalance)}
             style={{
               border: "1px solid rgba(255,255,255,.35)",
-              background: "rgba(255,255,255,.15)",
+              background: "rgba(255,255,255,.12)",
               color: "#fff",
               borderRadius: 10,
-              padding: "8px 10px",
+              padding: "8px 11px",
               fontSize: 12
             }}
           >
@@ -238,7 +258,7 @@ export default function Dashboard({
         </div>
 
         <div style={{
-          borderTop: "1px solid rgba(255,255,255,.25)",
+          borderTop: "1px solid rgba(255,255,255,.2)",
           paddingTop: 15,
           display: "grid",
           gridTemplateColumns: "1fr 1fr",
@@ -246,7 +266,7 @@ export default function Dashboard({
           position: "relative"
         }}>
           <div>
-            <small style={{ color: "#dceaff" }}>
+            <small style={{ color: "#cbd9ed" }}>
               {tr("accountHolder")}
             </small>
             <strong style={{
@@ -258,8 +278,9 @@ export default function Dashboard({
               {name}
             </strong>
           </div>
+
           <div>
-            <small style={{ color: "#dceaff" }}>
+            <small style={{ color: "#cbd9ed" }}>
               {tr("accountNumber")}
             </small>
             <strong style={{
@@ -272,9 +293,25 @@ export default function Dashboard({
             </strong>
           </div>
         </div>
-      </div>
 
-      {/* FINANCIAL WIDGETS */}
+        <div style={{
+          marginTop: 16,
+          position: "relative",
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 7,
+          background: "rgba(24,190,111,.18)",
+          border: "1px solid rgba(111,230,163,.45)",
+          color: "#9df0bd",
+          padding: "7px 12px",
+          borderRadius: 30,
+          fontSize: 11,
+          fontWeight: 800
+        }}>
+          ● {status}
+        </div>
+      </div>
+            {/* ACCOUNT OVERVIEW */}
       <div style={{
         display: "grid",
         gridTemplateColumns: "repeat(3,minmax(0,1fr))",
@@ -282,9 +319,24 @@ export default function Dashboard({
         marginBottom: 25
       }}>
         {[
-          { icon: "↓", title: tr("received"), value: money(received), color: "#079b83", bg: "#e5f8f3" },
-          { icon: "↑", title: tr("sent"), value: money(sent), color: "#e18a24", bg: "#fff4e5" },
-          { icon: "▤", title: tr("activity"), value: String(transactions.length), color: "#1769e0", bg: "#eaf2ff" }
+          {
+            icon: "↓",
+            title: tr("received"),
+            value: money(received),
+            color: "#078c62"
+          },
+          {
+            icon: "↑",
+            title: tr("sent"),
+            value: money(sent),
+            color: "#bd8a29"
+          },
+          {
+            icon: "▤",
+            title: tr("activity"),
+            value: String(transactions.length),
+            color: "#1769c8"
+          }
         ].map(item => (
           <div key={item.title} style={{
             ...card,
@@ -292,31 +344,28 @@ export default function Dashboard({
             minWidth: 0
           }}>
             <div style={{
-              width: 32,
-              height: 32,
-              borderRadius: 11,
-              display: "grid",
-              placeItems: "center",
-              background: item.bg,
-              color: item.color,
-              fontSize: 19,
-              fontWeight: 900
+              fontSize: 23,
+              fontWeight: 900,
+              color: item.color
             }}>
               {item.icon}
             </div>
+
             <small style={{
               display: "block",
-              color: "#8290a5",
-              marginTop: 9,
-              fontSize: 11
+              color: "#77869d",
+              marginTop: 8,
+              fontSize: 10
             }}>
               {item.title}
             </small>
+
             <strong style={{
               display: "block",
-              marginTop: 4,
+              marginTop: 5,
               fontSize: 12,
-              overflowWrap: "anywhere"
+              overflowWrap: "anywhere",
+              color: "#102448"
             }}>
               {item.value}
             </strong>
@@ -324,17 +373,22 @@ export default function Dashboard({
         ))}
       </div>
 
-      {/* SERVICES */}
+      {/* QUICK SERVICES */}
       <div style={{
         display: "flex",
         justifyContent: "space-between",
         alignItems: "center",
         marginBottom: 13
       }}>
-        <h3 style={{ fontSize: 17, margin: 0 }}>
+        <h3 style={{
+          fontSize: 17,
+          margin: 0,
+          color: "#071b3a"
+        }}>
           {tr("quickServices")}
         </h3>
-        <small style={{ color: "#8290a5" }}>
+
+        <small style={{ color: "#9a7836" }}>
           {tr("explore")}
         </small>
       </div>
@@ -343,18 +397,22 @@ export default function Dashboard({
         display: "grid",
         gridTemplateColumns: "repeat(3,minmax(0,1fr))",
         gap: 10,
-        marginBottom: 25
+        marginBottom: 24
       }}>
-        {services.map(item => (
+        {services.map((item, index) => (
           <button
             key={item.page}
             onClick={() => onNavigate(item.page)}
             style={{
               ...card,
-              padding: "15px 5px",
+              padding: "16px 5px",
               textAlign: "center",
               cursor: "pointer",
-              color: "#172b4d"
+              color: "#102448",
+              minWidth: 0,
+              borderTop: index === 0
+                ? "3px solid #c9a34e"
+                : "1px solid #e4eaf4"
             }}
           >
             <span style={{
@@ -364,14 +422,18 @@ export default function Dashboard({
               height: 43,
               borderRadius: 14,
               margin: "0 auto 9px",
-              background: item.bg,
-              color: item.color,
+              background: "#edf3fc",
+              color: "#0b3978",
               fontSize: 23,
               fontWeight: 900
             }}>
               {item.icon}
             </span>
-            <strong style={{ fontSize: 11 }}>
+
+            <strong style={{
+              fontSize: 11,
+              overflowWrap: "anywhere"
+            }}>
               {item.label}
             </strong>
           </button>
@@ -385,7 +447,7 @@ export default function Dashboard({
         alignItems: "center",
         justifyContent: "space-between",
         gap: 12,
-        marginBottom: 25
+        marginBottom: 24
       }}>
         <div style={{
           display: "flex",
@@ -398,16 +460,18 @@ export default function Dashboard({
             display: "grid",
             placeItems: "center",
             borderRadius: 13,
-            background: "#eaf2ff",
-            color: "#1769e0",
+            background: "#edf3fc",
+            color: "#0b3978",
             fontSize: 20
           }}>
             ✓
           </span>
+
           <div>
             <strong style={{ fontSize: 13 }}>
               {tr("accountStatus")}
             </strong>
+
             <small style={{
               display: "block",
               color: "#8290a5",
@@ -417,34 +481,44 @@ export default function Dashboard({
             </small>
           </div>
         </div>
+
         <span style={{
-          background: status.toLowerCase() === "active" ? "#e5f8f3" : "#fff4e5",
-          color: status.toLowerCase() === "active" ? "#079b83" : "#b7791f",
-          padding: "7px 10px",
+          background: status.toLowerCase() === "active"
+            ? "#e5f8ed"
+            : "#fff3df",
+          color: status.toLowerCase() === "active"
+            ? "#087c4d"
+            : "#a66b12",
+          padding: "7px 11px",
           borderRadius: 20,
           fontSize: 11,
           fontWeight: 800
         }}>
-          {translatedStatus}
+          {status}
         </span>
       </div>
 
-      {/* RECENT ACTIVITY */}
+      {/* RECENT TRANSACTIONS */}
       <div style={{
         display: "flex",
         justifyContent: "space-between",
         alignItems: "center",
         marginBottom: 13
       }}>
-        <h3 style={{ fontSize: 17, margin: 0 }}>
+        <h3 style={{
+          fontSize: 17,
+          margin: 0,
+          color: "#071b3a"
+        }}>
           {tr("recentActivity")}
         </h3>
+
         <button
           onClick={() => onNavigate("Transactions")}
           style={{
             border: 0,
             background: "transparent",
-            color: "#1769e0",
+            color: "#174d91",
             fontSize: 12,
             fontWeight: 800
           }}
@@ -461,12 +535,13 @@ export default function Dashboard({
         ) : (
           transactions.slice(0, 5).map((item: any) => {
             const credit = isCredit(item);
+
             return (
               <div key={item.id} style={{
                 display: "flex",
                 alignItems: "center",
                 gap: 11,
-                padding: "12px 0",
+                padding: "13px 0",
                 borderBottom: "1px solid #edf1f7"
               }}>
                 <div style={{
@@ -476,15 +551,18 @@ export default function Dashboard({
                   display: "grid",
                   placeItems: "center",
                   borderRadius: 13,
-                  background: credit ? "#e5f8f3" : "#eaf2ff",
-                  color: credit ? "#079b83" : "#1769e0",
+                  background: credit ? "#e5f8ed" : "#edf3fc",
+                  color: credit ? "#078c62" : "#174d91",
                   fontSize: 19,
                   fontWeight: 900
                 }}>
                   {credit ? "↓" : "↑"}
                 </div>
 
-                <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{
+                  flex: 1,
+                  minWidth: 0
+                }}>
                   <strong style={{
                     display: "block",
                     fontSize: 13,
@@ -492,17 +570,19 @@ export default function Dashboard({
                   }}>
                     {item.description || tr("transfer")}
                   </strong>
+
                   <small style={{ color: "#8290a5" }}>
                     {new Date(item.created_at).toLocaleDateString()}
                   </small>
                 </div>
 
                 <strong style={{
-                  color: credit ? "#079b83" : "#172b4d",
+                  color: credit ? "#078c62" : "#102448",
                   fontSize: 12,
                   whiteSpace: "nowrap"
                 }}>
-                  {credit ? "+" : "−"}{money(Number(item.amount || 0))}
+                  {credit ? "+" : "−"}
+                  {money(Number(item.amount || 0))}
                 </strong>
               </div>
             );
@@ -510,25 +590,33 @@ export default function Dashboard({
         )}
       </div>
 
-      {/* SUPPORT BANNER */}
+      {/* CUSTOMER SUPPORT */}
       <button
         onClick={() => onNavigate("Support")}
         style={{
           width: "100%",
           marginTop: 20,
-          padding: 16,
-          border: 0,
+          padding: 17,
+          border: "1px solid #c9a34e",
           borderRadius: 16,
-          background: "linear-gradient(100deg,#1769e0,#49a5fa)",
+          background: "linear-gradient(110deg,#071b3a,#104b91)",
           color: "#fff",
           fontWeight: 800,
-          fontSize: 13
+          fontSize: 13,
+          textAlign: "left"
         }}
       >
-        🎧 {tr("needHelp")} →
+        🎧 &nbsp; {tr("needHelp")} →
+        <small style={{
+          display: "block",
+          marginTop: 5,
+          color: "#d7e4f5",
+          fontWeight: 400
+        }}>
+          Western Bill Customer Support
+        </small>
       </button>
 
     </div>
   );
-             }
-      
+}
