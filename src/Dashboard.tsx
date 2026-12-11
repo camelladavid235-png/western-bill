@@ -37,11 +37,18 @@ export default function Dashboard({
   const status = profile?.account_status || "Active";
 
   const flags: Record<string, string> = {
-    Nigeria: "🇳🇬", Brazil: "🇧🇷", USA: "🇺🇸",
-    "United Kingdom": "🇬🇧", Portugal: "🇵🇹",
-    France: "🇫🇷", Spain: "🇪🇸", Canada: "🇨🇦",
-    Australia: "🇦🇺", Ghana: "🇬🇭",
-    "South Africa": "🇿🇦", Angola: "🇦🇴"
+    Nigeria: "🇳🇬",
+    Brazil: "🇧🇷",
+    USA: "🇺🇸",
+    "United Kingdom": "🇬🇧",
+    Portugal: "🇵🇹",
+    France: "🇫🇷",
+    Spain: "🇪🇸",
+    Canada: "🇨🇦",
+    Australia: "🇦🇺",
+    Ghana: "🇬🇭",
+    "South Africa": "🇿🇦",
+    Angola: "🇦🇴"
   };
 
   const balance = formatCurrency(
@@ -77,12 +84,12 @@ export default function Dashboard({
   };
 
   const services = [
-    { icon: "⇄", label: "Transfer", page: "Internal Transfer", color: "#1769e0", bg: "#eaf2ff" },
-    { icon: "▤", label: "Transactions", page: "Transactions", color: "#7952d8", bg: "#f1edff" },
-    { icon: "🏦", label: "Bank Transfer", page: "External Transfer", color: "#079b83", bg: "#e5f8f3" },
+    { icon: "⇄", label: tr("transfer"), page: "Internal Transfer", color: "#1769e0", bg: "#eaf2ff" },
+    { icon: "▤", label: tr("transactions"), page: "Transactions", color: "#7952d8", bg: "#f1edff" },
+    { icon: "🏦", label: tr("bankTransfer"), page: "External Transfer", color: "#079b83", bg: "#e5f8f3" },
     { icon: "🎁", label: "Gift Cards", page: "Redemption", color: "#e18a24", bg: "#fff4e5" },
-    { icon: "🔔", label: "Notifications", page: "Notifications", color: "#db5b83", bg: "#fff0f5" },
-    { icon: "🎧", label: "Support", page: "Support", color: "#3978bd", bg: "#eaf3fc" }
+    { icon: "🔔", label: tr("notifications"), page: "Notifications", color: "#db5b83", bg: "#fff0f5" },
+    { icon: "🎧", label: tr("support"), page: "Support", color: "#3978bd", bg: "#eaf3fc" }
   ];
 
   return (
@@ -141,7 +148,7 @@ export default function Dashboard({
 
         <button
           onClick={() => onNavigate("Notifications")}
-          aria-label="Notifications"
+          aria-label={tr("notifications")}
           style={{
             width: 42,
             height: 42,
@@ -272,9 +279,9 @@ export default function Dashboard({
         marginBottom: 25
       }}>
         {[
-          { icon: "↓", title: "Received", value: money(received), color: "#079b83", bg: "#e5f8f3" },
-          { icon: "↑", title: "Sent", value: money(sent), color: "#e18a24", bg: "#fff4e5" },
-          { icon: "▤", title: "Activity", value: String(transactions.length), color: "#1769e0", bg: "#eaf2ff" }
+          { icon: "↓", title: tr("received"), value: money(received), color: "#079b83", bg: "#e5f8f3" },
+          { icon: "↑", title: tr("sent"), value: money(sent), color: "#e18a24", bg: "#fff4e5" },
+          { icon: "▤", title: tr("activity"), value: String(transactions.length), color: "#1769e0", bg: "#eaf2ff" }
         ].map(item => (
           <div key={item.title} style={{
             ...card,
@@ -322,10 +329,10 @@ export default function Dashboard({
         marginBottom: 13
       }}>
         <h3 style={{ fontSize: 17, margin: 0 }}>
-          Quick Services
+          {tr("quickServices")}
         </h3>
         <small style={{ color: "#8290a5" }}>
-          Explore
+          {tr("explore")}
         </small>
       </div>
 
@@ -396,14 +403,14 @@ export default function Dashboard({
           </span>
           <div>
             <strong style={{ fontSize: 13 }}>
-              Account Status
+              {tr("accountStatus")}
             </strong>
             <small style={{
               display: "block",
               color: "#8290a5",
               marginTop: 4
             }}>
-              Your account information
+              {tr("accountInformation")}
             </small>
           </div>
         </div>
@@ -515,10 +522,10 @@ export default function Dashboard({
           fontSize: 13
         }}
       >
-        🎧 Need help? Contact Western Bill Support →
+        🎧 {tr("needHelp")} →
       </button>
 
     </div>
   );
       }
-        
+           
