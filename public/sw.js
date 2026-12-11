@@ -1,4 +1,4 @@
-const CACHE_NAME = "western-bill-v1";
+const CACHE_NAME = "western-bill-v2";
 const APP_SHELL = "/western-bill/";
 
 self.addEventListener("install", (event) => {
