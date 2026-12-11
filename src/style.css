@@ -2783,6 +2783,143 @@ html[data-theme="dark"] .settings-page:has(> h2) .settings-item p {
   }
 }
 
+/* WESTERN BILL — PREMIUM GIFT CARD REDEMPTION */
+
+div[style*="max-width: 760px"] {
+  padding: 24px 16px 110px !important;
+}
+
+div[style*="max-width: 760px"] > button:first-child {
+  color: #174b88 !important;
+  font-weight: 800 !important;
+  padding: 12px 0 !important;
+}
+
+div[style*="max-width: 760px"] > div:first-of-type {
+  padding: 28px 24px !important;
+  border-radius: 22px !important;
+  background: linear-gradient(135deg, #071b3a, #174b88) !important;
+  border: 1px solid #d8ad55 !important;
+  box-shadow: 0 12px 28px #071b3a24;
+}
+
+div[style*="max-width: 760px"] > div:first-of-type h2 {
+  font-size: 25px;
+  font-weight: 900;
+  letter-spacing: -.4px;
+}
+
+div[style*="max-width: 760px"] > div:first-of-type p {
+  line-height: 1.7;
+}
+
+div[style*="max-width: 760px"] > div:nth-of-type(2) {
+  padding: 24px !important;
+  border-radius: 20px !important;
+  border: 1px solid #e1e8f2;
+  box-shadow: 0 10px 28px #071b3a0d !important;
+}
+
+div[style*="max-width: 760px"] > div:nth-of-type(2) label {
+  display: block;
+  color: #102f59;
+  font-size: 13px;
+  font-weight: 850;
+  margin-top: 10px;
+}
+
+div[style*="max-width: 760px"] > div:nth-of-type(2) input {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid #d6e0ed !important;
+  border-radius: 12px !important;
+  background: #f8faff;
+  color: #10243f;
+  font-size: 14px;
+  outline: none;
+}
+
+div[style*="max-width: 760px"] > div:nth-of-type(2) input:focus {
+  border-color: #3978c5 !important;
+  box-shadow: 0 0 0 3px #3978c51c;
+}
+
+div[style*="max-width: 760px"] > div:nth-of-type(2) input[type="file"] {
+  background: #f2f6fc;
+  border: 1px dashed #9aafca !important;
+}
+
+div[style*="max-width: 760px"] > div:nth-of-type(2) button {
+  min-height: 52px;
+  border-radius: 13px !important;
+  background: linear-gradient(135deg, #071b3a, #205b9c) !important;
+  color: #f5d58c !important;
+  font-size: 15px;
+  font-weight: 900;
+  box-shadow: 0 7px 16px #071b3a20;
+}
+
+div[style*="max-width: 760px"] > div:nth-of-type(2) button:disabled {
+  opacity: .65;
+}
+
+div[style*="max-width: 760px"] > h3 {
+  color: #102f59;
+  font-size: 20px;
+  font-weight: 900;
+  margin-bottom: 16px;
+}
+
+div[style*="max-width: 760px"] > div:nth-of-type(n+3) {
+  border: 1px solid #e0e7f1 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 6px 18px #071b3a09;
+}
+
+/* DARK MODE */
+
+html[data-theme="dark"] div[style*="max-width: 760px"] > button:first-child {
+  color: #e6c77f !important;
+}
+
+html[data-theme="dark"] div[style*="max-width: 760px"] > div:nth-of-type(2) {
+  border-color: #29415e;
+}
+
+html[data-theme="dark"] div[style*="max-width: 760px"] > div:nth-of-type(2) label,
+html[data-theme="dark"] div[style*="max-width: 760px"] > h3 {
+  color: #f0d28d;
+}
+
+html[data-theme="dark"] div[style*="max-width: 760px"] > div:nth-of-type(2) input {
+  background: #102238;
+  border-color: #38516e !important;
+  color: #fff;
+}
+
+html[data-theme="dark"] div[style*="max-width: 760px"] > div:nth-of-type(n+3) {
+  border-color: #29415e !important;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  div[style*="max-width: 760px"] {
+    padding: 16px 12px 100px !important;
+  }
+
+  div[style*="max-width: 760px"] > div:first-of-type {
+    padding: 23px 19px !important;
+    border-radius: 18px !important;
+  }
+
+  div[style*="max-width: 760px"] > div:nth-of-type(2) {
+    padding: 18px !important;
+    border-radius: 17px !important;
+  }
+}
+
+
 
 
 
