@@ -937,6 +937,7 @@ export default function Transfers({
           </div>
         </div>
       )}
-    </div>
+        </div>
+    </>
   );
 }
