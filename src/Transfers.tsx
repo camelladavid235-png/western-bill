@@ -87,182 +87,222 @@ const bankDirectory: Record<string, string[]> = {
   ]
 };
 
+
 const styles = `
 .wb-transfer {
   width:100%; max-width:760px; margin:0 auto;
   color:#17243b; font-family:inherit;
 }
 .wb-transfer * { box-sizing:border-box; }
+
 .wb-hero {
-  background:linear-gradient(135deg,#071d3b,#1265ad);
-  color:white; padding:25px 22px; border-radius:20px;
-  margin-bottom:20px;
+  background:linear-gradient(135deg,#06162e 0%,#0b2d55 55%,#145b91 100%);
+  color:white; padding:27px 23px; border-radius:22px;
+  margin-bottom:20px; position:relative; overflow:hidden;
+  box-shadow:0 12px 28px rgba(5,25,55,.18);
+}
+.wb-hero:after {
+  content:""; position:absolute; width:170px; height:170px;
+  right:-55px; top:-65px; border:1px solid rgba(220,178,91,.3);
+  border-radius:50%; box-shadow:0 0 0 18px rgba(220,178,91,.06),
+  0 0 0 38px rgba(220,178,91,.04);
 }
 .wb-hero small {
-  color:#c3ddf7; letter-spacing:2px;
-  font-size:11px; font-weight:800;
+  color:#e3c27d; letter-spacing:2px;
+  font-size:10px; font-weight:900;
 }
 .wb-hero h2 {
-  color:white!important; font-size:25px;
-  margin:10px 0 7px; font-weight:800;
+  color:white!important; font-size:26px;
+  margin:12px 0 8px; font-weight:850;
 }
 .wb-hero p {
-  color:#e0edfb; font-size:13px;
-  margin:0; line-height:1.6;
+  color:#d6e4f4; font-size:13px;
+  margin:0; line-height:1.7; max-width:440px;
 }
 .wb-secure {
-  display:inline-block; margin-top:16px;
-  background:rgba(255,255,255,.13); color:#e3f1ff;
-  padding:8px 12px; border-radius:30px;
-  font-size:11px; font-weight:700;
+  display:inline-block; margin-top:17px;
+  background:rgba(224,190,119,.13);
+  border:1px solid rgba(224,190,119,.35);
+  color:#f1d99f; padding:8px 13px;
+  border-radius:30px; font-size:11px; font-weight:800;
 }
+
 .wb-card {
-  background:white; border:1px solid #e3eaf3;
-  border-radius:17px; padding:20px; margin-bottom:16px;
-  box-shadow:0 5px 20px rgba(15,35,65,.045);
+  background:#fff; border:1px solid #e5eaf1;
+  border-radius:19px; padding:21px; margin-bottom:17px;
+  box-shadow:0 7px 22px rgba(10,30,60,.055);
 }
 .wb-card-title {
-  display:flex; align-items:center; gap:11px;
-  margin-bottom:17px;
+  display:flex; align-items:center; gap:12px;
+  margin-bottom:18px;
 }
 .wb-step {
-  width:34px; height:34px; border-radius:11px;
-  display:grid; place-items:center; color:#1265ad;
-  background:#eaf4ff; font-weight:800; flex-shrink:0;
+  width:38px; height:38px; border-radius:12px;
+  display:grid; place-items:center; color:#9a7029;
+  background:linear-gradient(145deg,#fff8e9,#f5e7c7);
+  border:1px solid #ead8ad; font-weight:900;
+  flex-shrink:0;
 }
 .wb-card-title strong {
-  display:block; font-size:15px; color:#142642;
+  display:block; font-size:15px;
+  color:#102746; font-weight:850;
 }
 .wb-card-title small {
-  display:block; color:#8490a1; font-size:11px; margin-top:3px;
+  display:block; color:#8793a4;
+  font-size:11px; margin-top:4px;
 }
 .wb-transfer label {
-  display:block; color:#43516a; font-size:12px;
-  font-weight:700; margin:15px 0 7px;
+  display:block; color:#34465f; font-size:12px;
+  font-weight:800; margin:16px 0 8px;
 }
-.wb-transfer input,.wb-transfer select,.wb-transfer textarea {
-  width:100%; min-height:48px; border:1px solid #dce3ed;
-  border-radius:11px; background:#fbfcfe;
-  padding:12px 13px; color:#182943; font-size:14px;
-  outline:none;
+.wb-transfer input,
+.wb-transfer select,
+.wb-transfer textarea {
+  width:100%; min-height:49px;
+  border:1px solid #dce3ec; border-radius:12px;
+  background:#f9fbfd; padding:12px 14px;
+  color:#172b47; font-size:14px; outline:none;
 }
-.wb-transfer textarea { min-height:85px; resize:vertical; }
-.wb-transfer input:focus,.wb-transfer select:focus,
+.wb-transfer textarea { min-height:88px; resize:vertical; }
+.wb-transfer input:focus,
+.wb-transfer select:focus,
 .wb-transfer textarea:focus {
-  border-color:#2383d2;
-  box-shadow:0 0 0 3px rgba(35,131,210,.12);
+  border-color:#b48a43;
+  box-shadow:0 0 0 3px rgba(180,138,67,.12);
   background:white;
 }
+
 .wb-methods {
   display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:10px;
+  gap:11px;
 }
 .wb-methods button {
-  border:1px solid #dce3ed; background:#fbfcfe;
-  color:#35445b; border-radius:11px; padding:13px 8px;
-  font-weight:700; font-size:12px; cursor:pointer;
+  border:1px solid #dce3ec; background:#f8fafc;
+  color:#34465f; border-radius:12px;
+  padding:15px 9px; font-weight:800;
+  font-size:12px; cursor:pointer;
 }
 .wb-methods button.active {
-  border:1.5px solid #1676c5;
-  background:#eaf4ff; color:#075da5;
+  border:1.5px solid #b48a43;
+  background:linear-gradient(145deg,#fff9eb,#f5e8ca);
+  color:#76551f;
 }
+
 .wb-primary,.wb-submit {
-  width:100%; border:0; border-radius:12px;
-  padding:15px; background:linear-gradient(135deg,#1265ad,#2388d5);
+  width:100%; border:0; border-radius:13px;
+  padding:16px; margin-top:16px;
+  background:linear-gradient(110deg,#092344,#124d80);
   color:white; font-weight:900; font-size:14px;
-  cursor:pointer; margin-top:15px;
+  cursor:pointer; box-shadow:0 7px 16px rgba(8,42,78,.16);
 }
 .wb-primary:disabled,.wb-check:disabled {
-  opacity:.6; cursor:not-allowed;
+  opacity:.55; cursor:not-allowed;
 }
 .wb-check {
-  width:100%; border:1px solid #1676c5;
-  background:#eaf4ff; color:#075da5; border-radius:11px;
-  padding:13px; margin-top:14px; font-size:13px;
-  font-weight:800; cursor:pointer;
+  width:100%; border:1px solid #c9ad73;
+  background:#fff8e9; color:#76551f;
+  border-radius:12px; padding:14px;
+  margin-top:14px; font-size:13px;
+  font-weight:850; cursor:pointer;
 }
 .wb-back {
-  width:100%; border:1px solid #dce3ed; border-radius:12px;
-  padding:13px; margin-top:10px; color:#53627a;
-  background:white; font-weight:700; cursor:pointer;
+  width:100%; border:1px solid #dce3ec;
+  border-radius:12px; padding:14px;
+  margin-top:10px; color:#34465f;
+  background:#f8fafc; font-weight:800; cursor:pointer;
 }
+
 .wb-message {
-  padding:12px; border-radius:10px; background:#f3f6fb;
-  border:1px solid #e2e9f2; color:#46566f;
-  font-size:12px; line-height:1.6; margin:12px 0;
+  padding:13px; border-radius:11px;
+  background:#f3f6fa; border:1px solid #e1e7ef;
+  color:#46566f; font-size:12px;
+  line-height:1.6; margin:13px 0;
   overflow-wrap:anywhere;
 }
 .wb-success {
-  padding:12px; border-radius:10px; background:#eff8f2;
-  border:1px solid #cce8d5; color:#27633b;
-  font-size:12px; margin-top:12px;
+  padding:13px; border-radius:11px;
+  background:#edf8f1; border:1px solid #c9e8d3;
+  color:#23683d; font-size:12px; margin-top:13px;
 }
 .wb-amount-preview {
-  display:flex; justify-content:space-between; gap:10px;
-  padding:12px; margin-top:10px; border-radius:10px;
-  background:#edf6ff; color:#315b82; font-size:12px;
+  display:flex; justify-content:space-between;
+  gap:10px; padding:14px; margin-top:11px;
+  border-radius:12px; background:#f7f1e4;
+  border:1px solid #eadbb9; color:#66532f; font-size:12px;
 }
-.wb-amount-preview strong { color:#075da5; }
+.wb-amount-preview strong { color:#76551f; }
 .wb-warning {
-  padding:12px; border-radius:11px; background:#fff8e9;
-  border:1px solid #f0dfb7; color:#806222;
-  font-size:11px; line-height:1.6; margin-top:13px;
+  padding:13px; border-radius:11px;
+  background:#fff8e9; border:1px solid #f0dfb7;
+  color:#806222; font-size:11px;
+  line-height:1.6; margin-top:13px;
 }
+
 .wb-wait,.wb-receipt-overlay {
   position:fixed; inset:0; z-index:9999;
-  background:#f3f6fb; display:flex;
+  background:#071a33; display:flex;
   align-items:center; justify-content:center;
   padding:18px; overflow-y:auto;
 }
 .wb-wait-card,.wb-receipt {
   width:100%; max-width:430px; background:white;
-  border:1px solid #e3eaf3; border-radius:22px;
-  padding:25px; text-align:center;
-  box-shadow:0 15px 45px rgba(10,35,70,.12);
+  border:1px solid #e5d6b5; border-radius:23px;
+  padding:26px; text-align:center;
+  box-shadow:0 18px 50px rgba(0,0,0,.25);
 }
 .wb-spinner {
-  width:62px; height:62px; border:5px solid #e4effa;
-  border-top-color:#1676c5; border-radius:50%;
+  width:62px; height:62px; border:5px solid #f1e8d6;
+  border-top-color:#b48a43; border-radius:50%;
   margin:5px auto 20px; animation:wbspin 1s linear infinite;
 }
 @keyframes wbspin { to { transform:rotate(360deg); } }
-.wb-wait h2 { color:#102b4c; margin:0 0 8px; }
-.wb-wait p { color:#718096; font-size:13px; line-height:1.6; }
+.wb-wait h2 { color:#102746; margin:0 0 8px; }
+.wb-wait p {
+  color:#718096; font-size:13px; line-height:1.7;
+}
 .wb-receipt-header {
-  padding-bottom:18px; border-bottom:1px dashed #d8e1ec;
+  padding-bottom:19px; border-bottom:1px dashed #d8e1ec;
 }
 .wb-receipt-logo {
-  color:#1265ad; font-size:12px; font-weight:900;
-  letter-spacing:2px;
+  color:#9a7029; font-size:12px;
+  font-weight:950; letter-spacing:2px;
 }
-.wb-receipt-header h2 { color:#142642; margin:12px 0 4px; }
-.wb-receipt-header p { color:#8995a5; font-size:12px; margin:0; }
-.wb-receipt-status { padding:20px 0 14px; }
+.wb-receipt-header h2 {
+  color:#102746; margin:12px 0 5px;
+}
+.wb-receipt-header p {
+  color:#8995a5; font-size:12px; margin:0;
+}
+.wb-receipt-status { padding:21px 0 15px; }
 .wb-receipt-check {
-  width:55px; height:55px; margin:auto;
+  width:57px; height:57px; margin:auto;
   display:grid; place-items:center; border-radius:50%;
   background:#e8f7ed; color:#219653;
   font-size:28px; font-weight:900;
 }
-.wb-receipt-status h3 { color:#168044; margin:10px 0 5px; }
-.wb-receipt-status p { color:#7b8797; font-size:12px; margin:0; }
+.wb-receipt-status h3 { color:#168044; margin:11px 0 5px; }
+.wb-receipt-status p {
+  color:#7b8797; font-size:12px; margin:0;
+}
 .wb-receipt-details { text-align:left; margin-top:8px; }
 .wb-receipt-details div {
-  display:flex; justify-content:space-between; gap:12px;
-  padding:10px 0; border-bottom:1px solid #edf0f4;
-  font-size:12px;
+  display:flex; justify-content:space-between;
+  gap:12px; padding:11px 0;
+  border-bottom:1px solid #edf0f4; font-size:12px;
 }
 .wb-receipt-details span { color:#7b8797; }
 .wb-receipt-details strong {
   color:#1b2d47; text-align:right; overflow-wrap:anywhere;
 }
+
 @media(max-width:480px) {
-  .wb-hero { padding:22px 17px; }
-  .wb-card { padding:16px; }
-  .wb-hero h2 { font-size:22px; }
-  .wb-wait-card,.wb-receipt { padding:20px; }
+  .wb-hero { padding:23px 18px; }
+  .wb-card { padding:17px; }
+  .wb-hero h2 { font-size:23px; }
+  .wb-wait-card,.wb-receipt { padding:21px; }
 }
 `;
+
 
 type ReceiptData = {
   reference: string;
