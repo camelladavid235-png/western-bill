@@ -117,7 +117,7 @@ export default function App() {
   useEffect(() => {
     if (!user) return;
 
-    const timeout = 30 * 1000;
+    const timeout = 5 * 60 * 1000;
     const key = "westernBillLastActivity:" + user.id;
 
     let timer: ReturnType<typeof setTimeout>;
