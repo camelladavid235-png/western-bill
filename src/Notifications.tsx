@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { t } from "./translations";
 
@@ -56,16 +55,16 @@ export default function Notifications({
 
     ...externalRequests.map(item => ({
       id: "ext-" + item.id,
-      title: "External transfer update",
+      title: "External transfer",
       message: item.bank_name
         ? `Bank: ${item.bank_name}`
-        : "Your external transfer request has been updated.",
+        : "Your external transfer has been recorded.",
       date: item.created_at,
       status: item.status === "approved"
         ? tr("approved")
         : item.status === "rejected"
           ? tr("rejected")
-          : tr("pendingReview"),
+          : tr("pending"),
       read: true,
       persistent: false,
       icon: "🏦"
@@ -79,7 +78,6 @@ export default function Notifications({
   const visibleItems = items.filter(item =>
     filter === "unread" ? item.persistent && !item.read : true
   );
-
   return (
     <div className="notifications-content" style={{
       maxWidth: "850px",
@@ -186,7 +184,6 @@ export default function Notifications({
               <small>
                 {new Date(item.date).toLocaleString()}
               </small>
-
               {!item.read && (
                 <button
                   className="text-button"
