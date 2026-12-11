@@ -2651,6 +2651,139 @@ html[data-theme="dark"] .settings-page:has(.settings-item select) > button:first
   }
 }
 
+/* WESTERN BILL PREMIUM APPEARANCE PAGE */
+
+.settings-page:has(> h2) {
+  max-width: 800px;
+  margin: auto;
+  padding: 24px 16px 110px;
+}
+
+.settings-page:has(> h2) > h2 {
+  color: #071b3a;
+  font-size: 28px;
+  font-weight: 900;
+  margin-bottom: 9px;
+}
+
+.settings-page:has(> h2) > p {
+  color: #718096;
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+
+.settings-page:has(> h2) .settings-list {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.settings-page:has(> h2) .settings-item {
+  width: 100%;
+  min-height: 94px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 18px;
+  border: 1px solid #e0e7f1;
+  border-radius: 19px;
+  background: linear-gradient(145deg, #fff, #f7f9fd);
+  box-shadow: 0 7px 20px #071b3a0d;
+  text-align: left;
+}
+
+.settings-page:has(> h2) .settings-item .settings-icon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #eaf1ff, #fff5df);
+  border: 1px solid #e5d3a5;
+  font-size: 24px;
+}
+
+.settings-page:has(> h2) .settings-item strong {
+  color: #102f59;
+  font-size: 15px;
+  font-weight: 850;
+}
+
+.settings-page:has(> h2) .settings-item p {
+  color: #718096;
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.settings-page:has(> h2) .settings-item > strong:last-child {
+  margin-left: auto;
+  color: #b48a35;
+  font-size: 24px;
+}
+
+.settings-page:has(> h2) .settings-item:active {
+  border-color: #c49a45;
+  transform: scale(.985);
+}
+
+.settings-page:has(> h2) > .settings-signout {
+  width: 100%;
+  min-height: 54px;
+  margin-top: 22px;
+  border: 1px solid #d8ad55;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #071b3a, #174b88);
+  color: #f5d58c;
+  font-weight: 850;
+}
+
+/* APPEARANCE DARK MODE */
+
+html[data-theme="dark"] .settings-page:has(> h2) > h2 {
+  color: #f0d28d;
+}
+
+html[data-theme="dark"] .settings-page:has(> h2) > p {
+  color: #a9b8ca;
+}
+
+html[data-theme="dark"] .settings-page:has(> h2) .settings-item {
+  background: #122238;
+  border-color: #29415e;
+}
+
+html[data-theme="dark"] .settings-page:has(> h2) .settings-item strong {
+  color: #f0d28d;
+}
+
+html[data-theme="dark"] .settings-page:has(> h2) .settings-item p {
+  color: #a9b8ca;
+}
+
+/* MOBILE APPEARANCE */
+
+@media (max-width: 600px) {
+  .settings-page:has(> h2) {
+    padding: 18px 12px 100px;
+  }
+
+  .settings-page:has(> h2) > h2 {
+    font-size: 25px;
+  }
+
+  .settings-page:has(> h2) .settings-item {
+    min-height: 84px;
+    padding: 14px;
+    border-radius: 16px;
+  }
+
+  .settings-page:has(> h2) .settings-item .settings-icon {
+    width: 46px;
+    height: 46px;
+  }
+}
+
+
 
 
 
