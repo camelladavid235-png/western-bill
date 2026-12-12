@@ -36,14 +36,8 @@ export default function Support({ language }: Props) {
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [messages, setMessages] = useState<SupportMessage[]>([]);
   const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
-
-  const [subject, setSubject] = useState("");
-  const [category, setCategory] = useState("General");
-  const [description, setDescription] = useState("");
   const [reply, setReply] = useState("");
-
   const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
   const [sendingReply, setSendingReply] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -71,12 +65,11 @@ export default function Support({ language }: Props) {
         payload => {
           const newMessage = payload.new as SupportMessage;
 
-          setMessages(current => {
-            if (current.some(item => item.id === newMessage.id)) {
-              return current;
-            }
-            return [...current, newMessage];
-          });
+          setMessages(current =>
+            current.some(item => item.id === newMessage.id)
+              ? current
+              : [...current, newMessage]
+          );
         }
       )
       .on(
@@ -143,93 +136,15 @@ export default function Support({ language }: Props) {
     setMessages(data || []);
   }
 
-  async function createTicket(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-
-    if (!subject.trim() || !description.trim()) {
-      setError("Please enter a subject and describe your issue.");
-      return;
-    }
-
-    setSubmitting(true);
-    setError("");
-    setSuccess("");
-
-    const {
-      data: { user }
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      setError("Please log in again.");
-      setSubmitting(false);
-      return;
-    }
-
-    const { data, error: insertError } = await supabase
-      .from("support_tickets")
-      .insert({
-        customer_id: user.id,
-        subject: subject.trim(),
-        category,
-        description: description.trim(),
-        status: "Open",
-        priority: "Normal"
-      })
-      .select()
-      .single();
-
-    if (insertError) {
-      setError(insertError.message);
-      setSubmitting(false);
-      return;
-    }
-
-    const { error: messageError } = await supabase
-      .from("support_messages")
-      .insert({
-        ticket_id: data.id,
-        sender_id: user.id,
-        sender_role: "customer",
-        message: description.trim()
-      });
-
-    setSubject("");
-    setCategory("General");
-    setDescription("");
-
-    await loadTickets();
-    setSelectedTicket(data);
-    setMessages([]);
-    setPage("chat");
-
-    if (messageError) {
-      setError(
-        "Your request was created, but its first message could not be saved."
-      );
-    } else {
-      setSuccess("Your support conversation has been opened.");
-    }
-
-    setSubmitting(false);
-  }
-
-  async function openTicket(ticket: Ticket) {
-    setSelectedTicket(ticket);
-    setMessages([]);
-    setReply("");
-    setError("");
-    setSuccess("");
-    setPage("chat");
-    await loadMessages(ticket.id);
-  }
-
   async function sendReply(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    if (!reply.trim() || !selectedTicket) return;
+    const messageText = reply.trim();
+    if (!messageText || sendingReply) return;
 
     setSendingReply(true);
     setError("");
+    setSuccess("");
 
     const {
       data: { user }
@@ -241,23 +156,62 @@ export default function Support({ language }: Props) {
       return;
     }
 
+    let ticket = selectedTicket;
+
+    if (!ticket) {
+      const { data, error: ticketError } = await supabase
+        .from("support_tickets")
+        .insert({
+          customer_id: user.id,
+          subject: "Live Support",
+          category: "General enquiry",
+          description: messageText,
+          status: "Open",
+          priority: "Normal"
+        })
+        .select()
+        .single();
+
+      if (ticketError || !data) {
+        setError(ticketError?.message || "Could not open your conversation.");
+        setSendingReply(false);
+        return;
+      }
+
+      ticket = data as Ticket;
+      setSelectedTicket(ticket);
+      setTickets(current => [ticket!, ...current]);
+    }
+
     const { error: sendError } = await supabase
       .from("support_messages")
       .insert({
-        ticket_id: selectedTicket.id,
+        ticket_id: ticket.id,
         sender_id: user.id,
         sender_role: "customer",
-        message: reply.trim()
+        message: messageText
       });
 
     if (sendError) {
       setError(sendError.message);
     } else {
       setReply("");
-      setSuccess("Message sent.");
+      setSuccess("");
+      await loadMessages(ticket.id);
+      await loadTickets();
     }
 
     setSendingReply(false);
+  }
+
+  async function openTicket(ticket: Ticket) {
+    setSelectedTicket(ticket);
+    setMessages([]);
+    setReply("");
+    setError("");
+    setSuccess("");
+    setPage("chat");
+    await loadMessages(ticket.id);
   }
 
   function statusColor(status: string) {
@@ -313,16 +267,22 @@ export default function Support({ language }: Props) {
             <div className="support-card-icon">💬</div>
             <h3>Live Support</h3>
             <p>
-              Chat directly with our support team and get help with your
-              account and services.
+              Chat directly with our support team.
             </p>
             <button
               type="button"
               className="primary-button"
               style={{ width: "100%" }}
               onClick={() => {
-                setSelectedTicket(null);
+                const activeTicket = tickets.find(
+                  ticket => ticket.status !== "Resolved"
+                );
+
+                setSelectedTicket(activeTicket || null);
                 setMessages([]);
+                setReply("");
+                setError("");
+                setSuccess("");
                 setPage("chat");
               }}
             >
@@ -334,8 +294,7 @@ export default function Support({ language }: Props) {
             <div className="support-card-icon">☷</div>
             <h3>My Conversations</h3>
             <p>
-              View your previous support requests and continue existing
-              conversations.
+              View previous support messages and continue conversations.
             </p>
             <button
               type="button"
@@ -354,8 +313,7 @@ export default function Support({ language }: Props) {
             <div className="support-card-icon">☎</div>
             <h3>Contact Support</h3>
             <p>
-              Prefer another channel? Contact Western Bill through
-              WhatsApp or Telegram.
+              Contact Western Bill through WhatsApp or Telegram.
             </p>
             <button
               type="button"
@@ -375,203 +333,198 @@ export default function Support({ language }: Props) {
       )}
 
       {page === "chat" && (
-        <>
-          <div className="support-hero">
-            <div className="support-icon">💬</div>
-            <h2>Live Support</h2>
-            <p>Chat with the Western Bill support team.</p>
-            <span className="support-online">
-              ● In-app Support Centre
-            </span>
+        <div
+          className="activity-card support-card"
+          style={{
+            padding: "0",
+            overflow: "hidden",
+            borderRadius: "18px"
+          }}
+        >
+          <div style={{
+            background: "#15365d",
+            color: "#ffffff",
+            padding: "18px",
+            display: "flex",
+            alignItems: "center",
+            gap: "12px"
+          }}>
+            <div style={{
+              width: "44px",
+              height: "44px",
+              borderRadius: "50%",
+              background: "#ffffff",
+              color: "#15365d",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: "22px"
+            }}>
+              ✦
+            </div>
+
+            <div>
+              <h3 style={{ margin: 0, color: "#ffffff" }}>
+                Western Bill Support
+              </h3>
+              <small style={{ color: "#dbeafe" }}>
+                ● In-app support chat
+              </small>
+            </div>
           </div>
 
-          {!selectedTicket ? (
-            <div className="activity-card support-card">
-              <h3>Start a Conversation</h3>
-              <p>Tell us how we can help you.</p>
-
-              <form onSubmit={createTicket}>
-                <label>Subject</label>
-                <input
-                  value={subject}
-                  onChange={e => setSubject(e.target.value)}
-                  placeholder="What do you need help with?"
-                  required
-                  maxLength={120}
-                  style={{
-                    width: "100%",
-                    marginBottom: "14px"
-                  }}
-                />
-
-                <label>Category</label>
-                <select
-                  value={category}
-                  onChange={e => setCategory(e.target.value)}
-                  style={{
-                    width: "100%",
-                    marginBottom: "14px"
-                  }}
-                >
-                  <option value="General">General enquiry</option>
-                  <option value="Account">Account problems</option>
-                  <option value="Transfer">Transfer problems</option>
-                  <option value="Balance">Balance enquiry</option>
-                  <option value="Gift Card">Gift card redemption</option>
-                  <option value="Security">Security concern</option>
-                  <option value="Other">Other</option>
-                </select>
-
-                <label>Your Message</label>
-                <textarea
-                  value={description}
-                  onChange={e => setDescription(e.target.value)}
-                  placeholder="Write your message..."
-                  rows={5}
-                  required
-                  maxLength={3000}
-                  style={{
-                    width: "100%",
-                    marginBottom: "14px"
-                  }}
-                />
-
-                <button
-                  type="submit"
-                  className="primary-button"
-                  style={{ width: "100%" }}
-                  disabled={submitting}
-                >
-                  {submitting
-                    ? "Opening conversation..."
-                    : "Start Live Chat"}
-                </button>
-              </form>
-            </div>
-          ) : (
-            <div className="activity-card support-card">
-              <div style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                flexWrap: "wrap",
-                gap: "10px"
+          {selectedTicket && (
+            <div style={{
+              padding: "9px 14px",
+              background: "#eef3f9",
+              fontSize: "12px",
+              color: "#475569"
+            }}>
+              Conversation status:{" "}
+              <strong style={{
+                color: statusColor(selectedTicket.status)
               }}>
-                <div>
-                  <h3 style={{ marginBottom: "5px" }}>
-                    {selectedTicket.subject}
-                  </h3>
-                  <small>{selectedTicket.category}</small>
-                </div>
-
-                <span style={{
-                  color: statusColor(selectedTicket.status),
-                  fontWeight: 700
-                }}>
-                  {selectedTicket.status}
-                </span>
-              </div>
-
-              <div
-                className="support-conversation"
-                style={{
-                  maxHeight: "480px",
-                  minHeight: "250px",
-                  overflowY: "auto",
-                  padding: "14px",
-                  margin: "18px 0",
-                  background: "#f3f6fb",
-                  borderRadius: "14px"
-                }}
-              >
-                {messages.length === 0 ? (
-                  <p style={{ color: "#64748b", textAlign: "center" }}>
-                    Loading conversation...
-                  </p>
-                ) : (
-                  messages.map(item => (
-                    <div
-                      key={item.id}
-                      style={{
-                        display: "flex",
-                        justifyContent:
-                          item.sender_role === "customer"
-                            ? "flex-end"
-                            : "flex-start",
-                        marginBottom: "14px"
-                      }}
-                    >
-                      <div style={{
-                        maxWidth: "85%",
-                        padding: "12px 14px",
-                        borderRadius: "15px",
-                        background:
-                          item.sender_role === "customer"
-                            ? "#15365d"
-                            : "#ffffff",
-                        color:
-                          item.sender_role === "customer"
-                            ? "#ffffff"
-                            : "#172033",
-                        boxShadow: "0 2px 8px rgba(0,0,0,0.06)"
-                      }}>
-                        <strong style={{ fontSize: "12px" }}>
-                          {item.sender_role === "admin"
-                            ? "Western Bill Support"
-                            : "You"}
-                        </strong>
-
-                        <p style={{
-                          margin: "7px 0",
-                          whiteSpace: "pre-wrap",
-                          overflowWrap: "anywhere"
-                        }}>
-                          {item.message}
-                        </p>
-
-                        <small style={{
-                          opacity: 0.7,
-                          fontSize: "10px"
-                        }}>
-                          {new Date(item.created_at).toLocaleString()}
-                        </small>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-
-              {selectedTicket.status !== "Resolved" ? (
-                <form onSubmit={sendReply}>
-                  <textarea
-                    value={reply}
-                    onChange={e => setReply(e.target.value)}
-                    placeholder="Type your message..."
-                    rows={3}
-                    required
-                    style={{
-                      width: "100%",
-                      marginBottom: "10px"
-                    }}
-                  />
-
-                  <button
-                    type="submit"
-                    className="primary-button"
-                    style={{ width: "100%" }}
-                    disabled={sendingReply || !reply.trim()}
-                  >
-                    {sendingReply ? "Sending..." : "Send Message ➤"}
-                  </button>
-                </form>
-              ) : (
-                <p style={{ color: "#64748b" }}>
-                  This conversation has been resolved.
-                </p>
-              )}
+                {selectedTicket.status}
+              </strong>
             </div>
           )}
-        </>
+
+          <div
+            style={{
+              minHeight: "320px",
+              maxHeight: "55vh",
+              overflowY: "auto",
+              padding: "16px",
+              background: "#f1f5f9"
+            }}
+          >
+            {messages.length === 0 ? (
+              <div style={{
+                textAlign: "center",
+                padding: "45px 12px",
+                color: "#64748b"
+              }}>
+                <div style={{ fontSize: "35px" }}>💬</div>
+                <h3 style={{ color: "#15365d" }}>
+                  Welcome to Live Support
+                </h3>
+                <p>
+                  Send us a message. Our support team will reply here.
+                </p>
+              </div>
+            ) : (
+              messages.map(item => (
+                <div
+                  key={item.id}
+                  style={{
+                    display: "flex",
+                    justifyContent:
+                      item.sender_role === "customer"
+                        ? "flex-end"
+                        : "flex-start",
+                    marginBottom: "14px"
+                  }}
+                >
+                  <div style={{
+                    maxWidth: "85%",
+                    padding: "11px 14px",
+                    borderRadius: "16px",
+                    background:
+                      item.sender_role === "customer"
+                        ? "#15365d"
+                        : "#ffffff",
+                    color:
+                      item.sender_role === "customer"
+                        ? "#ffffff"
+                        : "#172033",
+                    boxShadow: "0 2px 7px rgba(0,0,0,0.06)"
+                  }}>
+                    <strong style={{ fontSize: "12px" }}>
+                      {item.sender_role === "admin"
+                        ? "Western Bill Support"
+                        : "You"}
+                    </strong>
+
+                    <p style={{
+                      margin: "7px 0",
+                      whiteSpace: "pre-wrap",
+                      overflowWrap: "anywhere"
+                    }}>
+                      {item.message}
+                    </p>
+
+                    <small style={{
+                      opacity: 0.7,
+                      fontSize: "10px"
+                    }}>
+                      {new Date(item.created_at).toLocaleTimeString([], {
+                        hour: "2-digit",
+                        minute: "2-digit"
+                      })}
+                    </small>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {selectedTicket?.status === "Resolved" ? (
+            <div style={{
+              padding: "16px",
+              textAlign: "center",
+              color: "#64748b"
+            }}>
+              This conversation has been resolved.
+            </div>
+          ) : (
+            <form
+              onSubmit={sendReply}
+              style={{
+                display: "flex",
+                gap: "8px",
+                padding: "12px",
+                background: "#ffffff",
+                alignItems: "flex-end"
+              }}
+            >
+              <textarea
+                value={reply}
+                onChange={e => setReply(e.target.value)}
+                placeholder="Type a message..."
+                rows={2}
+                maxLength={3000}
+                required
+                style={{
+                  flex: 1,
+                  minWidth: 0,
+                  resize: "none",
+                  borderRadius: "20px",
+                  padding: "12px",
+                  border: "1px solid #d5deea",
+                  outline: "none",
+                  margin: 0
+                }}
+              />
+
+              <button
+                type="submit"
+                className="primary-button"
+                disabled={sendingReply || !reply.trim()}
+                style={{
+                  width: "48px",
+                  minWidth: "48px",
+                  height: "46px",
+                  padding: "0",
+                  borderRadius: "50%",
+                  fontSize: "18px"
+                }}
+                aria-label="Send message"
+              >
+                {sendingReply ? "…" : "➤"}
+              </button>
+            </form>
+          )}
+        </div>
       )}
 
       {page === "conversations" && (
@@ -579,7 +532,7 @@ export default function Support({ language }: Props) {
           <div className="support-hero">
             <div className="support-icon">☷</div>
             <h2>My Conversations</h2>
-            <p>Your support history and previous messages.</p>
+            <p>Your previous support conversations.</p>
           </div>
 
           {loading ? (
@@ -587,18 +540,7 @@ export default function Support({ language }: Props) {
           ) : tickets.length === 0 ? (
             <div className="activity-card support-card">
               <h3>No Conversations Yet</h3>
-              <p>
-                You haven't contacted our support team yet.
-              </p>
-              <button
-                className="primary-button"
-                onClick={() => {
-                  setSelectedTicket(null);
-                  setPage("chat");
-                }}
-              >
-                Start a Conversation
-              </button>
+              <p>Your support history will appear here.</p>
             </div>
           ) : (
             tickets.map(ticket => (
@@ -606,50 +548,29 @@ export default function Support({ language }: Props) {
                 key={ticket.id}
                 className="activity-card support-card"
               >
-                <div style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  flexWrap: "wrap",
-                  gap: "8px"
-                }}>
-                  <h3>{ticket.subject}</h3>
-                  <span style={{
-                    color: statusColor(ticket.status),
-                    fontWeight: 700
-                  }}>
-                    {ticket.status}
-                  </span>
-                </div>
-
+                <h3>{ticket.subject}</h3>
                 <p>{ticket.category}</p>
                 <small>
                   {new Date(ticket.created_at).toLocaleString()}
                 </small>
 
+                <p style={{
+                  color: statusColor(ticket.status),
+                  fontWeight: 700
+                }}>
+                  {ticket.status}
+                </p>
+
                 <button
                   className="secondary-button"
-                  style={{
-                    width: "100%",
-                    marginTop: "14px"
-                  }}
+                  style={{ width: "100%" }}
                   onClick={() => openTicket(ticket)}
                 >
-                  Open Conversation →
+                  Open Chat →
                 </button>
               </div>
             ))
           )}
-
-          <button
-            className="primary-button"
-            style={{ width: "100%", marginTop: "12px" }}
-            onClick={() => {
-              setSelectedTicket(null);
-              setPage("chat");
-            }}
-          >
-            + New Support Conversation
-          </button>
         </>
       )}
 
@@ -662,11 +583,8 @@ export default function Support({ language }: Props) {
           </div>
 
           <div className="activity-card support-card">
-            <div className="support-card-icon">🟢</div>
-            <h3>WhatsApp Support</h3>
-            <p>
-              Contact Western Bill customer care through WhatsApp.
-            </p>
+            <h3>🟢 WhatsApp Support</h3>
+            <p>Contact Western Bill customer care through WhatsApp.</p>
             <a
               href="https://wa.me/2348130810352"
               target="_blank"
@@ -683,11 +601,8 @@ export default function Support({ language }: Props) {
           </div>
 
           <div className="activity-card support-card">
-            <div className="support-card-icon">✈️</div>
-            <h3>Telegram Support</h3>
-            <p>
-              Send a message to our official Telegram support account.
-            </p>
+            <h3>✈️ Telegram Support</h3>
+            <p>Message our Telegram support account.</p>
             <a
               href="https://t.me/Westernbillsupport"
               target="_blank"
@@ -701,24 +616,6 @@ export default function Support({ language }: Props) {
             >
               Chat on Telegram →
             </a>
-          </div>
-
-          <div className="activity-card support-card">
-            <h3>Prefer In-App Chat?</h3>
-            <p>
-              You can also speak with our support team directly
-              inside Western Bill.
-            </p>
-            <button
-              className="primary-button"
-              style={{ width: "100%" }}
-              onClick={() => {
-                setSelectedTicket(null);
-                setPage("chat");
-              }}
-            >
-              Open Live Support →
-            </button>
           </div>
         </>
       )}
