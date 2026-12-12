@@ -1,5 +1,5 @@
-
 import { useState } from "react";
+import type { CSSProperties } from "react";
 import { supabase } from "./supabase";
 import GiftCardAdmin from "./GiftCardAdmin";
 
@@ -35,6 +35,15 @@ type Transaction = {
   created_at: string;
 };
 
+type Notification = {
+  id: string;
+  customer_id?: string;
+  title: string;
+  message: string;
+  notification_type?: string;
+  created_at: string;
+};
+
 export default function AdminApp() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -48,6 +57,7 @@ export default function AdminApp() {
   const [requests, setRequests] = useState<Request[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [activities, setActivities] = useState<any[]>([]);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
 
   const [settings, setSettings] = useState({
     app_name: "Western Bill",
@@ -105,6 +115,16 @@ export default function AdminApp() {
 
     if (error) setError(error.message);
     else setActivities(data || []);
+  }
+
+  async function loadNotifications() {
+    const { data, error } = await supabase
+      .from("customer_notifications")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) setError(error.message);
+    else setNotifications((data || []) as Notification[]);
   }
 
   async function loadSettings() {
@@ -195,6 +215,7 @@ export default function AdminApp() {
     setMessageSubject("");
     setMessageBody("");
     setSelectedCustomer("");
+    await loadNotifications();
   }
 
   async function saveSettings() {
@@ -224,6 +245,7 @@ export default function AdminApp() {
       loadRequests(),
       loadTransactions(),
       loadActivities(),
+      loadNotifications(),
       loadSettings()
     ]);
   }
@@ -288,8 +310,11 @@ export default function AdminApp() {
       );
 
       setMessage("Account status updated.");
-      await loadCustomers();
-      await loadActivities();
+      await Promise.all([
+        loadCustomers(),
+        loadActivities(),
+        loadNotifications()
+      ]);
     }
   }
 
@@ -330,7 +355,8 @@ export default function AdminApp() {
       await Promise.all([
         loadCustomers(),
         loadTransactions(),
-        loadActivities()
+        loadActivities(),
+        loadNotifications()
       ]);
     }
   }
@@ -367,7 +393,8 @@ export default function AdminApp() {
     await Promise.all([
       loadCustomers(),
       loadTransactions(),
-      loadActivities()
+      loadActivities(),
+      loadNotifications()
     ]);
   }
 
@@ -415,7 +442,8 @@ export default function AdminApp() {
         loadCustomers(),
         loadRequests(),
         loadTransactions(),
-        loadActivities()
+        loadActivities(),
+        loadNotifications()
       ]);
     } catch (err: any) {
       setError(
@@ -459,8 +487,11 @@ export default function AdminApp() {
       );
 
       setMessage("Request " + status + ".");
-      await loadRequests();
-      await loadActivities();
+      await Promise.all([
+        loadRequests(),
+        loadActivities(),
+        loadNotifications()
+      ]);
     }
   }
 
@@ -471,149 +502,262 @@ export default function AdminApp() {
     setRequests([]);
     setTransactions([]);
     setActivities([]);
+    setNotifications([]);
   }
-
   const totalBalance = customers.reduce(
-    (sum, user) => sum + Number(user.balance || 0),
+    (sum, customer) => sum + Number(customer.balance || 0),
     0
   );
 
   const pending = requests.filter(
-    r => r.status.toLowerCase() === "pending"
+    request => request.status.toLowerCase() === "pending"
   ).length;
 
-  const customerById = new Map(
-    customers.map(user => [user.id, user])
-  );
+  const approved = requests.filter(
+    request => request.status.toLowerCase() === "approved"
+  ).length;
+
+  const rejected = requests.filter(
+    request => request.status.toLowerCase() === "rejected"
+  ).length;
+
+  const customerById = (id: string) =>
+    customers.find(customer => customer.id === id);
 
   const transactionRows = [
-    ...transactions.map(item => ({
-      id: item.id,
-      user_id: item.user_id,
-      type: item.transaction_type,
-      amount: item.amount,
-      description: item.description,
-      created_at: item.created_at,
-      status: "successful",
-      source: "Internal",
-      currency: "USD"
+    ...transactions.map(transaction => ({
+      id: transaction.id,
+      user_id: transaction.user_id,
+      name:
+        customerById(transaction.user_id)?.full_name ||
+        customerById(transaction.user_id)?.email ||
+        "Customer",
+      type: transaction.transaction_type || "Transaction",
+      amount: Number(transaction.amount || 0),
+      description: transaction.description || "",
+      status: "Successful",
+      created_at: transaction.created_at
     })),
-
-    ...requests.map(item => ({
-      id: item.id,
-      user_id: item.sender_id,
+    ...requests.map(request => ({
+      id: request.id,
+      user_id: request.sender_id,
+      name:
+        customerById(request.sender_id)?.full_name ||
+        customerById(request.sender_id)?.email ||
+        "Customer",
       type: "External transfer",
-      amount: item.amount,
-      description: item.description,
-      created_at: item.created_at,
-      status: item.status.toLowerCase(),
-      source: "External",
-      currency: item.currency
+      amount: Number(request.amount || 0),
+      description:
+        `${request.bank_name} · ${request.beneficiary_name}`,
+      status: request.status,
+      created_at: request.created_at
     }))
-  ].filter(item => {
-    const customer = customerById.get(item.user_id);
-    const term = search.trim().toLowerCase();
+  ].sort(
+    (a, b) =>
+      new Date(b.created_at).getTime() -
+      new Date(a.created_at).getTime()
+  );
 
-    const matchesSearch =
-      !term ||
-      [
-        customer?.full_name,
-        customer?.email,
-        customer?.account_number,
-        item.type,
-        item.description,
-        item.id
-      ].some(value =>
-        String(value || "").toLowerCase().includes(term)
-      );
+  const filteredTransactions = transactionRows.filter(row => {
+    const searchText =
+      `${row.name} ${row.type} ${row.description} ${row.id}`.toLowerCase();
+
+    const matchesSearch = searchText.includes(search.toLowerCase());
 
     const matchesStatus =
       statusFilter === "all" ||
-      item.status === statusFilter;
+      row.status.toLowerCase() === statusFilter.toLowerCase();
 
     return matchesSearch && matchesStatus;
   });
 
-  const card: React.CSSProperties = {
+  const recentTransactions = transactionRows.slice(0, 6);
+
+  const weeklyActivity = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date();
+    date.setHours(0, 0, 0, 0);
+    date.setDate(date.getDate() - (6 - index));
+
+    const nextDate = new Date(date);
+    nextDate.setDate(nextDate.getDate() + 1);
+
+    const count = transactionRows.filter(row => {
+      const created = new Date(row.created_at);
+      return created >= date && created < nextDate;
+    }).length;
+
+    return {
+      day: date.toLocaleDateString("en", { weekday: "short" }),
+      count
+    };
+  });
+
+  const maxWeeklyActivity = Math.max(
+    1,
+    ...weeklyActivity.map(day => day.count)
+  );
+
+  const cardStyle: CSSProperties = {
     background: "#ffffff",
-    padding: 20,
-    borderRadius: 16,
-    marginBottom: 16,
     border: "1px solid #e5eaf1",
-    boxShadow: "0 5px 18px rgba(7,20,38,0.06)",
-    color: "#14243d"
+    borderRadius: "14px",
+    padding: "18px",
+    boxShadow: "0 4px 16px rgba(15, 35, 65, 0.04)"
   };
 
-  const buttonStyle: React.CSSProperties = {
-    background: "#142f52",
-    color: "white",
-    padding: "11px 16px",
+  const buttonStyle: CSSProperties = {
     border: "none",
-    borderRadius: 9,
-    fontWeight: 700,
-    cursor: "pointer",
-    margin: 4
+    borderRadius: "8px",
+    padding: "10px 14px",
+    fontWeight: 600,
+    cursor: "pointer"
   };
 
-  const inputStyle: React.CSSProperties = {
+  const inputStyle: CSSProperties = {
     width: "100%",
-    padding: 12,
-    border: "1px solid #d8e0eb",
-    borderRadius: 9,
+    padding: "11px 12px",
+    border: "1px solid #dce3ed",
+    borderRadius: "8px",
+    outline: "none",
     boxSizing: "border-box",
-    marginBottom: 10
+    background: "#fff",
+    color: "#172b4d"
   };
+
+  const primaryButton: CSSProperties = {
+    ...buttonStyle,
+    background: "#102b50",
+    color: "#fff"
+  };
+
+  const goldButton: CSSProperties = {
+    ...buttonStyle,
+    background: "#c99a36",
+    color: "#102b50"
+  };
+
+  const dangerButton: CSSProperties = {
+    ...buttonStyle,
+    background: "#fff0f0",
+    color: "#b42318"
+  };
+
+  const mutedText: CSSProperties = {
+    color: "#718096",
+    fontSize: "13px"
+  };
+
+  const sectionTitle: CSSProperties = {
+    color: "#102b50",
+    fontSize: "20px",
+    fontWeight: 700,
+    margin: "0 0 16px"
+  };
+
+  const formatDate = (value: string) =>
+    value
+      ? new Date(value).toLocaleString()
+      : "—";
+
+  const formatAmount = (amount: number, currency = "USD") =>
+    `${currency} ${Number(amount || 0).toLocaleString(undefined, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    })}`;
+
+  const navItems = [
+    "Overview",
+    "Customers",
+    "Transfers",
+    "Transactions",
+    "Activity Log",
+    "Notifications",
+    "Messages",
+    "Gift Card Redemptions",
+    "Settings"
+  ];
 
   if (!admin) {
     return (
-      <div style={{
-        minHeight: "100vh",
-        background: "#071426",
-        display: "grid",
-        placeItems: "center",
-        padding: 20
-      }}>
-        <div style={{
-          background: "white",
-          padding: 28,
-          borderRadius: 18,
-          width: "100%",
-          maxWidth: 380,
+      <div
+        style={{
+          minHeight: "100vh",
+          background: "#f2f5f9",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: "20px",
           boxSizing: "border-box"
-        }}>
-          <h1 style={{ color: "#14243d" }}>WESTERN BILL</h1>
-          <h2>Admin Login</h2>
-          <p>Authorized administrators only</p>
+        }}
+      >
+        <div
+          style={{
+            ...cardStyle,
+            width: "100%",
+            maxWidth: "390px",
+            padding: "30px"
+          }}
+        >
+          <div style={{ textAlign: "center", marginBottom: "25px" }}>
+            <div
+              style={{
+                width: "54px",
+                height: "54px",
+                margin: "0 auto 12px",
+                borderRadius: "15px",
+                background: "#102b50",
+                color: "#e5bd64",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: "25px",
+                fontWeight: 800
+              }}
+            >
+              W
+            </div>
 
-          <input
-            style={inputStyle}
-            placeholder="Admin email"
-            value={email}
-            onChange={e => setEmail(e.target.value)}
-          />
+            <h2 style={{ color: "#102b50", margin: "0 0 6px" }}>
+              Western Bill
+            </h2>
 
-          <input
-            style={inputStyle}
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={e => setPassword(e.target.value)}
-          />
+            <p style={mutedText}>Administrator sign in</p>
+          </div>
 
-          {error && <p style={{ color: "red" }}>{error}</p>}
+          <div style={{ marginBottom: "14px" }}>
+            <label style={mutedText}>Email address</label>
+            <input
+              style={inputStyle}
+              type="email"
+              value={email}
+              onChange={event => setEmail(event.target.value)}
+              placeholder="Admin email"
+            />
+          </div>
+
+          <div style={{ marginBottom: "18px" }}>
+            <label style={mutedText}>Password</label>
+            <input
+              style={inputStyle}
+              type="password"
+              value={password}
+              onChange={event => setPassword(event.target.value)}
+              placeholder="Password"
+            />
+          </div>
+
+          {error && (
+            <p style={{ color: "#b42318", fontSize: "13px" }}>
+              {error}
+            </p>
+          )}
 
           <button
+            style={{ ...primaryButton, width: "100%" }}
             onClick={login}
             disabled={loading}
-            style={{
-              ...buttonStyle,
-              width: "100%",
-              padding: 14,
-              background: "#14243d",
-              color: "#e6c477"
-            }}
           >
-            {loading ? "Checking..." : "Sign In"}
+            {loading ? "Signing in..." : "Sign In"}
           </button>
         </div>
       </div>
@@ -621,545 +765,812 @@ export default function AdminApp() {
   }
 
   return (
-    <div style={{
-      minHeight: "100vh",
-      background: "#f2f5fa",
-      color: "#14243d",
-      fontFamily: "Arial, sans-serif"
-    }}>
-      <header style={{
-        background: "#071426",
-        color: "white",
-        padding: "20px 16px"
-      }}>
-        <h2 style={{ margin: 0, color: "#e6c477" }}>
-          WESTERN BILL
-        </h2>
-        <p style={{ marginBottom: 0 }}>Administration Centre</p>
+    <div
+      style={{
+        minHeight: "100vh",
+        background: "#f3f6fa",
+        color: "#26364b",
+        fontFamily: "Arial, sans-serif"
+      }}
+    >
+      <header
+        style={{
+          background: "#102b50",
+          color: "#fff",
+          padding: "18px 20px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexWrap: "wrap",
+          gap: "12px"
+        }}
+      >
+        <div>
+          <div style={{ color: "#e5bd64", fontWeight: 800 }}>
+            WESTERN BILL
+          </div>
+          <div style={{ fontSize: "12px", opacity: 0.8 }}>
+            Administration dashboard
+          </div>
+        </div>
+
+        <div style={{ display: "flex", gap: "9px" }}>
+          <button
+            style={{
+              ...buttonStyle,
+              background: "#ffffff",
+              color: "#102b50"
+            }}
+            onClick={refreshAll}
+          >
+            Refresh
+          </button>
+
+          <button
+            style={{
+              ...buttonStyle,
+              background: "#c99a36",
+              color: "#102b50"
+            }}
+            onClick={logout}
+          >
+            Sign Out
+          </button>
+        </div>
       </header>
 
-      <div style={{
-        display: "flex",
-        flexWrap: "wrap",
-        gap: 8,
-        padding: 14,
-        background: "#14243d",
-        borderRadius: 12
-      }}>
-        {[
-          "Overview",
-          "Customers",
-          "Transfers",
-          "Gift Card Redemptions",
-          "Transactions",
-          "Activity Log",
-          "Notifications",
-          "Messages",
-          "Settings"
-        ].map(section => (
+      <nav
+        style={{
+          display: "flex",
+          gap: "7px",
+          padding: "12px",
+          overflowX: "auto",
+          background: "#fff",
+          borderBottom: "1px solid #e5eaf1"
+        }}
+      >
+        {navItems.map(item => (
           <button
-            key={section}
+            key={item}
             onClick={() => {
-              setActiveSection(section);
+              setActiveSection(item);
               setError("");
               setMessage("");
             }}
             style={{
               ...buttonStyle,
+              whiteSpace: "nowrap",
               background:
-                activeSection === section ? "#e6c477" : "#203957",
-              color:
-                activeSection === section ? "#14243d" : "white"
+                activeSection === item ? "#102b50" : "#f0f3f8",
+              color: activeSection === item ? "#fff" : "#42536b"
             }}
           >
-            {section}
+            {item}
           </button>
         ))}
+      </nav>
 
-        <button
-          onClick={logout}
-          style={{
-            ...buttonStyle,
-            background: "#8c3540",
-            color: "white"
-          }}
-        >
-          Sign Out
-        </button>
-      </div>
-
-      <main style={{
-        padding: 16,
-        maxWidth: 1200,
-        margin: "auto"
-      }}>
-        <h1>{activeSection}</h1>
-
+      <main style={{ padding: "20px", maxWidth: "1250px", margin: "auto" }}>
         {error && (
-          <p style={{
-            background: "#ffe8e8",
-            color: "#a32121",
-            padding: 12,
-            borderRadius: 8
-          }}>
+          <div
+            style={{
+              background: "#fff0f0",
+              color: "#b42318",
+              padding: "12px",
+              borderRadius: "9px",
+              marginBottom: "14px"
+            }}
+          >
             {error}
-          </p>
+          </div>
         )}
 
         {message && (
-          <p style={{
-            background: "#e5f6eb",
-            color: "#176b39",
-            padding: 12,
-            borderRadius: 8
-          }}>
+          <div
+            style={{
+              background: "#eaf8ef",
+              color: "#18743b",
+              padding: "12px",
+              borderRadius: "9px",
+              marginBottom: "14px"
+            }}
+          >
             {message}
-          </p>
+          </div>
         )}
 
         {activeSection === "Overview" && (
           <>
-            <button onClick={refreshAll} style={buttonStyle}>
-              Refresh Dashboard
-            </button>
+            <h2 style={sectionTitle}>Dashboard Overview</h2>
 
-            <div style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))",
-              gap: 14,
-              marginTop: 16
-            }}>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(165px, 1fr))",
+                gap: "14px",
+                marginBottom: "20px"
+              }}
+            >
               {[
-                ["Total Customers", customers.length],
-                ["Total Demo Balances", "$" + totalBalance.toFixed(2)],
-                ["External Requests Pending", pending],
-                ["Total Transactions", transactions.length]
-              ].map(([label, value]) => (
-                <div key={String(label)} style={card}>
-                  <p style={{ color: "#68788d" }}>{label}</p>
-                  <h2 style={{ margin: 0 }}>{value}</h2>
+                {
+                  label: "Total Customers",
+                  value: customers.length.toLocaleString(),
+                  accent: "#102b50"
+                },
+                {
+                  label: "Total Demo Balances",
+                  value: formatAmount(totalBalance),
+                  accent: "#18743b"
+                },
+                {
+                  label: "Pending Transfers",
+                  value: pending.toLocaleString(),
+                  accent: "#c58b22"
+                },
+                {
+                  label: "Total Transactions",
+                  value: transactionRows.length.toLocaleString(),
+                  accent: "#496caa"
+                }
+              ].map(item => (
+                <div key={item.label} style={cardStyle}>
+                  <div style={mutedText}>{item.label}</div>
+                  <div
+                    style={{
+                      color: item.accent,
+                      fontSize: "23px",
+                      fontWeight: 800,
+                      marginTop: "9px",
+                      overflowWrap: "anywhere"
+                    }}
+                  >
+                    {item.value}
+                  </div>
                 </div>
               ))}
             </div>
 
-            <div style={card}>
-              <h3>Western Bill Overview</h3>
-              <p>
-                Manage customers, demo balances, transfers and account
-                activity from the sections above.
-              </p>
-              <p>
-                External transfers remain pending until reviewed by
-                an administrator.
-              </p>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))",
+                gap: "14px",
+                marginBottom: "20px"
+              }}
+            >
+              <div style={cardStyle}>
+                <div style={mutedText}>Approved Transfers</div>
+                <div style={{ fontSize: "25px", fontWeight: 800, color: "#18743b" }}>
+                  {approved}
+                </div>
+              </div>
+
+              <div style={cardStyle}>
+                <div style={mutedText}>Rejected Transfers</div>
+                <div style={{ fontSize: "25px", fontWeight: 800, color: "#b42318" }}>
+                  {rejected}
+                </div>
+              </div>
+
+              <div style={cardStyle}>
+                <div style={mutedText}>Pending Requests</div>
+                <div style={{ fontSize: "25px", fontWeight: 800, color: "#c58b22" }}>
+                  {pending}
+                </div>
+              </div>
+            </div>
+
+            <div style={{ ...cardStyle, marginBottom: "20px" }}>
+              <h3 style={{ color: "#102b50", marginTop: 0 }}>
+                Weekly Activity
+              </h3>
+
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
+                  gap: "10px",
+                  alignItems: "end",
+                  minHeight: "150px"
+                }}
+              >
+                {weeklyActivity.map(day => (
+                  <div
+                    key={day.day}
+                    style={{
+                      textAlign: "center",
+                      display: "flex",
+                      flexDirection: "column",
+                      justifyContent: "end",
+                      height: "140px"
+                    }}
+                  >
+                    <div style={{ ...mutedText, marginBottom: "5px" }}>
+                      {day.count}
+                    </div>
+
+                    <div
+                      style={{
+                        height: `${Math.max(
+                          5,
+                          (day.count / maxWeeklyActivity) * 95
+                        )}px`,
+                        background: "#c99a36",
+                        borderRadius: "6px 6px 0 0",
+                        width: "70%",
+                        margin: "0 auto"
+                      }}
+                    />
+
+                    <div style={{ ...mutedText, marginTop: "7px" }}>
+                      {day.day}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div style={cardStyle}>
+              <h3 style={{ color: "#102b50", marginTop: 0 }}>
+                Recent Transactions
+              </h3>
+
+              {recentTransactions.length === 0 ? (
+                <p style={mutedText}>No transactions available.</p>
+              ) : (
+                recentTransactions.map(row => (
+                  <div
+                    key={`${row.id}-${row.type}`}
+                    style={{
+                      padding: "12px 0",
+                      borderBottom: "1px solid #edf0f5",
+                      display: "flex",
+                      justifyContent: "space-between",
+                      gap: "12px",
+                      flexWrap: "wrap"
+                    }}
+                  >
+                    <div>
+                      <strong>{row.name}</strong>
+                      <div style={mutedText}>{row.type}</div>
+                      <div style={mutedText}>
+                        {formatDate(row.created_at)}
+                      </div>
+                    </div>
+
+                    <div style={{ textAlign: "right" }}>
+                      <strong>{formatAmount(row.amount)}</strong>
+                      <div style={mutedText}>{row.status}</div>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
           </>
         )}
-
         {activeSection === "Customers" && (
           <>
+            <h2 style={sectionTitle}>Customer Management</h2>
+
             <input
-              style={inputStyle}
-              placeholder="Search customers by name, email or account number"
+              style={{ ...inputStyle, marginBottom: "15px" }}
+              placeholder="Search by name, email or account number..."
               value={search}
-              onChange={e => setSearch(e.target.value)}
+              onChange={event => setSearch(event.target.value)}
             />
 
             {customers
-              .filter(user =>
-                [
-                  user.full_name,
-                  user.email,
-                  user.account_number
-                ].some(value =>
-                  String(value || "")
-                    .toLowerCase()
-                    .includes(search.toLowerCase())
-                )
+              .filter(customer =>
+                `${customer.full_name || ""} ${customer.email} ${customer.account_number}`
+                  .toLowerCase()
+                  .includes(search.toLowerCase())
               )
-              .map(user => (
-                <div key={user.id} style={card}>
-                  <h3>{user.full_name || "Customer"}</h3>
-                  <p>{user.email}</p>
-                  <p>Account: {user.account_number}</p>
-                  <p>
-                    Balance: ${Number(user.balance || 0).toFixed(2)}
-                  </p>
-                  <p>Status: {user.account_status}</p>
-
-                  <input
-                    style={inputStyle}
-                    type="number"
-                    min="0.01"
-                    step="0.01"
-                    placeholder="Credit demo balance"
-                    value={credits[user.id] || ""}
-                    onChange={e =>
-                      setCredits(old => ({
-                        ...old,
-                        [user.id]: e.target.value
-                      }))
-                    }
-                  />
-
-                  <button
-                    onClick={() => creditCustomer(user)}
+              .map(customer => (
+                <div
+                  key={customer.id}
+                  style={{ ...cardStyle, marginBottom: "13px" }}
+                >
+                  <div
                     style={{
-                      ...buttonStyle,
-                      background: "#c5a45b",
-                      color: "#14243d",
-                      width: "100%"
+                      display: "flex",
+                      justifyContent: "space-between",
+                      gap: "12px",
+                      flexWrap: "wrap"
                     }}
                   >
-                    Credit Demo Balance
-                  </button>
+                    <div>
+                      <strong style={{ color: "#102b50", fontSize: "16px" }}>
+                        {customer.full_name || "Customer"}
+                      </strong>
+                      <div style={mutedText}>{customer.email}</div>
+                      <div style={mutedText}>
+                        Account: {customer.account_number}
+                      </div>
+                      <div style={mutedText}>
+                        Status: {customer.account_status}
+                      </div>
+                    </div>
 
-                  <input
-                    style={inputStyle}
-                    type="number"
-                    min="0.01"
-                    step="0.01"
-                    placeholder="Enter amount to deduct"
-                    value={debits[user.id] || ""}
-                    onChange={e =>
-                      setDebits(old => ({
-                        ...old,
-                        [user.id]: e.target.value
-                      }))
-                    }
-                  />
+                    <div style={{ textAlign: "right" }}>
+                      <div style={mutedText}>Demo Balance</div>
+                      <strong style={{ color: "#18743b", fontSize: "18px" }}>
+                        {formatAmount(customer.balance)}
+                      </strong>
+                    </div>
+                  </div>
 
-                  <button
-                    onClick={() => debitCustomer(user)}
+                  <div
                     style={{
-                      ...buttonStyle,
-                      background: "#9b3943",
-                      color: "white",
-                      width: "100%"
+                      display: "grid",
+                      gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))",
+                      gap: "8px",
+                      marginTop: "15px"
                     }}
                   >
-                    Deduct Balance
-                  </button>
+                    <input
+                      style={inputStyle}
+                      type="number"
+                      min="0"
+                      placeholder="Credit amount"
+                      value={credits[customer.id] || ""}
+                      onChange={event =>
+                        setCredits(old => ({
+                          ...old,
+                          [customer.id]: event.target.value
+                        }))
+                      }
+                    />
 
-                  <button
-                    onClick={() => changeStatus(user)}
-                    style={{
-                      ...buttonStyle,
-                      background:
-                        user.account_status?.toLowerCase() === "suspended"
-                          ? "#237547"
-                          : "#9b3943"
-                    }}
-                  >
-                    {user.account_status?.toLowerCase() === "suspended"
-                      ? "Activate Account"
-                      : "Suspend Account"}
-                  </button>
+                    <button
+                      style={goldButton}
+                      onClick={() => creditCustomer(customer)}
+                    >
+                      Credit Balance
+                    </button>
 
-                  <button
-                    onClick={() => deleteCustomer(user)}
-                    disabled={deletingCustomer === user.id}
-                    style={{
-                      ...buttonStyle,
-                      background: "#701d28",
-                      color: "white",
-                      width: "100%",
-                      opacity:
-                        deletingCustomer === user.id ? 0.6 : 1
-                    }}
-                  >
-                    {deletingCustomer === user.id
-                      ? "Deleting Account..."
-                      : "Permanently Delete Customer"}
-                  </button>
+                    <input
+                      style={inputStyle}
+                      type="number"
+                      min="0"
+                      placeholder="Debit amount"
+                      value={debits[customer.id] || ""}
+                      onChange={event =>
+                        setDebits(old => ({
+                          ...old,
+                          [customer.id]: event.target.value
+                        }))
+                      }
+                    />
+
+                    <button
+                      style={primaryButton}
+                      onClick={() => debitCustomer(customer)}
+                    >
+                      Debit Balance
+                    </button>
+
+                    <button
+                      style={buttonStyle}
+                      onClick={() => changeStatus(customer)}
+                    >
+                      {customer.account_status?.toLowerCase() === "suspended"
+                        ? "Activate Account"
+                        : "Suspend Account"}
+                    </button>
+
+                    <button
+                      style={dangerButton}
+                      disabled={deletingCustomer === customer.id}
+                      onClick={() => deleteCustomer(customer)}
+                    >
+                      {deletingCustomer === customer.id
+                        ? "Deleting..."
+                        : "Delete Customer"}
+                    </button>
+                  </div>
                 </div>
               ))}
+
+            {customers.length === 0 && (
+              <div style={cardStyle}>No customers found.</div>
+            )}
           </>
         )}
 
         {activeSection === "Transfers" && (
           <>
-            <p>
-              External transfer requests. Approval changes the request
-              status only; no real money is transferred.
-            </p>
+            <h2 style={sectionTitle}>External Transfer Requests</h2>
 
-            {requests.length === 0 && (
-              <p>No external transfer requests.</p>
-            )}
-
-            {requests.map(request => (
-              <div key={request.id} style={card}>
-                <h3>
-                  {request.currency} {Number(request.amount).toFixed(2)}
-                </h3>
-                <p>
-                  Customer: {customerById.get(request.sender_id)?.full_name
-                    || request.sender_id}
-                </p>
-                <p>Country: {request.bank_country}</p>
-                <p>Bank: {request.bank_name}</p>
-                <p>Beneficiary: {request.beneficiary_name}</p>
-                <p>Account: {request.beneficiary_account}</p>
-                <p>
-                  Status: {request.status === "pending"
-                    ? "Pending"
-                    : request.status}
-                </p>
-                <p>{request.description}</p>
-
-                {request.status.toLowerCase() === "pending" && (
-                  <>
-                    <button
-                      onClick={() => reviewRequest(request, "approved")}
-                      style={{ ...buttonStyle, background: "#237547" }}
-                    >
-                      Approve
-                    </button>
-                    <button
-                      onClick={() => reviewRequest(request, "rejected")}
-                      style={{ ...buttonStyle, background: "#9b3943" }}
-                    >
-                      Reject
-                    </button>
-                  </>
-                )}
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))",
+                gap: "12px",
+                marginBottom: "18px"
+              }}
+            >
+              <div style={cardStyle}>
+                <div style={mutedText}>Pending</div>
+                <strong style={{ color: "#c58b22", fontSize: "22px" }}>
+                  {pending}
+                </strong>
               </div>
-            ))}
+
+              <div style={cardStyle}>
+                <div style={mutedText}>Approved</div>
+                <strong style={{ color: "#18743b", fontSize: "22px" }}>
+                  {approved}
+                </strong>
+              </div>
+
+              <div style={cardStyle}>
+                <div style={mutedText}>Rejected</div>
+                <strong style={{ color: "#b42318", fontSize: "22px" }}>
+                  {rejected}
+                </strong>
+              </div>
+            </div>
+
+            {requests.length === 0 ? (
+              <div style={cardStyle}>No transfer requests found.</div>
+            ) : (
+              requests.map(request => {
+                const customer = customerById(request.sender_id);
+
+                return (
+                  <div
+                    key={request.id}
+                    style={{ ...cardStyle, marginBottom: "13px" }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        gap: "10px",
+                        flexWrap: "wrap"
+                      }}
+                    >
+                      <div>
+                        <strong style={{ color: "#102b50" }}>
+                          {request.beneficiary_name}
+                        </strong>
+                        <div style={mutedText}>
+                          Sender: {customer?.full_name || customer?.email || "Customer"}
+                        </div>
+                        <div style={mutedText}>
+                          Bank: {request.bank_name} ({request.bank_country})
+                        </div>
+                        <div style={mutedText}>
+                          Account: {request.beneficiary_account}
+                        </div>
+                        <div style={mutedText}>
+                          Date: {formatDate(request.created_at)}
+                        </div>
+                      </div>
+
+                      <div style={{ textAlign: "right" }}>
+                        <strong style={{ color: "#102b50", fontSize: "18px" }}>
+                          {formatAmount(request.amount, request.currency)}
+                        </strong>
+                        <div style={mutedText}>
+                          Status: {request.status}
+                        </div>
+                      </div>
+                    </div>
+
+                    {request.description && (
+                      <p style={mutedText}>{request.description}</p>
+                    )}
+
+                    {request.status.toLowerCase() === "pending" && (
+                      <div style={{ display: "flex", gap: "8px", marginTop: "12px" }}>
+                        <button
+                          style={goldButton}
+                          onClick={() => reviewRequest(request, "approved")}
+                        >
+                          Approve
+                        </button>
+
+                        <button
+                          style={dangerButton}
+                          onClick={() => reviewRequest(request, "rejected")}
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })
+            )}
           </>
         )}
 
         {activeSection === "Transactions" && (
           <>
-            <input
-              style={inputStyle}
-              placeholder="Search transactions"
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-            />
+            <h2 style={sectionTitle}>All Transactions</h2>
 
-            <select
-              style={inputStyle}
-              value={statusFilter}
-              onChange={e => setStatusFilter(e.target.value)}
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+                gap: "10px",
+                marginBottom: "14px"
+              }}
             >
-              <option value="all">All statuses</option>
-              <option value="successful">Successful</option>
-              <option value="pending">Pending</option>
-              <option value="approved">Approved</option>
-              <option value="rejected">Rejected</option>
-            </select>
+              <input
+                style={inputStyle}
+                placeholder="Search transactions..."
+                value={search}
+                onChange={event => setSearch(event.target.value)}
+              />
 
-            {transactionRows.length === 0 && (
-              <p>No transactions match your search.</p>
-            )}
+              <select
+                style={inputStyle}
+                value={statusFilter}
+                onChange={event => setStatusFilter(event.target.value)}
+              >
+                <option value="all">All statuses</option>
+                <option value="successful">Successful</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
 
-            {transactionRows.map(item => (
-              <div key={item.id} style={card}>
-                <h3>{item.type}</h3>
-                <p>
-                  Customer: {customerById.get(item.user_id)?.full_name
-                    || item.user_id}
-                </p>
-                <p>
-                  Amount: {item.currency} {Number(item.amount).toFixed(2)}
-                </p>
-                <p>Source: {item.source}</p>
-                <p>Status: {item.status}</p>
-                <p>{item.description}</p>
-                <small>
-                  {new Date(item.created_at).toLocaleString()}
-                </small>
+            <div style={cardStyle}>
+              <div style={mutedText}>
+                Showing {filteredTransactions.length} transaction(s)
               </div>
-            ))}
+
+              {filteredTransactions.length === 0 ? (
+                <p>No transactions found.</p>
+              ) : (
+                filteredTransactions.map(row => (
+                  <div
+                    key={`${row.id}-${row.type}`}
+                    style={{
+                      padding: "13px 0",
+                      borderBottom: "1px solid #edf0f5",
+                      display: "flex",
+                      justifyContent: "space-between",
+                      gap: "12px",
+                      flexWrap: "wrap"
+                    }}
+                  >
+                    <div>
+                      <strong>{row.name}</strong>
+                      <div style={mutedText}>{row.type}</div>
+                      <div style={mutedText}>{row.description}</div>
+                      <div style={mutedText}>
+                        {formatDate(row.created_at)}
+                      </div>
+                    </div>
+
+                    <div style={{ textAlign: "right" }}>
+                      <strong>{formatAmount(row.amount)}</strong>
+                      <div style={mutedText}>{row.status}</div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
           </>
         )}
 
         {activeSection === "Activity Log" && (
           <>
-            {activities.length === 0 && (
-              <p>No activity recorded yet.</p>
-            )}
+            <h2 style={sectionTitle}>Admin Activity Log</h2>
 
-            {activities.map((activity, index) => (
-              <div key={activity.id || index} style={card}>
-                <h3>
-                  {activity.activity_type || "Account activity"}
-                </h3>
-                <p>{activity.details}</p>
-                <p>
-                  Customer: {customerById.get(activity.customer_id)?.full_name
-                    || activity.customer_id}
-                </p>
-                <small>
-                  {activity.created_at
-                    ? new Date(activity.created_at).toLocaleString()
-                    : ""}
-                </small>
-              </div>
-            ))}
+            <div style={cardStyle}>
+              {activities.length === 0 ? (
+                <p style={mutedText}>No activity records found.</p>
+              ) : (
+                activities.map((activity, index) => {
+                  const customer = customerById(activity.customer_id);
+
+                  return (
+                    <div
+                      key={activity.id || index}
+                      style={{
+                        padding: "13px 0",
+                        borderBottom: "1px solid #edf0f5"
+                      }}
+                    >
+                      <strong style={{ color: "#102b50" }}>
+                        {activity.activity_type || "Activity"}
+                      </strong>
+
+                      <div style={mutedText}>
+                        Customer: {customer?.full_name || customer?.email || activity.customer_id || "—"}
+                      </div>
+
+                      <div style={{ marginTop: "5px" }}>
+                        {activity.details || "No additional details"}
+                      </div>
+
+                      <div style={mutedText}>
+                        {formatDate(activity.created_at)}
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
           </>
         )}
 
         {activeSection === "Notifications" && (
-          <div style={card}>
-            <h3>Admin Activity Summary</h3>
-            <p>Registered customers: {customers.length}</p>
-            <p>Recorded transactions: {transactions.length}</p>
-            <p>Pending external requests: {pending}</p>
-            <p>
-              Approved external requests: {
-                requests.filter(r =>
-                  r.status.toLowerCase() === "approved"
-                ).length
-              }
-            </p>
-            <p>
-              Rejected external requests: {
-                requests.filter(r =>
-                  r.status.toLowerCase() === "rejected"
-                ).length
-              }
-            </p>
-            <button onClick={refreshAll} style={buttonStyle}>
-              Refresh Summary
-            </button>
-          </div>
+          <>
+            <h2 style={sectionTitle}>Customer Notifications</h2>
+
+            <div style={cardStyle}>
+              {notifications.length === 0 ? (
+                <p style={mutedText}>No notifications found.</p>
+              ) : (
+                notifications.map((notification, index) => {
+                  const customer = customerById(
+                    notification.customer_id || ""
+                  );
+
+                  return (
+                    <div
+                      key={notification.id || index}
+                      style={{
+                        padding: "13px 0",
+                        borderBottom: "1px solid #edf0f5"
+                      }}
+                    >
+                      <strong style={{ color: "#102b50" }}>
+                        {notification.title}
+                      </strong>
+
+                      <div style={mutedText}>
+                        To: {customer?.full_name || customer?.email || "Customer"}
+                      </div>
+
+                      <p style={{ margin: "7px 0" }}>
+                        {notification.message}
+                      </p>
+
+                      <div style={mutedText}>
+                        {formatDate(notification.created_at)}
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </>
         )}
 
         {activeSection === "Messages" && (
-          <div style={card}>
-            <h2>Customer Messages</h2>
-            <p style={{ color: "#64748b" }}>
-              Send private messages to individual Western Bill customers.
-            </p>
+          <>
+            <h2 style={sectionTitle}>Send Customer Message</h2>
 
-            <label>Select Customer</label>
-            <select
-              value={selectedCustomer}
-              onChange={e => setSelectedCustomer(e.target.value)}
-              style={{
-                ...inputStyle,
-                width: "100%",
-                marginTop: 8,
-                marginBottom: 16
-              }}
-            >
-              <option value="">Choose a customer</option>
-              {customers.map(customer => (
-                <option key={customer.id} value={customer.id}>
-                  {customer.full_name || customer.email} - {customer.account_number}
-                </option>
-              ))}
-            </select>
+            <div style={{ ...cardStyle, maxWidth: "650px" }}>
+              <label style={mutedText}>Select customer</label>
 
-            <label>Message Subject</label>
-            <input
-              value={messageSubject}
-              onChange={e => setMessageSubject(e.target.value)}
-              placeholder="Enter message subject"
-              style={{
-                ...inputStyle,
-                width: "100%",
-                marginTop: 8,
-                marginBottom: 16
-              }}
-            />
+              <select
+                style={{ ...inputStyle, marginTop: "6px", marginBottom: "14px" }}
+                value={selectedCustomer}
+                onChange={event => setSelectedCustomer(event.target.value)}
+              >
+                <option value="">Choose customer</option>
+                {customers.map(customer => (
+                  <option key={customer.id} value={customer.id}>
+                    {customer.full_name || customer.email} — {customer.account_number}
+                  </option>
+                ))}
+              </select>
 
-            <label>Message</label>
-            <textarea
-              value={messageBody}
-              onChange={e => setMessageBody(e.target.value)}
-              placeholder="Write your message to the customer..."
-              rows={5}
-              style={{
-                ...inputStyle,
-                width: "100%",
-                marginTop: 8,
-                marginBottom: 16
-              }}
-            />
+              <label style={mutedText}>Message subject</label>
 
-            <button
-              onClick={sendCustomerMessage}
-              disabled={sendingMessage}
-              style={{
-                ...buttonStyle,
-                background: "#c5a45b",
-                color: "#14243d",
-                width: "100%"
-              }}
-            >
-              {sendingMessage ? "Sending..." : "Send Message"}
-            </button>
+              <input
+                style={{ ...inputStyle, marginTop: "6px", marginBottom: "14px" }}
+                value={messageSubject}
+                onChange={event => setMessageSubject(event.target.value)}
+                placeholder="Enter message subject"
+              />
 
-            <p style={{ color: "#64748b", marginTop: 14 }}>
-              Messages are one-way. Customers can receive messages but
-              cannot reply.
-            </p>
-          </div>
+              <label style={mutedText}>Message</label>
+
+              <textarea
+                style={{
+                  ...inputStyle,
+                  minHeight: "120px",
+                  resize: "vertical",
+                  marginTop: "6px",
+                  marginBottom: "14px"
+                }}
+                value={messageBody}
+                onChange={event => setMessageBody(event.target.value)}
+                placeholder="Write your message..."
+              />
+
+              <button
+                style={primaryButton}
+                onClick={sendCustomerMessage}
+                disabled={sendingMessage}
+              >
+                {sendingMessage ? "Sending..." : "Send Message"}
+              </button>
+            </div>
+          </>
         )}
 
         {activeSection === "Gift Card Redemptions" && (
-          <GiftCardAdmin />
+          <>
+            <h2 style={sectionTitle}>Gift Card Redemptions</h2>
+            <div style={cardStyle}>
+              <GiftCardAdmin />
+            </div>
+          </>
         )}
 
         {activeSection === "Settings" && (
-          <div style={card}>
-            <h3>Application Settings</h3>
+          <>
+            <h2 style={sectionTitle}>Admin Settings</h2>
 
-            <label>Application Name</label>
-            <input
-              style={inputStyle}
-              value={settings.app_name}
-              onChange={e =>
-                setSettings(old => ({
-                  ...old,
-                  app_name: e.target.value
-                }))
-              }
-            />
+            <div style={{ ...cardStyle, maxWidth: "650px" }}>
+              <label style={mutedText}>Application Name</label>
+              <input
+                style={{ ...inputStyle, marginTop: "6px", marginBottom: "14px" }}
+                value={settings.app_name}
+                onChange={event =>
+                  setSettings(old => ({
+                    ...old,
+                    app_name: event.target.value
+                  }))
+                }
+              />
 
-            <label>Support WhatsApp</label>
-            <input
-              style={inputStyle}
-              value={settings.support_whatsapp}
-              onChange={e =>
-                setSettings(old => ({
-                  ...old,
-                  support_whatsapp: e.target.value
-                }))
-              }
-            />
+              <label style={mutedText}>WhatsApp Support</label>
+              <input
+                style={{ ...inputStyle, marginTop: "6px", marginBottom: "14px" }}
+                value={settings.support_whatsapp}
+                onChange={event =>
+                  setSettings(old => ({
+                    ...old,
+                    support_whatsapp: event.target.value
+                  }))
+                }
+              />
 
-            <label>Support Telegram</label>
-            <input
-              style={inputStyle}
-              value={settings.support_telegram}
-              onChange={e =>
-                setSettings(old => ({
-                  ...old,
-                  support_telegram: e.target.value
-                }))
-              }
-            />
+              <label style={mutedText}>Telegram Support</label>
+              <input
+                style={{ ...inputStyle, marginTop: "6px", marginBottom: "14px" }}
+                value={settings.support_telegram}
+                onChange={event =>
+                  setSettings(old => ({
+                    ...old,
+                    support_telegram: event.target.value
+                  }))
+                }
+              />
 
-            <label>Application Information</label>
-            <input
-              style={inputStyle}
-              value={settings.app_info}
-              onChange={e =>
-                setSettings(old => ({
-                  ...old,
-                  app_info: e.target.value
-                }))
-              }
-            />
+              <label style={mutedText}>Application Information</label>
+              <textarea
+                style={{
+                  ...inputStyle,
+                  minHeight: "90px",
+                  marginTop: "6px",
+                  marginBottom: "14px"
+                }}
+                value={settings.app_info}
+                onChange={event =>
+                  setSettings(old => ({
+                    ...old,
+                    app_info: event.target.value
+                  }))
+                }
+              />
 
-            <button onClick={saveSettings} style={buttonStyle}>
-              Save Settings
-            </button>
-          </div>
+              <button style={goldButton} onClick={saveSettings}>
+                Save Settings
+              </button>
+            </div>
+          </>
         )}
       </main>
     </div>
