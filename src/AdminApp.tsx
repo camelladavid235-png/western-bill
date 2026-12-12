@@ -1,4 +1,5 @@
-import { useState } from "react";
+
+import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 import { supabase } from "./supabase";
 import GiftCardAdmin from "./GiftCardAdmin";
@@ -21,7 +22,7 @@ type Request = {
   beneficiary_account: string;
   amount: number;
   currency: string;
-  description: string | null;
+  description: string;
   status: string;
   created_at: string;
 };
@@ -31,178 +32,259 @@ type Transaction = {
   user_id: string;
   transaction_type: string;
   amount: number;
-  description: string | null;
+  description: string;
   created_at: string;
 };
 
 type Notification = {
   id: string;
-  customer_id?: string;
+  customer_id: string;
   title: string;
   message: string;
   notification_type?: string;
   created_at: string;
 };
 
+type SupportTicket = {
+  id: string;
+  customer_id: string;
+  subject: string;
+  category: string;
+  description: string;
+  status: string;
+  priority: string;
+  created_at: string;
+  updated_at: string;
+};
+
+type SupportMessage = {
+  id: string;
+  ticket_id: string;
+  sender_id: string;
+  sender_role: string;
+  message: string;
+  created_at: string;
+};
+
 export default function AdminApp() {
+  const [admin, setAdmin] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [admin, setAdmin] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-
   const [activeSection, setActiveSection] = useState("Overview");
+
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [requests, setRequests] = useState<Request[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [activities, setActivities] = useState<any[]>([]);
   const [notifications, setNotifications] = useState<Notification[]>([]);
 
+  const [supportTickets, setSupportTickets] =
+    useState<SupportTicket[]>([]);
+  const [selectedSupportTicket, setSelectedSupportTicket] =
+    useState<SupportTicket | null>(null);
+  const [supportMessages, setSupportMessages] =
+    useState<SupportMessage[]>([]);
+  const [supportReply, setSupportReply] = useState("");
+  const [sendingSupportReply, setSendingSupportReply] =
+    useState(false);
+
   const [settings, setSettings] = useState({
     app_name: "Western Bill",
-    support_whatsapp: "+2348130810352",
+    support_whatsapp: "2348130810352",
     support_telegram: "@Westernbillsupport",
-    app_info: "Western Bill Demo Wallet"
+    app_info: ""
   });
 
   const [credits, setCredits] = useState<Record<string, string>>({});
   const [debits, setDebits] = useState<Record<string, string>>({});
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-
-  const [selectedCustomer, setSelectedCustomer] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [selectedCustomer, setSelectedCustomer] =
+    useState<Customer | null>(null);
   const [messageSubject, setMessageSubject] = useState("");
   const [messageBody, setMessageBody] = useState("");
   const [sendingMessage, setSendingMessage] = useState(false);
   const [deletingCustomer, setDeletingCustomer] = useState("");
 
   async function loadCustomers() {
-    const { data, error } = await supabase
+    const { data } = await supabase
       .from("profiles")
-      .select("id, full_name, email, account_number, balance, account_status")
+      .select("*")
       .order("created_at", { ascending: false });
 
-    if (error) setError(error.message);
-    else setCustomers((data || []) as Customer[]);
+    if (data) setCustomers(data as Customer[]);
   }
 
   async function loadRequests() {
-    const { data, error } = await supabase
+    const { data } = await supabase
       .from("external_transfer_requests")
       .select("*")
       .order("created_at", { ascending: false });
 
-    if (error) setError(error.message);
-    else setRequests((data || []) as Request[]);
+    if (data) setRequests(data as Request[]);
   }
 
   async function loadTransactions() {
-    const { data, error } = await supabase
+    const { data } = await supabase
       .from("transactions")
-      .select("id, user_id, transaction_type, amount, description, created_at")
+      .select("*")
       .order("created_at", { ascending: false });
 
-    if (error) setError(error.message);
-    else setTransactions((data || []) as Transaction[]);
+    if (data) setTransactions(data as Transaction[]);
   }
 
   async function loadActivities() {
-    const { data, error } = await supabase
-      .from("customer_activity_logs")
+    const { data } = await supabase
+      .from("admin_activity_logs")
       .select("*")
       .order("created_at", { ascending: false });
 
-    if (error) setError(error.message);
-    else setActivities(data || []);
+    if (data) setActivities(data);
   }
 
   async function loadNotifications() {
-    const { data, error } = await supabase
-      .from("customer_notifications")
+    const { data } = await supabase
+      .from("notifications")
       .select("*")
       .order("created_at", { ascending: false });
 
-    if (error) setError(error.message);
-    else setNotifications((data || []) as Notification[]);
+    if (data) setNotifications(data as Notification[]);
   }
 
   async function loadSettings() {
-    const { data, error } = await supabase
+    const { data } = await supabase
       .from("admin_settings")
       .select("*")
-      .eq("id", 1)
-      .single();
+      .limit(1)
+      .maybeSingle();
 
-    if (error) {
-      setError(error.message);
-    } else if (data) {
-      setSettings({
-        app_name: data.app_name,
-        support_whatsapp: data.support_whatsapp,
-        support_telegram: data.support_telegram,
-        app_info: data.app_info
-      });
+    if (data) {
+      setSettings(old => ({
+        ...old,
+        ...data
+      }));
     }
   }
 
-  async function recordActivity(
-    customerId: string,
-    activity: string,
-    details: string
-  ) {
-    const { data } = await supabase.auth.getUser();
+  async function loadSupportTickets() {
+    const { data, error } = await supabase
+      .from("support_tickets")
+      .select("*")
+      .order("updated_at", { ascending: false });
 
+    if (error) {
+      setError("Unable to load support tickets: " + error.message);
+      return;
+    }
+
+    if (data) setSupportTickets(data as SupportTicket[]);
+  }
+
+  async function loadSupportMessages(ticketId: string) {
+    const { data, error } = await supabase
+      .from("support_messages")
+      .select("*")
+      .eq("ticket_id", ticketId)
+      .order("created_at", { ascending: true });
+
+    if (error) {
+      setError(error.message);
+      return;
+    }
+
+    if (data) setSupportMessages(data as SupportMessage[]);
+  }
+
+  useEffect(() => {
+    if (!admin) return;
+
+    loadSupportTickets();
+
+    const channel = supabase
+      .channel("admin-support-inbox")
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "support_tickets"
+        },
+        () => {
+          loadSupportTickets();
+        }
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "support_messages"
+        },
+        payload => {
+          const newMessage = payload.new as SupportMessage;
+
+          if (
+            selectedSupportTicket &&
+            newMessage.ticket_id === selectedSupportTicket.id
+          ) {
+            setSupportMessages(old => {
+              if (old.some(item => item.id === newMessage.id)) {
+                return old;
+              }
+              return [...old, newMessage];
+            });
+          }
+
+          loadSupportTickets();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [admin, selectedSupportTicket?.id]);
+
+  async function recordActivity(action: string) {
+    const { data } = await supabase.auth.getUser();
     if (!data.user) return;
 
-    const { error } = await supabase
-      .from("customer_activity_logs")
-      .insert({
-        admin_id: data.user.id,
-        customer_id: customerId,
-        activity_type: activity,
-        details
-      });
+    await supabase.from("admin_activity_logs").insert({
+      admin_id: data.user.id,
+      action
+    });
 
-    if (error) setError(error.message);
+    loadActivities();
   }
 
   async function notifyCustomer(
     customerId: string,
     title: string,
-    notificationMessage: string,
-    type = "account"
+    body: string
   ) {
-    const { error } = await supabase
-      .from("customer_notifications")
-      .insert({
-        customer_id: customerId,
-        title,
-        message: notificationMessage,
-        notification_type: type
-      });
-
-    if (error) setError(error.message);
+    await supabase.from("notifications").insert({
+      customer_id: customerId,
+      title,
+      message: body,
+      notification_type: "Admin"
+    });
+    loadNotifications();
   }
 
   async function sendCustomerMessage() {
-    if (!selectedCustomer || !messageSubject.trim() || !messageBody.trim()) {
-      setError("Select a customer and enter a subject and message.");
-      return;
-    }
+    if (!selectedCustomer || !messageBody.trim()) return;
 
     setSendingMessage(true);
-    setError("");
-    setMessage("");
 
-    const { error } = await supabase
-      .from("customer_notifications")
-      .insert({
-        customer_id: selectedCustomer,
-        title: messageSubject.trim(),
-        message: messageBody.trim(),
-        notification_type: "admin_message"
-      });
+    const { error } = await supabase.from("notifications").insert({
+      customer_id: selectedCustomer.id,
+      title: messageSubject.trim() || "Message from Western Bill",
+      message: messageBody.trim(),
+      notification_type: "Message"
+    });
 
     setSendingMessage(false);
 
@@ -214,45 +296,104 @@ export default function AdminApp() {
     setMessage("Message sent successfully.");
     setMessageSubject("");
     setMessageBody("");
-    setSelectedCustomer("");
-    await loadNotifications();
+    loadNotifications();
   }
 
-  async function saveSettings() {
+  async function sendSupportReply() {
+    if (!selectedSupportTicket || !supportReply.trim()) return;
+
+    setSendingSupportReply(true);
+
     const { data } = await supabase.auth.getUser();
 
+    if (!data.user) {
+      setSendingSupportReply(false);
+      setError("Admin session not found. Please log in again.");
+      return;
+    }
+
     const { error } = await supabase
-      .from("admin_settings")
-      .update({
-        ...settings,
-        updated_at: new Date().toISOString(),
-        updated_by: data.user?.id
-      })
-      .eq("id", 1);
+      .from("support_messages")
+      .insert({
+        ticket_id: selectedSupportTicket.id,
+        sender_id: data.user.id,
+        sender_role: "admin",
+        message: supportReply.trim()
+      });
+
+    setSendingSupportReply(false);
 
     if (error) {
       setError(error.message);
-    } else {
-      setMessage("Admin settings saved successfully.");
+      return;
     }
+
+    setSupportReply("");
+    await loadSupportMessages(selectedSupportTicket.id);
+    await loadSupportTickets();
+  }
+
+  async function changeSupportStatus(status: string) {
+    if (!selectedSupportTicket) return;
+
+    const { error } = await supabase
+      .from("support_tickets")
+      .update({
+        status,
+        updated_at: new Date().toISOString()
+      })
+      .eq("id", selectedSupportTicket.id);
+
+    if (error) {
+      setError(error.message);
+      return;
+    }
+
+    setSelectedSupportTicket(old =>
+      old ? { ...old, status } : null
+    );
+
+    await loadSupportTickets();
+    setMessage("Support ticket updated.");
+  }
+
+  async function saveSettings() {
+    setLoading(true);
+
+    const { error } = await supabase
+      .from("admin_settings")
+      .upsert({
+        id: 1,
+        ...settings
+      });
+
+    setLoading(false);
+
+    if (error) {
+      setError(error.message);
+      return;
+    }
+
+    setMessage("Settings saved successfully.");
+      recordActivity("Updated app settings");
   }
 
   async function refreshAll() {
-    setError("");
-
     await Promise.all([
       loadCustomers(),
       loadRequests(),
       loadTransactions(),
       loadActivities(),
       loadNotifications(),
-      loadSettings()
+      loadSettings(),
+      loadSupportTickets()
     ]);
   }
 
   async function login() {
-    setLoading(true);
     setError("");
+    setMessage("");
+    setLoading(true);
 
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
@@ -260,21 +401,21 @@ export default function AdminApp() {
     });
 
     if (error || !data.user) {
-      setError(error?.message || "Login failed");
       setLoading(false);
+      setError(error?.message || "Login failed.");
       return;
     }
 
-    const { data: record, error: checkError } = await supabase
+    const { data: adminRecord, error: adminError } = await supabase
       .from("admins")
       .select("user_id")
       .eq("user_id", data.user.id)
       .maybeSingle();
 
-    if (checkError || !record) {
+    if (adminError || !adminRecord) {
       await supabase.auth.signOut();
-      setError("Admin access denied.");
       setLoading(false);
+      setError("Access denied. This account is not an administrator.");
       return;
     }
 
@@ -283,102 +424,92 @@ export default function AdminApp() {
     setLoading(false);
   }
 
-  async function changeStatus(user: Customer) {
-    const status =
-      user.account_status?.toLowerCase() === "suspended"
-        ? "Active"
-        : "Suspended";
+  async function changeStatus(customer: Customer) {
+    const nextStatus =
+      customer.account_status === "active" ? "suspended" : "active";
 
     const { error } = await supabase
       .from("profiles")
-      .update({ account_status: status })
-      .eq("id", user.id);
+      .update({ account_status: nextStatus })
+      .eq("id", customer.id);
 
     if (error) {
       setError(error.message);
-    } else {
-      await recordActivity(
-        user.id,
-        "Account status changed",
-        `Account changed to ${status}`
-      );
-
-      await notifyCustomer(
-        user.id,
-        "Account status updated",
-        `Your Western Bill account is now ${status.toLowerCase()}.`
-      );
-
-      setMessage("Account status updated.");
-      await Promise.all([
-        loadCustomers(),
-        loadActivities(),
-        loadNotifications()
-      ]);
-    }
-  }
-
-  async function creditCustomer(user: Customer) {
-    const amount = Number(credits[user.id]);
-
-    if (!Number.isFinite(amount) || amount <= 0) {
-      setError("Enter a valid amount.");
       return;
     }
+
+    await recordActivity(
+      `${nextStatus === "active" ? "Activated" : "Suspended"} customer ${customer.email}`
+    );
+
+    await notifyCustomer(
+      customer.id,
+      "Account status updated",
+      `Your Western Bill account status is now ${nextStatus}.`
+    );
+
+    setMessage("Customer account status updated.");
+    loadCustomers();
+  }
+
+  async function creditCustomer(customer: Customer) {
+    const amount = Number(credits[customer.id]);
+
+    if (!amount || amount <= 0) {
+      setError("Enter a valid credit amount.");
+      return;
+    }
+
+    const newBalance = Number(customer.balance) + amount;
 
     const { error } = await supabase
       .from("profiles")
-      .update({
-        balance: Number(user.balance || 0) + amount
-      })
-      .eq("id", user.id);
+      .update({ balance: newBalance })
+      .eq("id", customer.id);
 
     if (error) {
       setError(error.message);
-    } else {
-      await recordActivity(
-        user.id,
-        "Balance credited",
-        "Balance credited successfully."
-      );
-
-      await notifyCustomer(
-        user.id,
-        "Balance credited",
-        "Your balance has been credited successfully.",
-        "balance"
-      );
-
-      setCredits(old => ({ ...old, [user.id]: "" }));
-      setMessage("Demo balance credited successfully.");
-
-      await Promise.all([
-        loadCustomers(),
-        loadTransactions(),
-        loadActivities(),
-        loadNotifications()
-      ]);
-    }
-  }
-
-  async function debitCustomer(user: Customer) {
-    const amount = Number(debits[user.id]);
-
-    if (!Number.isFinite(amount) || amount <= 0) {
-      setError("Enter a valid deduction amount.");
       return;
     }
 
-    if (amount > Number(user.balance || 0)) {
+    await supabase.from("transactions").insert({
+      user_id: customer.id,
+      transaction_type: "credit",
+      amount,
+      description: "Credited"
+    });
+
+    await notifyCustomer(
+      customer.id,
+      "Account credited",
+      `Your account has been credited with ${formatAmount(amount)}.`
+    );
+
+    await recordActivity(
+      `Credited ${formatAmount(amount)} to ${customer.email}`
+    );
+
+    setCredits(old => ({ ...old, [customer.id]: "" }));
+    setMessage("Customer credited successfully.");
+    await loadCustomers();
+    await loadTransactions();
+  }
+
+  async function debitCustomer(customer: Customer) {
+    const amount = Number(debits[customer.id]);
+
+    if (!amount || amount <= 0) {
+      setError("Enter a valid debit amount.");
+      return;
+    }
+
+    if (amount > Number(customer.balance)) {
       setError("Insufficient customer balance.");
       return;
     }
 
-    setError("");
-    setMessage("");
-
     const { error } = await supabase.rpc("admin_debit_customer", {
-      p_customer_id: user.id,
+      p_customer_id: customer.id,
       p_amount: amount
     });
 
@@ -387,112 +518,76 @@ export default function AdminApp() {
       return;
     }
 
-    setDebits(old => ({ ...old, [user.id]: "" }));
-    setMessage("Customer balance debited successfully.");
+    await notifyCustomer(
+      customer.id,
+      "Account debited",
+      `Your account has been debited ${formatAmount(amount)}.`
+    );
 
-    await Promise.all([
-      loadCustomers(),
-      loadTransactions(),
-      loadActivities(),
-      loadNotifications()
-    ]);
+    await recordActivity(
+      `Debited ${formatAmount(amount)} from ${customer.email}`
+    );
+
+    setDebits(old => ({ ...old, [customer.id]: "" }));
+    setMessage("Customer debited successfully.");
+    await loadCustomers();
+    await loadTransactions();
   }
 
-  async function deleteCustomer(user: Customer) {
+  async function deleteCustomer(customer: Customer) {
     const confirmed = window.confirm(
-      `PERMANENTLY DELETE CUSTOMER?\n\n` +
-      `Name: ${user.full_name || "Customer"}\n` +
-      `Email: ${user.email}\n` +
-      `Account: ${user.account_number}\n\n` +
-      `This action is irreversible.`
+      `Permanently delete ${customer.email}, including their account and history? This cannot be undone.`
     );
 
     if (!confirmed) return;
 
-    const secondConfirmation = window.confirm(
-      "Confirm permanent deletion of this customer's entire Western Bill account?"
+    setDeletingCustomer(customer.id);
+    setError("");
+
+    const { error } = await supabase.functions.invoke(
+      "admin-delete-customer",
+      {
+        body: { customer_id: customer.id }
+      }
     );
 
-    if (!secondConfirmation) return;
-
-    setDeletingCustomer(user.id);
-    setError("");
-    setMessage("");
-
-    try {
-      const { data, error } = await supabase.functions.invoke(
-        "admin-delete-customer",
-        {
-          body: {
-            customer_id: user.id
-          }
-        }
-      );
-
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
-
-      setMessage("Customer account permanently deleted.");
-
-      setCustomers(old =>
-        old.filter(customer => customer.id !== user.id)
-      );
-
-      await Promise.all([
-        loadCustomers(),
-        loadRequests(),
-        loadTransactions(),
-        loadActivities(),
-        loadNotifications()
-      ]);
-    } catch (err: any) {
-      setError(
-        err.message ||
-        "Customer deletion failed. Please try again."
-      );
-    } finally {
-      setDeletingCustomer("");
-    }
-  }
-
-  async function reviewRequest(
-    request: Request,
-    status: "approved" | "rejected"
-  ) {
-    if (request.status.toLowerCase() !== "pending") {
-      setError("This request has already been reviewed.");
-      return;
-    }
-
-    const { error } = await supabase
-      .from("external_transfer_requests")
-      .update({ status })
-      .eq("id", request.id)
-      .eq("status", "pending");
+    setDeletingCustomer("");
 
     if (error) {
       setError(error.message);
-    } else {
-      await recordActivity(
-        request.sender_id,
-        "External transfer " + status,
-        `Request for ${request.currency} ${request.amount} was ${status}`
-      );
-
-      await notifyCustomer(
-        request.sender_id,
-        "External transfer " + status,
-        `Your external transfer request for ${request.currency} ${request.amount} was ${status}.`,
-        "transfer"
-      );
-
-      setMessage("Request " + status + ".");
-      await Promise.all([
-        loadRequests(),
-        loadActivities(),
-        loadNotifications()
-      ]);
+      return;
     }
+
+    setSelectedCustomer(null);
+    setMessage("Customer account permanently deleted.");
+    await recordActivity(`Deleted customer ${customer.email}`);
+    await loadCustomers();
+    await loadTransactions();
+  }
+
+  async function reviewRequest(request: Request, status: string) {
+    const { error } = await supabase
+      .from("external_transfer_requests")
+      .update({ status })
+      .eq("id", request.id);
+
+    if (error) {
+      setError(error.message);
+      return;
+    }
+
+    await notifyCustomer(
+      request.sender_id,
+      `External transfer ${status.toLowerCase()}`,
+      `Your external transfer request for ${formatAmount(Number(request.amount))} is now ${status.toLowerCase()}.`
+    );
+
+    await recordActivity(
+      `${status} external transfer request ${request.id}`
+    );
+
+    setMessage(`Transfer request ${status.toLowerCase()}.`);
+    loadRequests();
   }
 
   async function logout() {
@@ -503,87 +598,60 @@ export default function AdminApp() {
     setTransactions([]);
     setActivities([]);
     setNotifications([]);
+    setSupportTickets([]);
+    setSelectedSupportTicket(null);
+    setSupportMessages([]);
+    setActiveSection("Overview");
+    setPassword("");
   }
+
   const totalBalance = customers.reduce(
-    (sum, customer) => sum + Number(customer.balance || 0),
+    (total, customer) => total + Number(customer.balance || 0),
     0
   );
 
   const pending = requests.filter(
-    request => request.status.toLowerCase() === "pending"
+    request => request.status?.toLowerCase() === "pending"
   ).length;
 
   const approved = requests.filter(
-    request => request.status.toLowerCase() === "approved"
+    request => request.status?.toLowerCase() === "approved"
   ).length;
 
   const rejected = requests.filter(
-    request => request.status.toLowerCase() === "rejected"
+    request => request.status?.toLowerCase() === "rejected"
   ).length;
 
   const customerById = (id: string) =>
     customers.find(customer => customer.id === id);
 
-  const transactionRows = [
-    ...transactions.map(transaction => ({
-      id: transaction.id,
-      user_id: transaction.user_id,
-      name:
-        customerById(transaction.user_id)?.full_name ||
-        customerById(transaction.user_id)?.email ||
-        "Customer",
-      type: transaction.transaction_type || "Transaction",
-      amount: Number(transaction.amount || 0),
-      description: transaction.description || "",
-      status: "Successful",
-      created_at: transaction.created_at
-    })),
-    ...requests.map(request => ({
-      id: request.id,
-      user_id: request.sender_id,
-      name:
-        customerById(request.sender_id)?.full_name ||
-        customerById(request.sender_id)?.email ||
-        "Customer",
-      type: "External transfer",
-      amount: Number(request.amount || 0),
-      description:
-        `${request.bank_name} · ${request.beneficiary_name}`,
-      status: request.status,
-      created_at: request.created_at
-    }))
-  ].sort(
-    (a, b) =>
-      new Date(b.created_at).getTime() -
-      new Date(a.created_at).getTime()
-  );
+  const transactionRows = transactions.map(transaction => ({
+    ...transaction,
+    customer: customerById(transaction.user_id)
+  }));
 
-  const filteredTransactions = transactionRows.filter(row => {
+  const filteredTransactions = transactionRows.filter(transaction => {
     const searchText =
-      `${row.name} ${row.type} ${row.description} ${row.id}`.toLowerCase();
+      `${transaction.customer?.full_name || ""} ${transaction.customer?.email || ""} ${transaction.description || ""}`
+        .toLowerCase();
 
-    const matchesSearch = searchText.includes(search.toLowerCase());
-
-    const matchesStatus =
-      statusFilter === "all" ||
-      row.status.toLowerCase() === statusFilter.toLowerCase();
-
-    return matchesSearch && matchesStatus;
+    return (
+      searchText.includes(search.toLowerCase()) &&
+      (statusFilter === "All" ||
+        transaction.transaction_type.toLowerCase() ===
+          statusFilter.toLowerCase())
+    );
   });
 
-  const recentTransactions = transactionRows.slice(0, 6);
+  const recentTransactions = transactions.slice(0, 6);
 
   const weeklyActivity = Array.from({ length: 7 }, (_, index) => {
     const date = new Date();
-    date.setHours(0, 0, 0, 0);
     date.setDate(date.getDate() - (6 - index));
 
-    const nextDate = new Date(date);
-    nextDate.setDate(nextDate.getDate() + 1);
-
-    const count = transactionRows.filter(row => {
-      const created = new Date(row.created_at);
-      return created >= date && created < nextDate;
+    const count = transactions.filter(transaction => {
+      const transactionDate = new Date(transaction.created_at);
+      return transactionDate.toDateString() === date.toDateString();
     }).length;
 
     return {
@@ -594,76 +662,79 @@ export default function AdminApp() {
 
   const maxWeeklyActivity = Math.max(
     1,
-    ...weeklyActivity.map(day => day.count)
+    ...weeklyActivity.map(item => item.count)
   );
 
   const cardStyle: CSSProperties = {
-    background: "#ffffff",
-    border: "1px solid #e5eaf1",
-    borderRadius: "14px",
-    padding: "18px",
-    boxShadow: "0 4px 16px rgba(15, 35, 65, 0.04)"
+    background: "#111f38",
+    border: "1px solid #263957",
+    borderRadius: "16px",
+    padding: "20px",
+    color: "#ffffff"
   };
 
   const buttonStyle: CSSProperties = {
-    border: "none",
-    borderRadius: "8px",
+    border: "1px solid #344967",
+    borderRadius: "9px",
     padding: "10px 14px",
-    fontWeight: 600,
-    cursor: "pointer"
+    background: "#1b2d49",
+    color: "#ffffff",
+    cursor: "pointer",
+    margin: "4px"
   };
 
   const inputStyle: CSSProperties = {
     width: "100%",
-    padding: "11px 12px",
-    border: "1px solid #dce3ed",
-    borderRadius: "8px",
-    outline: "none",
     boxSizing: "border-box",
-    background: "#fff",
-    color: "#172b4d"
+    padding: "12px",
+    borderRadius: "9px",
+    border: "1px solid #354967",
+    background: "#0c192d",
+    color: "#ffffff",
+    outline: "none"
   };
 
   const primaryButton: CSSProperties = {
     ...buttonStyle,
-    background: "#102b50",
-    color: "#fff"
+    background: "#1768d5",
+    border: "1px solid #1768d5"
   };
 
   const goldButton: CSSProperties = {
     ...buttonStyle,
-    background: "#c99a36",
-    color: "#102b50"
+    background: "#b88b39",
+    border: "1px solid #b88b39",
+    color: "#101827"
   };
 
   const dangerButton: CSSProperties = {
     ...buttonStyle,
-    background: "#fff0f0",
-    color: "#b42318"
+    background: "#8f2937",
+    border: "1px solid #8f2937"
   };
 
   const mutedText: CSSProperties = {
-    color: "#718096",
+    color: "#9eafc8",
     fontSize: "13px"
   };
 
   const sectionTitle: CSSProperties = {
-    color: "#102b50",
-    fontSize: "20px",
+    color: "#ffffff",
+    fontSize: "22px",
     fontWeight: 700,
-    margin: "0 0 16px"
+    marginBottom: "18px"
   };
 
-  const formatDate = (value: string) =>
-    value
-      ? new Date(value).toLocaleString()
-      : "—";
+  function formatDate(value: string) {
+    return new Date(value).toLocaleString();
+  }
 
-  const formatAmount = (amount: number, currency = "USD") =>
-    `${currency} ${Number(amount || 0).toLocaleString(undefined, {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    })}`;
+  function formatAmount(value: number) {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD"
+    }).format(Number(value || 0));
+  }
 
   const navItems = [
     "Overview",
@@ -673,89 +744,59 @@ export default function AdminApp() {
     "Activity Log",
     "Notifications",
     "Messages",
+    "Support Inbox",
     "Gift Card Redemptions",
     "Settings"
   ];
 
   if (!admin) {
     return (
-      <div
-        style={{
-          minHeight: "100vh",
-          background: "#f2f5f9",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          padding: "20px",
-          boxSizing: "border-box"
-        }}
-      >
-        <div
-          style={{
-            ...cardStyle,
-            width: "100%",
-            maxWidth: "390px",
-            padding: "30px"
-          }}
-        >
-          <div style={{ textAlign: "center", marginBottom: "25px" }}>
-            <div
-              style={{
-                width: "54px",
-                height: "54px",
-                margin: "0 auto 12px",
-                borderRadius: "15px",
-                background: "#102b50",
-                color: "#e5bd64",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: "25px",
-                fontWeight: 800
-              }}
-            >
-              W
-            </div>
+      <div style={{
+        minHeight: "100vh",
+        background: "#081426",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "20px",
+        color: "#ffffff"
+      }}>
+        <div style={{
+          ...cardStyle,
+          width: "100%",
+          maxWidth: "420px"
+        }}>
+          <h1 style={{ color: "#d5ad61", textAlign: "center" }}>
+            Western Bill
+          </h1>
+          <h2 style={{ textAlign: "center" }}>Admin Login</h2>
+          <p style={{ ...mutedText, textAlign: "center" }}>
+            Secure administrator access
+          </p>
 
-            <h2 style={{ color: "#102b50", margin: "0 0 6px" }}>
-              Western Bill
-            </h2>
+          <label>Email address</label>
+          <input
+            style={{ ...inputStyle, marginTop: "7px", marginBottom: "16px" }}
+            type="email"
+            value={email}
+            onChange={event => setEmail(event.target.value)}
+            placeholder="Admin email"
+          />
 
-            <p style={mutedText}>Administrator sign in</p>
-          </div>
+          <label>Password</label>
+          <input
+            style={{ ...inputStyle, marginTop: "7px", marginBottom: "16px" }}
+            type="password"
+            value={password}
+            onChange={event => setPassword(event.target.value)}
+            placeholder="Password"
+          />
 
-          <div style={{ marginBottom: "14px" }}>
-            <label style={mutedText}>Email address</label>
-            <input
-              style={inputStyle}
-              type="email"
-              value={email}
-              onChange={event => setEmail(event.target.value)}
-              placeholder="Admin email"
-            />
-          </div>
-
-          <div style={{ marginBottom: "18px" }}>
-            <label style={mutedText}>Password</label>
-            <input
-              style={inputStyle}
-              type="password"
-              value={password}
-              onChange={event => setPassword(event.target.value)}
-              placeholder="Password"
-            />
-          </div>
-
-          {error && (
-            <p style={{ color: "#b42318", fontSize: "13px" }}>
-              {error}
-            </p>
-          )}
+          {error && <p style={{ color: "#ff7b86" }}>{error}</p>}
 
           <button
-            style={{ ...primaryButton, width: "100%" }}
-            onClick={login}
+            style={{ ...primaryButton, width: "100%", padding: "13px" }}
             disabled={loading}
+            onClick={login}
           >
             {loading ? "Signing in..." : "Sign In"}
           </button>
@@ -765,296 +806,214 @@ export default function AdminApp() {
   }
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        background: "#f3f6fa",
-        color: "#26364b",
-        fontFamily: "Arial, sans-serif"
-      }}
-    >
-      <header
-        style={{
-          background: "#102b50",
-          color: "#fff",
-          padding: "18px 20px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          flexWrap: "wrap",
-          gap: "12px"
-        }}
-      >
+    <div style={{
+      minHeight: "100vh",
+      background: "#081426",
+      color: "#ffffff",
+      fontFamily: "Arial, sans-serif"
+    }}>
+      <header style={{
+        padding: "18px 20px",
+        background: "#101f38",
+        borderBottom: "1px solid #263957",
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        flexWrap: "wrap",
+        gap: "12px"
+      }}>
         <div>
-          <div style={{ color: "#e5bd64", fontWeight: 800 }}>
-            WESTERN BILL
-          </div>
-          <div style={{ fontSize: "12px", opacity: 0.8 }}>
-            Administration dashboard
-          </div>
+          <h2 style={{ margin: 0, color: "#d5ad61" }}>
+            Western Bill
+          </h2>
+          <span style={mutedText}>Administration Dashboard</span>
         </div>
 
-        <div style={{ display: "flex", gap: "9px" }}>
-          <button
-            style={{
-              ...buttonStyle,
-              background: "#ffffff",
-              color: "#102b50"
-            }}
-            onClick={refreshAll}
-          >
-            Refresh
-          </button>
-
-          <button
-            style={{
-              ...buttonStyle,
-              background: "#c99a36",
-              color: "#102b50"
-            }}
-            onClick={logout}
-          >
-            Sign Out
-          </button>
-        </div>
+        <button style={dangerButton} onClick={logout}>
+          Sign Out
+        </button>
       </header>
 
-      <nav
-        style={{
-          display: "flex",
-          gap: "7px",
-          padding: "12px",
-          overflowX: "auto",
-          background: "#fff",
-          borderBottom: "1px solid #e5eaf1"
-        }}
-      >
+      <div style={{
+        display: "flex",
+        flexWrap: "wrap",
+        gap: "8px",
+        padding: "14px",
+        background: "#0d1b30",
+        borderBottom: "1px solid #263957"
+      }}>
         {navItems.map(item => (
           <button
             key={item}
-            onClick={() => {
-              setActiveSection(item);
-              setError("");
-              setMessage("");
-            }}
             style={{
               ...buttonStyle,
-              whiteSpace: "nowrap",
-              background:
-                activeSection === item ? "#102b50" : "#f0f3f8",
-              color: activeSection === item ? "#fff" : "#42536b"
+              background: activeSection === item ? "#1768d5" : "#1b2d49",
+              borderColor: activeSection === item ? "#1768d5" : "#344967"
+            }}
+            onClick={() => {
+              setActiveSection(item);
+              if (item === "Support Inbox") loadSupportTickets();
             }}
           >
             {item}
+            {item === "Support Inbox" &&
+              supportTickets.filter(ticket => ticket.status !== "Resolved").length > 0
+              ? ` (${supportTickets.filter(ticket => ticket.status !== "Resolved").length})`
+              : ""}
           </button>
         ))}
-      </nav>
+      </div>
 
-      <main style={{ padding: "20px", maxWidth: "1250px", margin: "auto" }}>
+      <main style={{ padding: "20px", maxWidth: "1500px", margin: "auto" }}>
         {error && (
-          <div
-            style={{
-              background: "#fff0f0",
-              color: "#b42318",
-              padding: "12px",
-              borderRadius: "9px",
-              marginBottom: "14px"
-            }}
-          >
+          <div style={{
+            padding: "12px",
+            marginBottom: "14px",
+            borderRadius: "9px",
+            background: "#54232c",
+            color: "#ffd4d8"
+          }}>
             {error}
+            <button
+              style={{ ...buttonStyle, float: "right", margin: 0 }}
+              onClick={() => setError("")}
+            >
+              Close
+            </button>
           </div>
         )}
 
         {message && (
-          <div
-            style={{
-              background: "#eaf8ef",
-              color: "#18743b",
-              padding: "12px",
-              borderRadius: "9px",
-              marginBottom: "14px"
-            }}
-          >
+          <div style={{
+            padding: "12px",
+            marginBottom: "14px",
+            borderRadius: "9px",
+            background: "#173d35",
+            color: "#b9f3d5"
+          }}>
             {message}
+            <button
+              style={{ ...buttonStyle, float: "right", margin: 0 }}
+              onClick={() => setMessage("")}
+            >
+              Close
+            </button>
           </div>
         )}
 
         {activeSection === "Overview" && (
-          <>
+          <section>
             <h2 style={sectionTitle}>Dashboard Overview</h2>
 
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(165px, 1fr))",
-                gap: "14px",
-                marginBottom: "20px"
-              }}
-            >
-              {[
-                {
-                  label: "Total Customers",
-                  value: customers.length.toLocaleString(),
-                  accent: "#102b50"
-                },
-                {
-                  label: "Total Demo Balances",
-                  value: formatAmount(totalBalance),
-                  accent: "#18743b"
-                },
-                {
-                  label: "Pending Transfers",
-                  value: pending.toLocaleString(),
-                  accent: "#c58b22"
-                },
-                {
-                  label: "Total Transactions",
-                  value: transactionRows.length.toLocaleString(),
-                  accent: "#496caa"
-                }
-              ].map(item => (
-                <div key={item.label} style={cardStyle}>
-                  <div style={mutedText}>{item.label}</div>
-                  <div
-                    style={{
-                      color: item.accent,
-                      fontSize: "23px",
-                      fontWeight: 800,
-                      marginTop: "9px",
-                      overflowWrap: "anywhere"
-                    }}
-                  >
-                    {item.value}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))",
-                gap: "14px",
-                marginBottom: "20px"
-              }}
-            >
+            <div style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))",
+              gap: "14px"
+            }}>
               <div style={cardStyle}>
-                <div style={mutedText}>Approved Transfers</div>
-                <div style={{ fontSize: "25px", fontWeight: 800, color: "#18743b" }}>
-                  {approved}
-                </div>
+                <p style={mutedText}>Total Customers</p>
+                <h2>{customers.length}</h2>
               </div>
-
               <div style={cardStyle}>
-                <div style={mutedText}>Rejected Transfers</div>
-                <div style={{ fontSize: "25px", fontWeight: 800, color: "#b42318" }}>
-                  {rejected}
-                </div>
+                <p style={mutedText}>Total Demo Balance</p>
+                <h2>{formatAmount(totalBalance)}</h2>
               </div>
-
               <div style={cardStyle}>
-                <div style={mutedText}>Pending Requests</div>
-                <div style={{ fontSize: "25px", fontWeight: 800, color: "#c58b22" }}>
-                  {pending}
-                </div>
+                <p style={mutedText}>Pending Transfers</p>
+                <h2>{pending}</h2>
+              </div>
+              <div style={cardStyle}>
+                <p style={mutedText}>Support Tickets</p>
+                <h2>
+                  {supportTickets.filter(ticket => ticket.status !== "Resolved").length}
+                </h2>
               </div>
             </div>
 
-            <div style={{ ...cardStyle, marginBottom: "20px" }}>
-              <h3 style={{ color: "#102b50", marginTop: 0 }}>
-                Weekly Activity
-              </h3>
+            <h3 style={{ marginTop: "28px" }}>Transfer Summary</h3>
+            <div style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))",
+              gap: "14px"
+            }}>
+              <div style={cardStyle}>
+                <p style={mutedText}>Approved</p>
+                <h2 style={{ color: "#61d6a0" }}>{approved}</h2>
+              </div>
+              <div style={cardStyle}>
+                <p style={mutedText}>Rejected</p>
+                <h2 style={{ color: "#ff8790" }}>{rejected}</h2>
+              </div>
+              <div style={cardStyle}>
+                <p style={mutedText}>Transactions</p>
+                <h2>{transactions.length}</h2>
+              </div>
+            </div>
 
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
-                  gap: "10px",
-                  alignItems: "end",
-                  minHeight: "150px"
-                }}
-              >
-                {weeklyActivity.map(day => (
-                  <div
-                    key={day.day}
-                    style={{
-                      textAlign: "center",
-                      display: "flex",
-                      flexDirection: "column",
-                      justifyContent: "end",
-                      height: "140px"
-                    }}
-                  >
-                    <div style={{ ...mutedText, marginBottom: "5px" }}>
-                      {day.count}
-                    </div>
-
-                    <div
-                      style={{
-                        height: `${Math.max(
-                          5,
-                          (day.count / maxWeeklyActivity) * 95
-                        )}px`,
-                        background: "#c99a36",
-                        borderRadius: "6px 6px 0 0",
-                        width: "70%",
-                        margin: "0 auto"
-                      }}
-                    />
-
-                    <div style={{ ...mutedText, marginTop: "7px" }}>
-                      {day.day}
-                    </div>
+            <div style={{ ...cardStyle, marginTop: "20px" }}>
+              <h3>Weekly Transaction Activity</h3>
+              <div style={{
+                display: "flex",
+                alignItems: "end",
+                gap: "12px",
+                height: "150px",
+                paddingTop: "12px"
+              }}>
+                {weeklyActivity.map(item => (
+                  <div key={item.day} style={{
+                    flex: 1,
+                    textAlign: "center",
+                    height: "100%",
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "end"
+                  }}>
+                    <span style={mutedText}>{item.count}</span>
+                    <div style={{
+                      height: `${Math.max(5, item.count / maxWeeklyActivity * 100)}px`,
+                      background: "#2879df",
+                      borderRadius: "5px 5px 0 0",
+                      marginTop: "5px"
+                    }} />
+                    <small style={mutedText}>{item.day}</small>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div style={cardStyle}>
-              <h3 style={{ color: "#102b50", marginTop: 0 }}>
-                Recent Transactions
-              </h3>
-
+            <div style={{ ...cardStyle, marginTop: "20px" }}>
+              <h3>Recent Transactions</h3>
               {recentTransactions.length === 0 ? (
                 <p style={mutedText}>No transactions available.</p>
-              ) : (
-                recentTransactions.map(row => (
-                  <div
-                    key={`${row.id}-${row.type}`}
-                    style={{
-                      padding: "12px 0",
-                      borderBottom: "1px solid #edf0f5",
-                      display: "flex",
-                      justifyContent: "space-between",
-                      gap: "12px",
-                      flexWrap: "wrap"
-                    }}
-                  >
-                    <div>
-                      <strong>{row.name}</strong>
-                      <div style={mutedText}>{row.type}</div>
-                      <div style={mutedText}>
-                        {formatDate(row.created_at)}
-                      </div>
-                    </div>
-
-                    <div style={{ textAlign: "right" }}>
-                      <strong>{formatAmount(row.amount)}</strong>
-                      <div style={mutedText}>{row.status}</div>
-                    </div>
-                  </div>
-                ))
-              )}
+              ) : recentTransactions.map(transaction => (
+                <div key={transaction.id} style={{
+                  padding: "12px 0",
+                  borderBottom: "1px solid #263957"
+                }}>
+                  <strong>{transaction.transaction_type}</strong>
+                  <p style={{ margin: "5px 0" }}>
+                    {transaction.description}
+                  </p>
+                  <span style={mutedText}>
+                    {formatAmount(Number(transaction.amount))} · {formatDate(transaction.created_at)}
+                  </span>
+                </div>
+              ))}
             </div>
-          </>
+
+            <button style={primaryButton} onClick={refreshAll}>
+              Refresh Dashboard
+            </button>
+          </section>
         )}
+
         {activeSection === "Customers" && (
-          <>
+          <section>
             <h2 style={sectionTitle}>Customer Management</h2>
 
             <input
-              style={{ ...inputStyle, marginBottom: "15px" }}
-              placeholder="Search by name, email or account number..."
+              style={{ ...inputStyle, marginBottom: "16px" }}
+              placeholder="Search name, email or account number"
               value={search}
               onChange={event => setSearch(event.target.value)}
             />
@@ -1066,422 +1025,308 @@ export default function AdminApp() {
                   .includes(search.toLowerCase())
               )
               .map(customer => (
-                <div
-                  key={customer.id}
-                  style={{ ...cardStyle, marginBottom: "13px" }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      gap: "12px",
-                      flexWrap: "wrap"
-                    }}
-                  >
+                <div key={customer.id} style={{
+                  ...cardStyle,
+                  marginBottom: "14px"
+                }}>
+                  <div style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    flexWrap: "wrap",
+                    gap: "10px"
+                  }}>
                     <div>
-                      <strong style={{ color: "#102b50", fontSize: "16px" }}>
+                      <h3 style={{ margin: "0 0 6px" }}>
                         {customer.full_name || "Customer"}
-                      </strong>
-                      <div style={mutedText}>{customer.email}</div>
-                      <div style={mutedText}>
+                      </h3>
+                      <p style={mutedText}>{customer.email}</p>
+                      <p style={mutedText}>
                         Account: {customer.account_number}
-                      </div>
-                      <div style={mutedText}>
-                        Status: {customer.account_status}
-                      </div>
+                      </p>
+                      <p>
+                        Balance: <strong>{formatAmount(Number(customer.balance))}</strong>
+                      </p>
+                      <span style={{
+                        color: customer.account_status === "active"
+                          ? "#61d6a0" : "#ff8790"
+                      }}>
+                        {customer.account_status}
+                      </span>
                     </div>
 
-                    <div style={{ textAlign: "right" }}>
-                      <div style={mutedText}>Demo Balance</div>
-                      <strong style={{ color: "#18743b", fontSize: "18px" }}>
-                        {formatAmount(customer.balance)}
-                      </strong>
+                    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center" }}>
+                      <button
+                        style={buttonStyle}
+                        onClick={() => setSelectedCustomer(customer)}
+                      >
+                        Message
+                      </button>
+                      <button
+                        style={customer.account_status === "active"
+                          ? dangerButton : primaryButton}
+                        onClick={() => changeStatus(customer)}
+                      >
+                        {customer.account_status === "active"
+                          ? "Suspend" : "Activate"}
+                      </button>
+                      <button
+                        style={dangerButton}
+                        disabled={deletingCustomer === customer.id}
+                        onClick={() => deleteCustomer(customer)}
+                      >
+                        {deletingCustomer === customer.id
+                          ? "Deleting..." : "Delete"}
+                      </button>
                     </div>
                   </div>
 
-                  <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))",
-                      gap: "8px",
-                      marginTop: "15px"
-                    }}
-                  >
-                    <input
-                      style={inputStyle}
-                      type="number"
-                      min="0"
-                      placeholder="Credit amount"
-                      value={credits[customer.id] || ""}
-                      onChange={event =>
-                        setCredits(old => ({
-                          ...old,
-                          [customer.id]: event.target.value
-                        }))
-                      }
-                    />
+                  <div style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fit,minmax(130px,1fr))",
+                    gap: "10px",
+                    marginTop: "16px"
+                  }}>
+                    <div>
+                      <label style={mutedText}>Credit Amount</label>
+                      <input
+                        style={{ ...inputStyle, marginTop: "6px" }}
+                        type="number"
+                        placeholder="Amount"
+                        value={credits[customer.id] || ""}
+                        onChange={event =>
+                          setCredits(old => ({
+                            ...old,
+                            [customer.id]: event.target.value
+                          }))
+                        }
+                      />
+                      <button
+                        style={primaryButton}
+                        onClick={() => creditCustomer(customer)}
+                      >
+                        Credit
+                      </button>
+                    </div>
 
-                    <button
-                      style={goldButton}
-                      onClick={() => creditCustomer(customer)}
-                    >
-                      Credit Balance
-                    </button>
-
-                    <input
-                      style={inputStyle}
-                      type="number"
-                      min="0"
-                      placeholder="Debit amount"
-                      value={debits[customer.id] || ""}
-                      onChange={event =>
-                        setDebits(old => ({
-                          ...old,
-                          [customer.id]: event.target.value
-                        }))
-                      }
-                    />
-
-                    <button
-                      style={primaryButton}
-                      onClick={() => debitCustomer(customer)}
-                    >
-                      Debit Balance
-                    </button>
-
-                    <button
-                      style={buttonStyle}
-                      onClick={() => changeStatus(customer)}
-                    >
-                      {customer.account_status?.toLowerCase() === "suspended"
-                        ? "Activate Account"
-                        : "Suspend Account"}
-                    </button>
-
-                    <button
-                      style={dangerButton}
-                      disabled={deletingCustomer === customer.id}
-                      onClick={() => deleteCustomer(customer)}
-                    >
-                      {deletingCustomer === customer.id
-                        ? "Deleting..."
-                        : "Delete Customer"}
-                    </button>
+                    <div>
+                      <label style={mutedText}>Debit Amount</label>
+                      <input
+                        style={{ ...inputStyle, marginTop: "6px" }}
+                        type="number"
+                        placeholder="Amount"
+                        value={debits[customer.id] || ""}
+                        onChange={event =>
+                          setDebits(old => ({
+                            ...old,
+                            [customer.id]: event.target.value
+                          }))
+                        }
+                      />
+                      <button
+                        style={goldButton}
+                        onClick={() => debitCustomer(customer)}
+                      >
+                        Debit
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}
-
-            {customers.length === 0 && (
-              <div style={cardStyle}>No customers found.</div>
-            )}
-          </>
+          </section>
         )}
 
         {activeSection === "Transfers" && (
-          <>
+          <section>
             <h2 style={sectionTitle}>External Transfer Requests</h2>
 
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))",
-                gap: "12px",
-                marginBottom: "18px"
-              }}
-            >
+            <div style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit,minmax(140px,1fr))",
+              gap: "12px",
+              marginBottom: "18px"
+            }}>
               <div style={cardStyle}>
-                <div style={mutedText}>Pending</div>
-                <strong style={{ color: "#c58b22", fontSize: "22px" }}>
-                  {pending}
-                </strong>
+                <p style={mutedText}>Pending</p>
+                <h2>{pending}</h2>
               </div>
-
               <div style={cardStyle}>
-                <div style={mutedText}>Approved</div>
-                <strong style={{ color: "#18743b", fontSize: "22px" }}>
-                  {approved}
-                </strong>
+                <p style={mutedText}>Approved</p>
+                <h2>{approved}</h2>
               </div>
-
               <div style={cardStyle}>
-                <div style={mutedText}>Rejected</div>
-                <strong style={{ color: "#b42318", fontSize: "22px" }}>
-                  {rejected}
-                </strong>
+                <p style={mutedText}>Rejected</p>
+                <h2>{rejected}</h2>
               </div>
             </div>
 
             {requests.length === 0 ? (
               <div style={cardStyle}>No transfer requests found.</div>
-            ) : (
-              requests.map(request => {
-                const customer = customerById(request.sender_id);
+            ) : requests.map(request => (
+              <div key={request.id} style={{
+                ...cardStyle,
+                marginBottom: "14px"
+              }}>
+                <h3>{request.beneficiary_name}</h3>
+                <p style={mutedText}>
+                  Customer: {customerById(request.sender_id)?.email || request.sender_id}
+                </p>
+                <p>Amount: <strong>{request.currency} {request.amount}</strong></p>
+                <p>Country: {request.bank_country}</p>
+                <p>Bank: {request.bank_name}</p>
+                <p>Account: {request.beneficiary_account}</p>
+                <p>Description: {request.description}</p>
+                <p>Status: <strong>{request.status}</strong></p>
+                <p style={mutedText}>{formatDate(request.created_at)}</p>
 
-                return (
-                  <div
-                    key={request.id}
-                    style={{ ...cardStyle, marginBottom: "13px" }}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        gap: "10px",
-                        flexWrap: "wrap"
-                      }}
+                {request.status?.toLowerCase() === "pending" && (
+                  <div>
+                    <button
+                      style={primaryButton}
+                      onClick={() => reviewRequest(request, "Approved")}
                     >
-                      <div>
-                        <strong style={{ color: "#102b50" }}>
-                          {request.beneficiary_name}
-                        </strong>
-                        <div style={mutedText}>
-                          Sender: {customer?.full_name || customer?.email || "Customer"}
-                        </div>
-                        <div style={mutedText}>
-                          Bank: {request.bank_name} ({request.bank_country})
-                        </div>
-                        <div style={mutedText}>
-                          Account: {request.beneficiary_account}
-                        </div>
-                        <div style={mutedText}>
-                          Date: {formatDate(request.created_at)}
-                        </div>
-                      </div>
-
-                      <div style={{ textAlign: "right" }}>
-                        <strong style={{ color: "#102b50", fontSize: "18px" }}>
-                          {formatAmount(request.amount, request.currency)}
-                        </strong>
-                        <div style={mutedText}>
-                          Status: {request.status}
-                        </div>
-                      </div>
-                    </div>
-
-                    {request.description && (
-                      <p style={mutedText}>{request.description}</p>
-                    )}
-
-                    {request.status.toLowerCase() === "pending" && (
-                      <div style={{ display: "flex", gap: "8px", marginTop: "12px" }}>
-                        <button
-                          style={goldButton}
-                          onClick={() => reviewRequest(request, "approved")}
-                        >
-                          Approve
-                        </button>
-
-                        <button
-                          style={dangerButton}
-                          onClick={() => reviewRequest(request, "rejected")}
-                        >
-                          Reject
-                        </button>
-                      </div>
-                    )}
+                      Approve
+                    </button>
+                    <button
+                      style={dangerButton}
+                      onClick={() => reviewRequest(request, "Rejected")}
+                    >
+                      Reject
+                    </button>
                   </div>
-                );
-              })
-            )}
-          </>
+                )}
+              </div>
+            ))}
+          </section>
         )}
 
         {activeSection === "Transactions" && (
-          <>
-            <h2 style={sectionTitle}>All Transactions</h2>
+          <section>
+            <h2 style={sectionTitle}>Transaction History</h2>
 
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-                gap: "10px",
-                marginBottom: "14px"
-              }}
+            <input
+              style={{ ...inputStyle, marginBottom: "12px" }}
+              placeholder="Search customer or description"
+              value={search}
+              onChange={event => setSearch(event.target.value)}
+            />
+
+            <select
+              style={{ ...inputStyle, marginBottom: "16px" }}
+              value={statusFilter}
+              onChange={event => setStatusFilter(event.target.value)}
             >
-              <input
-                style={inputStyle}
-                placeholder="Search transactions..."
-                value={search}
-                onChange={event => setSearch(event.target.value)}
-              />
+              <option value="All">All Transactions</option>
+              <option value="credit">Credit</option>
+              <option value="debit">Debit</option>
+              <option value="transfer">Transfer</option>
+            </select>
 
-              <select
-                style={inputStyle}
-                value={statusFilter}
-                onChange={event => setStatusFilter(event.target.value)}
-              >
-                <option value="all">All statuses</option>
-                <option value="successful">Successful</option>
-                <option value="pending">Pending</option>
-                <option value="approved">Approved</option>
-                <option value="rejected">Rejected</option>
-              </select>
-            </div>
-
-            <div style={cardStyle}>
-              <div style={mutedText}>
-                Showing {filteredTransactions.length} transaction(s)
+            {filteredTransactions.length === 0 ? (
+              <div style={cardStyle}>No transactions found.</div>
+            ) : filteredTransactions.map(transaction => (
+              <div key={transaction.id} style={{
+                ...cardStyle,
+                marginBottom: "12px"
+              }}>
+                <strong>{transaction.transaction_type}</strong>
+                <p>{transaction.description}</p>
+                <p>
+                  Customer: {transaction.customer?.full_name || transaction.customer?.email || transaction.user_id}
+                </p>
+                <h3>{formatAmount(Number(transaction.amount))}</h3>
+                <span style={mutedText}>
+                  {formatDate(transaction.created_at)}
+                </span>
               </div>
-
-              {filteredTransactions.length === 0 ? (
-                <p>No transactions found.</p>
-              ) : (
-                filteredTransactions.map(row => (
-                  <div
-                    key={`${row.id}-${row.type}`}
-                    style={{
-                      padding: "13px 0",
-                      borderBottom: "1px solid #edf0f5",
-                      display: "flex",
-                      justifyContent: "space-between",
-                      gap: "12px",
-                      flexWrap: "wrap"
-                    }}
-                  >
-                    <div>
-                      <strong>{row.name}</strong>
-                      <div style={mutedText}>{row.type}</div>
-                      <div style={mutedText}>{row.description}</div>
-                      <div style={mutedText}>
-                        {formatDate(row.created_at)}
-                      </div>
-                    </div>
-
-                    <div style={{ textAlign: "right" }}>
-                      <strong>{formatAmount(row.amount)}</strong>
-                      <div style={mutedText}>{row.status}</div>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </>
+            ))}
+          </section>
         )}
 
         {activeSection === "Activity Log" && (
-          <>
+          <section>
             <h2 style={sectionTitle}>Admin Activity Log</h2>
 
-            <div style={cardStyle}>
-              {activities.length === 0 ? (
-                <p style={mutedText}>No activity records found.</p>
-              ) : (
-                activities.map((activity, index) => {
-                  const customer = customerById(activity.customer_id);
-
-                  return (
-                    <div
-                      key={activity.id || index}
-                      style={{
-                        padding: "13px 0",
-                        borderBottom: "1px solid #edf0f5"
-                      }}
-                    >
-                      <strong style={{ color: "#102b50" }}>
-                        {activity.activity_type || "Activity"}
-                      </strong>
-
-                      <div style={mutedText}>
-                        Customer: {customer?.full_name || customer?.email || activity.customer_id || "—"}
-                      </div>
-
-                      <div style={{ marginTop: "5px" }}>
-                        {activity.details || "No additional details"}
-                      </div>
-
-                      <div style={mutedText}>
-                        {formatDate(activity.created_at)}
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </>
+            {activities.length === 0 ? (
+              <div style={cardStyle}>No activity recorded.</div>
+            ) : activities.map((activity, index) => (
+              <div key={activity.id || index} style={{
+                ...cardStyle,
+                marginBottom: "10px"
+              }}>
+                <strong>{activity.action || "Admin activity"}</strong>
+                <p style={mutedText}>
+                  {activity.created_at
+                    ? formatDate(activity.created_at)
+                    : ""}
+                </p>
+              </div>
+            ))}
+          </section>
         )}
 
         {activeSection === "Notifications" && (
-          <>
+          <section>
             <h2 style={sectionTitle}>Customer Notifications</h2>
 
-            <div style={cardStyle}>
-              {notifications.length === 0 ? (
-                <p style={mutedText}>No notifications found.</p>
-              ) : (
-                notifications.map((notification, index) => {
-                  const customer = customerById(
-                    notification.customer_id || ""
-                  );
-
-                  return (
-                    <div
-                      key={notification.id || index}
-                      style={{
-                        padding: "13px 0",
-                        borderBottom: "1px solid #edf0f5"
-                      }}
-                    >
-                      <strong style={{ color: "#102b50" }}>
-                        {notification.title}
-                      </strong>
-
-                      <div style={mutedText}>
-                        To: {customer?.full_name || customer?.email || "Customer"}
-                      </div>
-
-                      <p style={{ margin: "7px 0" }}>
-                        {notification.message}
-                      </p>
-
-                      <div style={mutedText}>
-                        {formatDate(notification.created_at)}
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </>
+            {notifications.length === 0 ? (
+              <div style={cardStyle}>No notifications found.</div>
+            ) : notifications.map(notification => (
+              <div key={notification.id} style={{
+                ...cardStyle,
+                marginBottom: "12px"
+              }}>
+                <h3>{notification.title}</h3>
+                <p>{notification.message}</p>
+                <p style={mutedText}>
+                  Customer: {customerById(notification.customer_id)?.email || notification.customer_id}
+                </p>
+                <span style={mutedText}>
+                  {formatDate(notification.created_at)}
+                </span>
+              </div>
+            ))}
+          </section>
         )}
 
         {activeSection === "Messages" && (
-          <>
+          <section>
             <h2 style={sectionTitle}>Send Customer Message</h2>
 
-            <div style={{ ...cardStyle, maxWidth: "650px" }}>
-              <label style={mutedText}>Select customer</label>
-
+            <div style={cardStyle}>
+              <label style={mutedText}>Select Customer</label>
               <select
-                style={{ ...inputStyle, marginTop: "6px", marginBottom: "14px" }}
-                value={selectedCustomer}
-                onChange={event => setSelectedCustomer(event.target.value)}
+                style={{ ...inputStyle, marginTop: "7px", marginBottom: "16px" }}
+                value={selectedCustomer?.id || ""}
+                onChange={event => {
+                  const customer = customers.find(
+                    item => item.id === event.target.value
+                  );
+                  setSelectedCustomer(customer || null);
+                }}
               >
-                <option value="">Choose customer</option>
+                <option value="">Choose a customer</option>
                 {customers.map(customer => (
                   <option key={customer.id} value={customer.id}>
-                    {customer.full_name || customer.email} — {customer.account_number}
+                    {customer.full_name || customer.email} — {customer.email}
                   </option>
                 ))}
               </select>
 
-              <label style={mutedText}>Message subject</label>
-
+              <label style={mutedText}>Message Subject</label>
               <input
-                style={{ ...inputStyle, marginTop: "6px", marginBottom: "14px" }}
+                style={{ ...inputStyle, marginTop: "7px", marginBottom: "16px" }}
                 value={messageSubject}
                 onChange={event => setMessageSubject(event.target.value)}
                 placeholder="Enter message subject"
               />
 
               <label style={mutedText}>Message</label>
-
               <textarea
                 style={{
                   ...inputStyle,
+                  marginTop: "7px",
                   minHeight: "120px",
-                  resize: "vertical",
-                  marginTop: "6px",
-                  marginBottom: "14px"
+                  resize: "vertical"
                 }}
                 value={messageBody}
                 onChange={event => setMessageBody(event.target.value)}
@@ -1490,29 +1335,230 @@ export default function AdminApp() {
 
               <button
                 style={primaryButton}
+                disabled={!selectedCustomer || !messageBody.trim() || sendingMessage}
                 onClick={sendCustomerMessage}
-                disabled={sendingMessage}
               >
                 {sendingMessage ? "Sending..." : "Send Message"}
               </button>
             </div>
-          </>
+          </section>
+        )}
+
+        {activeSection === "Support Inbox" && (
+          <section>
+            <h2 style={sectionTitle}>Customer Support Inbox</h2>
+
+            <div style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,300px),1fr))",
+              gap: "16px",
+              alignItems: "start"
+            }}>
+              <div style={cardStyle}>
+                <h3>Support Tickets ({supportTickets.length})</h3>
+
+                {supportTickets.length === 0 ? (
+                  <p style={mutedText}>No support tickets yet.</p>
+                ) : supportTickets.map(ticket => {
+                  const customer = customerById(ticket.customer_id);
+
+                  return (
+                    <button
+                      key={ticket.id}
+                      onClick={() => {
+                        setSelectedSupportTicket(ticket);
+                        loadSupportMessages(ticket.id);
+                      }}
+                      style={{
+                        display: "block",
+                        width: "100%",
+                        textAlign: "left",
+                        padding: "13px",
+                        margin: "8px 0",
+                        borderRadius: "10px",
+                        border: selectedSupportTicket?.id === ticket.id
+                          ? "1px solid #d5ad61"
+                          : "1px solid #344967",
+                        background: selectedSupportTicket?.id === ticket.id
+                          ? "#203858" : "#0c192d",
+                        color: "#ffffff",
+                        cursor: "pointer"
+                      }}
+                    >
+                      <strong>{ticket.subject}</strong>
+                      <p style={mutedText}>
+                        {customer?.full_name || customer?.email || "Customer"}
+                      </p>
+                      <p style={mutedText}>
+                        {ticket.category} · {ticket.priority}
+                      </p>
+                      <span style={{
+                        color: ticket.status === "Resolved"
+                          ? "#61d6a0" : "#e6bd70"
+                      }}>
+                        {ticket.status}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div style={cardStyle}>
+                {!selectedSupportTicket ? (
+                  <div>
+                    <h3>Conversation</h3>
+                    <p style={mutedText}>
+                      Select a support ticket to view the conversation.
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    <h3>{selectedSupportTicket.subject}</h3>
+
+                    <p style={mutedText}>
+                      Customer: {
+                        customerById(selectedSupportTicket.customer_id)?.email ||
+                        selectedSupportTicket.customer_id
+                      }
+                    </p>
+
+                    <p style={mutedText}>
+                      Category: {selectedSupportTicket.category}
+                    </p>
+
+                    <p style={mutedText}>
+                      Opened: {formatDate(selectedSupportTicket.created_at)}
+                    </p>
+
+                    <p>
+                      Status: <strong>{selectedSupportTicket.status}</strong>
+                    </p>
+
+                    <div style={{
+                      display: "flex",
+                      flexWrap: "wrap",
+                      gap: "6px",
+                      marginBottom: "14px"
+                    }}>
+                      {["Open", "In Progress", "Resolved"].map(status => (
+                        <button
+                          key={status}
+                          style={{
+                            ...buttonStyle,
+                            background: selectedSupportTicket.status === status
+                              ? "#1768d5" : "#1b2d49"
+                          }}
+                          onClick={() => changeSupportStatus(status)}
+                        >
+                          {status}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div style={{
+                      padding: "12px",
+                      background: "#0c192d",
+                      borderRadius: "10px",
+                      marginBottom: "14px"
+                    }}>
+                      <strong>Customer's original request</strong>
+                      <p style={{ whiteSpace: "pre-wrap" }}>
+                        {selectedSupportTicket.description}
+                      </p>
+                    </div>
+
+                    <h4>Conversation Messages</h4>
+
+                    <div style={{
+                      maxHeight: "350px",
+                      overflowY: "auto",
+                      padding: "10px",
+                      background: "#0c192d",
+                      borderRadius: "10px"
+                    }}>
+                      {supportMessages.length === 0 ? (
+                        <p style={mutedText}>No replies yet.</p>
+                      ) : supportMessages.map(chat => (
+                        <div
+                          key={chat.id}
+                          style={{
+                            display: "flex",
+                            justifyContent: chat.sender_role === "admin"
+                              ? "flex-end" : "flex-start",
+                            marginBottom: "12px"
+                          }}
+                        >
+                          <div style={{
+                            maxWidth: "85%",
+                            padding: "11px",
+                            borderRadius: "12px",
+                            background: chat.sender_role === "admin"
+                              ? "#1768d5" : "#263957",
+                            color: "#ffffff"
+                          }}>
+                            <small style={{ color: "#d5ddec" }}>
+                              {chat.sender_role === "admin" ? "Admin" : "Customer"}
+                            </small>
+                            <p style={{
+                              margin: "6px 0",
+                              whiteSpace: "pre-wrap",
+                              overflowWrap: "anywhere"
+                            }}>
+                              {chat.message}
+                            </p>
+                            <small style={{ color: "#d5ddec" }}>
+                              {formatDate(chat.created_at)}
+                            </small>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {selectedSupportTicket.status !== "Resolved" ? (
+                      <div style={{ marginTop: "14px" }}>
+                        <textarea
+                          style={{
+                            ...inputStyle,
+                            minHeight: "100px",
+                            resize: "vertical"
+                          }}
+                          placeholder="Write your reply..."
+                          value={supportReply}
+                          onChange={event => setSupportReply(event.target.value)}
+                        />
+
+                        <button
+                          style={primaryButton}
+                          disabled={!supportReply.trim() || sendingSupportReply}
+                          onClick={sendSupportReply}
+                        >
+                          {sendingSupportReply ? "Sending..." : "Send Reply"}
+                        </button>
+                      </div>
+                    ) : (
+                      <p style={mutedText}>
+                        This ticket is resolved. Change its status to Open or In Progress to reply.
+                      </p>
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
+          </section>
         )}
 
         {activeSection === "Gift Card Redemptions" && (
-          <>
-            <h2 style={sectionTitle}>Gift Card Redemptions</h2>
-            <div style={cardStyle}>
-              <GiftCardAdmin />
-            </div>
-          </>
+          <section>
+            <h2 style={sectionTitle}>Gift Card Management</h2>
+            <GiftCardAdmin />
+          </section>
         )}
 
         {activeSection === "Settings" && (
-          <>
-            <h2 style={sectionTitle}>Admin Settings</h2>
+          <section>
+            <h2 style={sectionTitle}>App Settings</h2>
 
-            <div style={{ ...cardStyle, maxWidth: "650px" }}>
+            <div style={cardStyle}>
               <label style={mutedText}>Application Name</label>
               <input
                 style={{ ...inputStyle, marginTop: "6px", marginBottom: "14px" }}
@@ -1549,13 +1595,13 @@ export default function AdminApp() {
                 }
               />
 
-              <label style={mutedText}>Application Information</label>
+              <label style={mutedText}>App Information</label>
               <textarea
                 style={{
                   ...inputStyle,
-                  minHeight: "90px",
                   marginTop: "6px",
-                  marginBottom: "14px"
+                  marginBottom: "14px",
+                  minHeight: "110px"
                 }}
                 value={settings.app_info}
                 onChange={event =>
@@ -1566,11 +1612,15 @@ export default function AdminApp() {
                 }
               />
 
-              <button style={goldButton} onClick={saveSettings}>
-                Save Settings
+              <button
+                style={goldButton}
+                disabled={loading}
+                onClick={saveSettings}
+              >
+                {loading ? "Saving..." : "Save Settings"}
               </button>
             </div>
-          </>
+          </section>
         )}
       </main>
     </div>
