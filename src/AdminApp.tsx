@@ -726,18 +726,7 @@ export default function AdminApp() {
     }).format(Number(value || 0));
   }
 
-  const navItems = [
-    "Overview",
-    "Customers",
-    "Transfers",
-    "Transactions",
-    "Activity Log",
-    "Notifications",
-    "Messages",
-    "Support Inbox",
-    "Gift Card Redemptions",
-    "Settings"
-  ];
+  
   if (!admin) {
     return (
       <div style={{
