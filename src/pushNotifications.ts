@@ -4,15 +4,22 @@ import { supabase } from "./supabase";
 const VAPID_PUBLIC_KEY =
   "BCIWooniNDgOf2BfhepMEkXjXiQ5BS6Cif-SELc5Cdg54zwmJn7cgCbXZ7Wn4xRNwkHvN2G28xRKg5zu3yfaPWo";
 
-function decodeKey(value: string): Uint8Array {
+function decodeKey(value: string): ArrayBuffer {
   const padding = "=".repeat((4 - (value.length % 4)) % 4);
   const base64 = (value + padding)
     .replace(/-/g, "+")
     .replace(/_/g, "/");
 
   const raw = atob(base64);
+  const bytes = Uint8Array.from(
+    raw,
+    char => char.charCodeAt(0)
+  );
 
-  return Uint8Array.from(raw, char => char.charCodeAt(0));
+  const buffer = new ArrayBuffer(bytes.length);
+  new Uint8Array(buffer).set(bytes);
+
+  return buffer;
 }
 
 export function setupPushNotifications(userId: string) {
@@ -35,12 +42,10 @@ export function setupPushNotifications(userId: string) {
         return;
       }
 
-      const permissionPromise =
+      const permission =
         Notification.permission === "default"
-          ? Notification.requestPermission()
-          : Promise.resolve(Notification.permission);
-
-      const permission = await permissionPromise;
+          ? await Notification.requestPermission()
+          : Notification.permission;
 
       if (permission !== "granted") return;
 
@@ -58,7 +63,11 @@ export function setupPushNotifications(userId: string) {
 
       const details = subscription.toJSON();
 
-      if (!details.endpoint || !details.keys?.p256dh || !details.keys?.auth) {
+      if (
+        !details.endpoint ||
+        !details.keys?.p256dh ||
+        !details.keys?.auth
+      ) {
         throw new Error("Invalid push subscription.");
       }
 
