@@ -234,6 +234,66 @@ useEffect(() => {
     setNotifications(notificationData || []);
   }
 
+  // LIVE BALANCE AND TRANSACTION UPDATES
+
+  useEffect(() => {
+    if (!user?.id) return;
+
+    const channel = supabase
+      .channel(`customer-live-${user.id}`)
+
+      // Listen for balance changes
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "profiles",
+          filter: `id=eq.${user.id}`
+        },
+        payload => {
+          if (payload.new) {
+            setProfile(payload.new);
+          }
+        }
+      )
+
+      // Listen for new or updated transactions
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "transactions",
+          filter: `user_id=eq.${user.id}`
+        },
+        () => {
+          void loadData();
+        }
+      )
+
+      // Listen for external transfer updates
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "external_transfer_requests",
+          filter: `sender_id=eq.${user.id}`
+        },
+        () => {
+          void loadData();
+        }
+      )
+
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [user?.id]);
+
+
   useEffect(() => {
     if (user) {
       loadData();
