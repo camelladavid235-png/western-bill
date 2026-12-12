@@ -14,7 +14,8 @@ export const countryCurrencies: Record<string, string> = {
   Australia: "AUD",
   Ghana: "GHS",
   "South Africa": "ZAR",
-  Angola: "AOA"
+  Angola: "AOA",
+  Nicaragua: "NIO"
 };
 
 export async function loadExchangeRates(): Promise<Record<string, number>> {
