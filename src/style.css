@@ -2919,6 +2919,273 @@ html[data-theme="dark"] div[style*="max-width: 760px"] > div:nth-of-type(n+3) {
   }
 }
 
+/* WESTERN BILL — PREMIUM CUSTOMER SUPPORT */
+
+.support-premium {
+  max-width: 850px;
+  margin: auto;
+  padding: 22px 16px 110px;
+  color: #172b47;
+}
+
+.support-premium .support-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 30px 24px;
+  margin-bottom: 20px;
+  border: 1px solid #d8ad55;
+  border-radius: 23px;
+  background: linear-gradient(135deg, #071b3a, #123c70 65%, #1c528b);
+  color: #ffffff;
+  box-shadow: 0 14px 32px #071b3a24;
+}
+
+.support-premium .support-hero::after {
+  content: "WB";
+  position: absolute;
+  right: 12px;
+  bottom: -35px;
+  font-size: 115px;
+  font-weight: 900;
+  color: #ffffff0b;
+  pointer-events: none;
+}
+
+.support-premium .support-icon {
+  width: 55px;
+  height: 55px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 18px;
+  border: 1px solid #d8ad55;
+  border-radius: 17px;
+  background: #ffffff16;
+  color: #f3d58f;
+  font-size: 27px;
+}
+
+.support-premium .support-hero h2 {
+  color: #ffffff;
+  font-size: 25px;
+  font-weight: 900;
+  letter-spacing: -.4px;
+  margin-bottom: 9px;
+}
+
+.support-premium .support-hero p {
+  color: #dce7f5;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.support-premium .support-online {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 7px 12px;
+  border: 1px solid #ffffff35;
+  border-radius: 30px;
+  background: #ffffff12;
+  color: #f2d48c;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.support-premium .support-card {
+  position: relative;
+  padding: 22px !important;
+  margin: 14px 0;
+  border: 1px solid #e4e9f1 !important;
+  border-radius: 20px !important;
+  background: linear-gradient(145deg, #ffffff, #f9fbfe) !important;
+  box-shadow: 0 9px 25px #071b3a0d !important;
+  transition: .2s ease;
+}
+
+.support-premium .support-card h3 {
+  color: #102f59;
+  font-size: 17px;
+  font-weight: 900;
+  margin: 9px 0;
+}
+
+.support-premium .support-card p {
+  color: #718096;
+  font-size: 13px;
+  line-height: 1.7;
+  margin-bottom: 15px;
+}
+
+.support-premium .support-card-icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e5d3a5;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #eaf1ff, #fff5df);
+  color: #123d78;
+  font-size: 23px;
+}
+
+.support-premium .support-card:hover {
+  border-color: #d8ad55 !important;
+  box-shadow: 0 12px 28px #071b3a14 !important;
+}
+
+.support-premium .support-footer {
+  padding: 22px;
+  margin-top: 20px;
+  border: 1px solid #e5d3a5;
+  border-radius: 18px;
+  background: #fffaf0;
+  text-align: center;
+}
+
+.support-premium .support-footer strong {
+  color: #102f59;
+  font-size: 14px;
+}
+
+.support-premium .support-footer p {
+  color: #8a795b;
+  margin-top: 7px;
+  font-size: 12px;
+}
+
+.support-premium .primary-button {
+  min-height: 49px;
+  border: 1px solid #d8ad55 !important;
+  border-radius: 13px !important;
+  background: linear-gradient(135deg, #071b3a, #174b88) !important;
+  color: #f5d58c !important;
+  font-weight: 850 !important;
+  box-shadow: 0 6px 16px #071b3a1c;
+}
+
+.support-premium .secondary-button {
+  min-height: 46px;
+  border: 1px solid #dce4ef !important;
+  border-radius: 13px !important;
+  background: #f5f8fc !important;
+  color: #123d78 !important;
+  font-weight: 800 !important;
+}
+
+.support-premium button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+/* WESTERN BILL — PREMIUM LIVE CHAT */
+
+.support-premium .activity-card:has(> div[style*="background: rgb(21, 54, 93)"]) {
+  border: 1px solid #e2c47f !important;
+  box-shadow: 0 15px 35px #071b3a17 !important;
+}
+
+.support-premium .activity-card > div[style*="background: rgb(21, 54, 93)"] {
+  background: linear-gradient(120deg, #071b3a, #17477e) !important;
+  border-bottom: 2px solid #d8ad55;
+}
+
+.support-premium textarea {
+  background: #f7f9fc !important;
+  color: #102f59 !important;
+  border: 1px solid #dce4ef !important;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.support-premium textarea:focus {
+  background: #ffffff !important;
+  border-color: #c9a24f !important;
+  box-shadow: 0 0 0 3px #d8ad5525;
+}
+
+.support-premium .activity-card small {
+  color: #8491a5;
+}
+
+.support-premium .activity-card button {
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.support-premium .activity-card button:active {
+  transform: scale(.97);
+}
+
+.support-premium .support-card a {
+  border-radius: 13px !important;
+  font-weight: 800;
+}
+
+.support-premium .support-card h3 {
+  letter-spacing: -.2px;
+}
+
+/* CHAT MESSAGE PRESENTATION */
+
+.support-premium .activity-card [style*="borderRadius: 16px"] {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.support-premium .activity-card [style*="borderRadius: 16px"] strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.support-premium .activity-card [style*="borderRadius: 16px"] p {
+  font-size: 13px;
+}
+
+/* CONVERSATION HISTORY */
+
+.support-premium .support-card > small {
+  display: inline-block;
+  margin: 5px 0 10px;
+  color: #8491a5;
+}
+
+.support-premium .support-card > p[style*="font-weight: 700"] {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 30px;
+  background: #edf2f8;
+  font-size: 11px;
+}
+
+/* MOBILE SUPPORT LAYOUT */
+
+@media (max-width: 600px) {
+  .support-premium {
+    padding: 14px 10px 100px;
+  }
+
+  .support-premium .support-hero {
+    padding: 24px 19px;
+    border-radius: 19px;
+  }
+
+  .support-premium .support-hero h2 {
+    font-size: 22px;
+  }
+
+  .support-premium .support-card {
+    padding: 18px !important;
+    border-radius: 17px !important;
+  }
+
+  .support-premium .activity-card {
+    max-width: 100%;
+  }
+
+  .support-premium textarea {
+    font-size: 16px;
+  }
+}
+
+
 
 
 
