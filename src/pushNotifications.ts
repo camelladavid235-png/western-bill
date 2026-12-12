@@ -2,7 +2,7 @@
 import { supabase } from "./supabase";
 
 const VAPID_PUBLIC_KEY =
-  "BCIWooniNDgOf2BfhepMEkXjXiQ5BS6Cif-SELc5Cdg54zwmJn7cgCbXZ7Wn4xRNwkHvN2G28xRKg5zu3yfaPWo";
+  BCQN_gL3qnShfSIkzzKfwm5RwPGmVZ5Kho1hC7_noM_2RRF54Q8Ps-3S6tN3POKiLnZNmNcb2GKOG3EvsIP104s
 
 function decodeKey(value: string): ArrayBuffer {
   const padding = "=".repeat((4 - (value.length % 4)) % 4);
