@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "./supabase";
+import { setupPushNotifications } from "./pushNotifications";
 
 import Auth from "./Auth";
 import Dashboard from "./Dashboard";
@@ -111,6 +112,13 @@ export default function App() {
     return () =>
       listener.subscription.unsubscribe();
   }, []);
+// AUTOMATIC PHONE PUSH NOTIFICATIONS
+
+useEffect(() => {
+  if (user?.id) {
+    setupPushNotifications(user.id);
+  }
+}, [user?.id]);
 
   // AUTO LOGOUT AFTER 30 SECONDS OF INACTIVITY
 
