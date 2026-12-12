@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { t } from "./translations";
 import { supabase } from "./supabase";
 
@@ -47,6 +47,54 @@ export default function Support({ language }: Props) {
     loadTickets();
   }, []);
 
+  useEffect(() => {
+    if (!selectedTicket) return;
+
+    const ticketId = selectedTicket.id;
+
+    loadMessages(ticketId);
+
+    const channel = supabase
+      .channel(`customer-support-${ticketId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "support_messages",
+          filter: `ticket_id=eq.${ticketId}`,
+        },
+        (payload) => {
+          const newMessage = payload.new as SupportMessage;
+
+          setMessages((current) => {
+            if (current.some((message) => message.id === newMessage.id)) {
+              return current;
+            }
+
+            return [...current, newMessage];
+          });
+        }
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "support_tickets",
+          filter: `id=eq.${ticketId}`,
+        },
+        (payload) => {
+          setSelectedTicket(payload.new as Ticket);
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [selectedTicket?.id]);
+
   async function loadTickets() {
     setLoading(true);
     setError("");
@@ -77,7 +125,21 @@ export default function Support({ language }: Props) {
     setLoading(false);
   }
 
-  async function createTicket(e: React.FormEvent<HTMLFormElement>) {
+  async function loadMessages(ticketId: string) {
+    const { data, error: messageError } = await supabase
+      .from("support_messages")
+      .select("*")
+      .eq("ticket_id", ticketId)
+      .order("created_at", { ascending: true });
+
+    if (messageError) {
+      setError(messageError.message);
+      return;
+    }
+
+    setMessages(data || []);
+  }
+  async function createTicket(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     if (!subject.trim() || !description.trim()) {
@@ -127,48 +189,33 @@ export default function Support({ language }: Props) {
         message: description.trim(),
       });
 
-    if (messageError) {
-      setError(
-        "Your ticket was created, but the conversation message could not be saved."
-      );
-    } else {
-      setSuccess("Your support request has been submitted successfully.");
-    }
-
     setSubject("");
     setCategory("General");
     setDescription("");
 
     await loadTickets();
     setSelectedTicket(data);
-    await loadMessages(data.id);
-
-    setSubmitting(false);
-  }
-
-  async function loadMessages(ticketId: string) {
-    const { data, error: messageError } = await supabase
-      .from("support_messages")
-      .select("*")
-      .eq("ticket_id", ticketId)
-      .order("created_at", { ascending: true });
 
     if (messageError) {
-      setError(messageError.message);
-      return;
+      setError(
+        "Your request was created, but its first message could not be saved."
+      );
+    } else {
+      setSuccess("Your support conversation has been opened.");
     }
 
-    setMessages(data || []);
+    setSubmitting(false);
   }
 
   async function openTicket(ticket: Ticket) {
     setSelectedTicket(ticket);
     setMessages([]);
+    setReply("");
     setError("");
-    await loadMessages(ticket.id);
+    setSuccess("");
   }
 
-  async function sendReply(e: React.FormEvent<HTMLFormElement>) {
+  async function sendReply(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     if (!reply.trim() || !selectedTicket) return;
@@ -199,19 +246,24 @@ export default function Support({ language }: Props) {
       setError(sendError.message);
     } else {
       setReply("");
-      await loadMessages(selectedTicket.id);
-      setSuccess("Your message has been sent.");
+      setSuccess("Message sent.");
     }
 
     setSendingReply(false);
+  }
+
+  function statusColor(status: string) {
+    if (status === "Resolved") return "#16a34a";
+    if (status === "In Progress") return "#2563eb";
+    return "#d97706";
   }
   return (
     <div className="form-section support-premium">
       <div className="support-hero">
         <div className="support-icon">✦</div>
         <h2>{tr("helpSupport")}</h2>
-        <p>{tr("supportIntro")}</p>
-        <span className="support-online">● Support available</span>
+        <p>Chat directly with the Western Bill support team.</p>
+        <span className="support-online">● In-app Support Centre</span>
       </div>
 
       {error && (
@@ -234,54 +286,84 @@ export default function Support({ language }: Props) {
             onClick={() => {
               setSelectedTicket(null);
               setMessages([]);
+              setReply("");
               setError("");
               setSuccess("");
+              loadTickets();
             }}
           >
-            ← Back to Support Centre
+            ← Back to Support
           </button>
 
           <h3>{selectedTicket.subject}</h3>
+          <p>{selectedTicket.category}</p>
+
           <p>
-            {selectedTicket.category} · {selectedTicket.status}
+            Status:{" "}
+            <strong style={{ color: statusColor(selectedTicket.status) }}>
+              {selectedTicket.status}
+            </strong>
           </p>
 
-          <div className="support-conversation">
+          <div
+            className="support-conversation"
+            style={{
+              maxHeight: "420px",
+              overflowY: "auto",
+              padding: "10px",
+              margin: "15px 0",
+            }}
+          >
             {messages.length === 0 ? (
-              <p>No messages yet.</p>
+              <p>Loading conversation...</p>
             ) : (
               messages.map((message) => (
                 <div
                   key={message.id}
-                  className="activity-card"
                   style={{
-                    marginBottom: "10px",
-                    textAlign:
-                      message.sender_role === "customer" ? "right" : "left",
+                    display: "flex",
+                    justifyContent:
+                      message.sender_role === "customer"
+                        ? "flex-end"
+                        : "flex-start",
+                    marginBottom: "12px",
                   }}
                 >
-                  <strong>
-                    {message.sender_role === "admin"
-                      ? "Western Bill Support"
-                      : "You"}
-                  </strong>
-                  <p>{message.message}</p>
-                  <small>
-                    {new Date(message.created_at).toLocaleString()}
-                  </small>
+                  <div
+                    style={{
+                      maxWidth: "85%",
+                      padding: "12px",
+                      borderRadius: "12px",
+                      background:
+                        message.sender_role === "customer"
+                          ? "#e8f0ff"
+                          : "#f1f5f9",
+                      color: "#172033",
+                    }}
+                  >
+                    <strong>
+                      {message.sender_role === "admin"
+                        ? "Western Bill Support"
+                        : "You"}
+                    </strong>
+                    <p style={{ margin: "6px 0" }}>{message.message}</p>
+                    <small>
+                      {new Date(message.created_at).toLocaleString()}
+                    </small>
+                  </div>
                 </div>
               ))
             )}
           </div>
 
-          {selectedTicket.status !== "Resolved" && (
+          {selectedTicket.status !== "Resolved" ? (
             <form onSubmit={sendReply}>
               <textarea
                 value={reply}
                 onChange={(e) => setReply(e.target.value)}
-                placeholder="Write your message..."
-                required
+                placeholder="Type your message to support..."
                 rows={3}
+                required
                 style={{ width: "100%", marginBottom: "12px" }}
               />
 
@@ -293,23 +375,20 @@ export default function Support({ language }: Props) {
                 {sendingReply ? "Sending..." : "Send Message"}
               </button>
             </form>
-          )}
-
-          {selectedTicket.status === "Resolved" && (
-            <p>This support request has been resolved.</p>
+          ) : (
+            <p>This conversation has been marked as resolved.</p>
           )}
         </div>
       ) : (
         <>
           <div className="activity-card support-card">
             <div className="support-card-icon">✉</div>
-            <h3>Submit a Support Request</h3>
-            <p>Tell us what you need help with.</p>
+            <h3>Start a Support Conversation</h3>
+            <p>Send a message and our support team can reply here.</p>
 
             <form onSubmit={createTicket}>
               <label>Subject</label>
               <input
-                type="text"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 placeholder="What do you need help with?"
@@ -333,13 +412,13 @@ export default function Support({ language }: Props) {
                 <option value="Other">Other</option>
               </select>
 
-              <label>Describe your issue</label>
+              <label>Your message</label>
               <textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Explain how we can help..."
-                required
+                placeholder="Write your message..."
                 rows={4}
+                required
                 maxLength={3000}
                 style={{ width: "100%", marginBottom: "12px" }}
               />
@@ -349,23 +428,24 @@ export default function Support({ language }: Props) {
                 className="primary-button"
                 disabled={submitting}
               >
-                {submitting ? "Submitting..." : "Submit Request"}
+                {submitting ? "Opening conversation..." : "Start Conversation"}
               </button>
             </form>
           </div>
 
           <div className="activity-card support-card">
             <div className="support-card-icon">☷</div>
-            <h3>My Support Requests</h3>
+            <h3>My Support Conversations</h3>
+
             {loading ? (
-              <p>Loading your support requests...</p>
+              <p>Loading conversations...</p>
             ) : tickets.length === 0 ? (
-              <p>You haven't submitted any support requests yet.</p>
+              <p>You have no support conversations yet.</p>
             ) : (
               tickets.map((ticket) => (
                 <button
-                  type="button"
                   key={ticket.id}
+                  type="button"
                   className="secondary-button"
                   onClick={() => openTicket(ticket)}
                   style={{
