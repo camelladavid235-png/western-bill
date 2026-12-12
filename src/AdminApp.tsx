@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 import { supabase } from "./supabase";
@@ -147,7 +146,7 @@ export default function AdminApp() {
 
   async function loadNotifications() {
     const { data } = await supabase
-      .from("notifications")
+      .from("customer_notifications")
       .select("*")
       .order("created_at", { ascending: false });
 
@@ -265,11 +264,12 @@ export default function AdminApp() {
     title: string,
     body: string
   ) {
-    await supabase.from("notifications").insert({
+    await supabase.from("customer_notifications").insert({
       customer_id: customerId,
       title,
       message: body,
-      notification_type: "Admin"
+      notification_type: "account",
+      is_read: false
     });
     loadNotifications();
   }
@@ -279,11 +279,12 @@ export default function AdminApp() {
 
     setSendingMessage(true);
 
-    const { error } = await supabase.from("notifications").insert({
+    const { error } = await supabase.from("customer_notifications").insert({
       customer_id: selectedCustomer.id,
       title: messageSubject.trim() || "Message from Western Bill",
       message: messageBody.trim(),
-      notification_type: "Message"
+      notification_type: "admin_message",
+      is_read: false
     });
 
     setSendingMessage(false);
@@ -423,7 +424,6 @@ export default function AdminApp() {
     await refreshAll();
     setLoading(false);
   }
-
   async function changeStatus(customer: Customer) {
     const nextStatus =
       customer.account_status === "active" ? "suspended" : "active";
@@ -481,7 +481,7 @@ export default function AdminApp() {
 
     await notifyCustomer(
       customer.id,
-      "Account credited",
+      "Balance credited",
       `Your account has been credited with ${formatAmount(amount)}.`
     );
 
@@ -517,12 +517,6 @@ export default function AdminApp() {
       setError(error.message);
       return;
     }
-
-    await notifyCustomer(
-      customer.id,
-      "Account debited",
-      `Your account has been debited ${formatAmount(amount)}.`
-    );
 
     await recordActivity(
       `Debited ${formatAmount(amount)} from ${customer.email}`
@@ -575,12 +569,6 @@ export default function AdminApp() {
       setError(error.message);
       return;
     }
-
-    await notifyCustomer(
-      request.sender_id,
-      `External transfer ${status.toLowerCase()}`,
-      `Your external transfer request for ${formatAmount(Number(request.amount))} is now ${status.toLowerCase()}.`
-    );
 
     await recordActivity(
       `${status} external transfer request ${request.id}`
@@ -666,16 +654,17 @@ export default function AdminApp() {
   );
 
   const cardStyle: CSSProperties = {
-    background: "#111f38",
-    border: "1px solid #263957",
-    borderRadius: "16px",
+    background: "linear-gradient(145deg, #142642, #0d192d)",
+    border: "1px solid #344967",
+    borderRadius: "17px",
     padding: "20px",
-    color: "#ffffff"
+    color: "#ffffff",
+    boxShadow: "0 8px 24px rgba(0,0,0,0.18)"
   };
 
   const buttonStyle: CSSProperties = {
     border: "1px solid #344967",
-    borderRadius: "9px",
+    borderRadius: "10px",
     padding: "10px 14px",
     background: "#1b2d49",
     color: "#ffffff",
@@ -696,15 +685,16 @@ export default function AdminApp() {
 
   const primaryButton: CSSProperties = {
     ...buttonStyle,
-    background: "#1768d5",
-    border: "1px solid #1768d5"
+    background: "linear-gradient(120deg, #1768d5, #124b9b)",
+    border: "1px solid #2878dc"
   };
 
   const goldButton: CSSProperties = {
     ...buttonStyle,
-    background: "#b88b39",
-    border: "1px solid #b88b39",
-    color: "#101827"
+    background: "linear-gradient(120deg, #e1bd70, #b88b39)",
+    border: "1px solid #e1bd70",
+    color: "#101827",
+    fontWeight: 700
   };
 
   const dangerButton: CSSProperties = {
@@ -753,27 +743,39 @@ export default function AdminApp() {
     return (
       <div style={{
         minHeight: "100vh",
-        background: "#081426",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        padding: "20px",
+        padding: "22px",
+        background: "radial-gradient(circle at top, #1b3558, #07111f 70%)",
         color: "#ffffff"
       }}>
         <div style={{
           ...cardStyle,
           width: "100%",
-          maxWidth: "420px"
+          maxWidth: "420px",
+          padding: "30px"
         }}>
-          <h1 style={{ color: "#d5ad61", textAlign: "center" }}>
-            Western Bill
-          </h1>
-          <h2 style={{ textAlign: "center" }}>Admin Login</h2>
-          <p style={{ ...mutedText, textAlign: "center" }}>
-            Secure administrator access
-          </p>
+          <div style={{ textAlign: "center", marginBottom: "26px" }}>
+            <div style={{
+              width: "58px",
+              height: "58px",
+              borderRadius: "17px",
+              margin: "0 auto 14px",
+              display: "grid",
+              placeItems: "center",
+              background: "linear-gradient(135deg, #e1bd70, #a8782c)",
+              color: "#101827",
+              fontSize: "25px",
+              fontWeight: 900
+            }}>W</div>
+            <h1 style={{ margin: 0, letterSpacing: "1px" }}>
+              WESTERN BILL
+            </h1>
+            <p style={mutedText}>Administrator Access</p>
+          </div>
 
-          <label>Email address</label>
+          <label>Email Address</label>
           <input
             style={{ ...inputStyle, marginTop: "7px", marginBottom: "16px" }}
             type="email"
@@ -784,21 +786,21 @@ export default function AdminApp() {
 
           <label>Password</label>
           <input
-            style={{ ...inputStyle, marginTop: "7px", marginBottom: "16px" }}
+            style={{ ...inputStyle, marginTop: "7px", marginBottom: "18px" }}
             type="password"
             value={password}
             onChange={event => setPassword(event.target.value)}
             placeholder="Password"
           />
 
-          {error && <p style={{ color: "#ff7b86" }}>{error}</p>}
+          {error && <p style={{ color: "#ff8793" }}>{error}</p>}
 
           <button
-            style={{ ...primaryButton, width: "100%", padding: "13px" }}
-            disabled={loading}
+            style={{ ...goldButton, width: "100%", padding: "13px" }}
+            disabled={loading || !email || !password}
             onClick={login}
           >
-            {loading ? "Signing in..." : "Sign In"}
+            {loading ? "Signing in..." : "Secure Admin Login"}
           </button>
         </div>
       </div>
@@ -808,14 +810,15 @@ export default function AdminApp() {
   return (
     <div style={{
       minHeight: "100vh",
-      background: "#081426",
+      display: "flex",
+      background: "#091525",
       color: "#ffffff",
       fontFamily: "Arial, sans-serif"
     }}>
       <header style={{
-        padding: "18px 20px",
-        background: "#101f38",
-        borderBottom: "1px solid #263957",
+        padding: "20px 22px",
+        background: "linear-gradient(120deg, #132744, #0d192d)",
+        borderBottom: "1px solid #344967",
         display: "flex",
         justifyContent: "space-between",
         alignItems: "center",
@@ -823,10 +826,10 @@ export default function AdminApp() {
         gap: "12px"
       }}>
         <div>
-          <h2 style={{ margin: 0, color: "#d5ad61" }}>
+          <h2 style={{ margin: 0, color: "#e1bd70", letterSpacing: "1px" }}>
             Western Bill
           </h2>
-          <span style={mutedText}>Administration Dashboard</span>
+          <span style={mutedText}>Premium Administration Dashboard</span>
         </div>
 
         <button style={dangerButton} onClick={logout}>
@@ -847,8 +850,10 @@ export default function AdminApp() {
             key={item}
             style={{
               ...buttonStyle,
-              background: activeSection === item ? "#1768d5" : "#1b2d49",
-              borderColor: activeSection === item ? "#1768d5" : "#344967"
+              background: activeSection === item
+                ? "linear-gradient(120deg, #1768d5, #124b9b)"
+                : "#1b2d49",
+              borderColor: activeSection === item ? "#4c91e7" : "#344967"
             }}
             onClick={() => {
               setActiveSection(item);
@@ -864,7 +869,13 @@ export default function AdminApp() {
         ))}
       </div>
 
-      <main style={{ padding: "20px", maxWidth: "1500px", margin: "auto" }}>
+      <main style={{
+        padding: "20px",
+        maxWidth: "1500px",
+        margin: "auto",
+        width: "100%",
+        boxSizing: "border-box"
+      }}>
         {error && (
           <div style={{
             padding: "12px",
@@ -971,7 +982,7 @@ export default function AdminApp() {
                     <span style={mutedText}>{item.count}</span>
                     <div style={{
                       height: `${Math.max(5, item.count / maxWeeklyActivity * 100)}px`,
-                      background: "#2879df",
+                      background: "linear-gradient(180deg, #4b9bf0, #1768d5)",
                       borderRadius: "5px 5px 0 0",
                       marginTop: "5px"
                     }} />
@@ -1054,10 +1065,17 @@ export default function AdminApp() {
                       </span>
                     </div>
 
-                    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center" }}>
+                    <div style={{
+                      display: "flex",
+                      flexWrap: "wrap",
+                      alignItems: "center"
+                    }}>
                       <button
                         style={buttonStyle}
-                        onClick={() => setSelectedCustomer(customer)}
+                        onClick={() => {
+                          setSelectedCustomer(customer);
+                          setActiveSection("Messages");
+                        }}
                       >
                         Message
                       </button>
@@ -1241,7 +1259,6 @@ export default function AdminApp() {
             ))}
           </section>
         )}
-
         {activeSection === "Activity Log" && (
           <section>
             <h2 style={sectionTitle}>Admin Activity Log</h2>
