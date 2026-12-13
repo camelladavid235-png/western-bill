@@ -14,28 +14,28 @@ type Props = {
 };
 
 function BankIcon({ name, size = 22 }: { name: string; size?: number }) {
-  const paths: Record<string, ReactNode> = {
-    transfer: <><path d="M4 8h15l-3-3" /><path d="m19 8-3 3" /><path d="M20 16H5l3 3" /><path d="m5 16 3-3" /></>,
-    bank: <><path d="m3 9 9-6 9 6" /><path d="M5 10h14" /><path d="M6 10v9M10 10v9M14 10v9M18 10v9" /><path d="M3 21h18" /></>,
-    history: <><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l3 2" /></>,
-    gift: <><rect x="3" y="9" width="18" height="12" rx="2" /><path d="M2 9h20v4H2zM12 9v12" /><path d="M12 9H7a2.5 2.5 0 1 1 2.5-2.5V9ZM12 9h5a2.5 2.5 0 1 0-2.5-2.5V9Z" /></>,
+  const icons: Record<string, ReactNode> = {
+    transfer: <><path d="M4 8h15l-3-3m3 3-3 3M20 16H5l3 3m-3-3 3-3" /></>,
+    bank: <><path d="m3 9 9-6 9 6M5 10h14M6 10v9m4-9v9m4-9v9m4-9v9M3 21h18" /></>,
+    history: <><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2" /></>,
+    gift: <><rect x="3" y="9" width="18" height="12" rx="2" /><path d="M2 9h20v4H2zM12 9v12M12 9H7a2.5 2.5 0 1 1 2.5-2.5V9ZM12 9h5a2.5 2.5 0 1 0-2.5-2.5V9Z" /></>,
     card: <><rect x="2.5" y="5" width="19" height="14" rx="2.5" /><path d="M3 10h18M7 15h4" /></>,
-    bell: <><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></>,
-    support: <><path d="M4 13v-2a8 8 0 0 1 16 0v2" /><rect x="3" y="12" width="4" height="7" rx="2" /><rect x="17" y="12" width="4" height="7" rx="2" /><path d="M17 19a5 5 0 0 1-5 3h-1" /></>,
+    bell: <><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></>,
+    support: <><path d="M4 13v-2a8 8 0 0 1 16 0v2" /><rect x="3" y="12" width="4" height="7" rx="2" /><rect x="17" y="12" width="4" height="7" rx="2" /></>,
     shield: <><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" /><path d="m9 12 2 2 4-4" /></>,
     globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" /></>,
-    settings: <><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.6-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.6 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z" /></>,
-    received: <><path d="M12 3v14" /><path d="m6 11 6 6 6-6" /><path d="M4 21h16" /></>,
-    sent: <><path d="M12 21V7" /><path d="m6 13 6-6 6 6" /><path d="M4 3h16" /></>,
+    settings: <><circle cx="12" cy="12" r="3" /><path d="m19 13 2 1-2 4-2-1-2 1-1 2h-4l-1-2-2-1-2 1-2-4 2-1v-2l-2-1 2-4 2 1 2-1 1-2h4l1 2 2 1 2-1 2 4-2 1z" /></>,
+    received: <><path d="M12 3v14m-6-6 6 6 6-6M4 21h16" /></>,
+    sent: <><path d="M12 21V7m-6 6 6-6 6 6M4 3h16" /></>,
     eye: <><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></>,
-    eyeOff: <><path d="m3 3 18 18" /><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" /><path d="M9.9 5.2A10 10 0 0 1 12 5c6.5 0 10 7 10 7a16 16 0 0 1-3 3.7M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.4 0 2.6-.3 3.7-.8" /></>
+    eyeOff: <><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10 10 0 0 1 12 5c6.5 0 10 7 10 7a16 16 0 0 1-3 3.7M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.4 0 2.6-.3 3.7-.8" /></>
   };
 
   return (
     <svg width={size} height={size} viewBox="0 0 24 24"
       fill="none" stroke="currentColor" strokeWidth="1.7"
       strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {paths[name] || paths.bank}
+      {icons[name] || icons.bank}
     </svg>
   );
 }
@@ -91,9 +91,7 @@ export default function Dashboard({
 
   const isCredit = (item: any) => {
     const type = String(item.transaction_type || "").toLowerCase();
-    return ["credit", "deposit", "received"].some(word =>
-      type.includes(word)
-    );
+    return ["credit", "deposit", "received"].some(word => type.includes(word));
   };
 
   const received = useMemo(
@@ -136,6 +134,7 @@ export default function Dashboard({
     <div className="wb-american">
       <style>{`
         .wb-american {
+          width: 100%;
           max-width: 1050px;
           margin: 0 auto;
           padding: 12px 0 28px;
@@ -144,7 +143,6 @@ export default function Dashboard({
         }
         .wb-american * { box-sizing: border-box; }
         .wb-american button { font: inherit; }
-
         .wb-head {
           display: flex;
           align-items: center;
@@ -210,7 +208,6 @@ export default function Dashboard({
           color: #7c8999;
           font-size: 12px;
         }
-
         .wb-account-card {
           position: relative;
           overflow: hidden;
@@ -323,7 +320,6 @@ export default function Dashboard({
           background: #63d49b;
         }
         .wb-country { margin-left: auto; color: #e3d1a9; }
-`}</style>
 
         .wb-quick-actions {
           display: grid;
@@ -348,7 +344,6 @@ export default function Dashboard({
           color: #a08048;
         }
         .wb-action-label { font-size: 12px; font-weight: 700; }
-
         .wb-section-heading {
           display: flex;
           align-items: center;
@@ -361,10 +356,8 @@ export default function Dashboard({
           color: #142d4b;
           font-size: 16px;
           font-weight: 750;
-          letter-spacing: -.2px;
         }
         .wb-section-note { color: #8b96a5; font-size: 11px; }
-
         .wb-summary-grid {
           display: grid;
           grid-template-columns: repeat(3,minmax(0,1fr));
@@ -391,7 +384,6 @@ export default function Dashboard({
           font-weight: 800;
           overflow-wrap: anywhere;
         }
-
         .wb-services-grid {
           display: grid;
           grid-template-columns: repeat(3,minmax(0,1fr));
@@ -409,7 +401,7 @@ export default function Dashboard({
           text-align: center;
           cursor: pointer;
           box-shadow: 0 3px 10px rgba(20,43,73,.035);
-          transition: transform .15s ease, box-shadow .15s ease;
+          transition: transform .15s ease;
         }
         .wb-service:active,.wb-action:active { transform: scale(.98); }
         .wb-service-icon {
@@ -424,7 +416,6 @@ export default function Dashboard({
           font-weight: 700;
           overflow-wrap: anywhere;
         }
-
         .wb-view-all {
           border: 0;
           background: transparent;
@@ -524,7 +515,6 @@ export default function Dashboard({
           font-weight: 750;
           cursor: pointer;
         }
-
         @media (max-width: 380px) {
           .wb-account-card { padding: 19px 15px 16px; }
           .wb-summary-grid,.wb-services-grid { gap: 7px; }
@@ -563,7 +553,6 @@ export default function Dashboard({
           <div className="wb-card-caption">Total available balance</div>
           <div className="wb-card-chip" />
         </div>
-
         <div className="wb-balance-line">
           <div className="wb-balance-value">
             {showBalance ? balance : "••••••••"}
@@ -576,9 +565,7 @@ export default function Dashboard({
             <BankIcon name={showBalance ? "eye" : "eyeOff"} size={19} />
           </button>
         </div>
-
         <div className="wb-card-divider" />
-
         <div className="wb-account-meta">
           <div>
             <div className="wb-meta-label">Account holder</div>
@@ -589,7 +576,6 @@ export default function Dashboard({
             <div className="wb-meta-value">{profile?.account_number || "Not available"}</div>
           </div>
         </div>
-
         <div className="wb-account-bottom">
           <span className="wb-status-dot" />
           <span>Account {status}</span>
@@ -675,44 +661,44 @@ export default function Dashboard({
               Your recent account activity will appear here.
             </div>
           </div>
-        ) : recentTransactions.map((item: any, index: number) => {
-          const credit = isCredit(item);
-          const amount = Number(item.amount || 0);
-          const date = item.created_at
-            ? new Date(item.created_at).toLocaleDateString(undefined, {
-                day: "numeric",
-                month: "short",
-                year: "numeric"
-              })
-            : "Date unavailable";
+        ) : (
+          recentTransactions.map((item: any, index: number) => {
+            const credit = isCredit(item);
+            const amount = Number(item.amount || 0);
+            const date = item.created_at
+              ? new Date(item.created_at).toLocaleDateString(undefined, {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric"
+                })
+              : "Date unavailable";
 
-          return (
-            <div className="wb-transaction" key={item.id || index}>
-              <div className={`wb-transaction-icon ${credit ? "credit" : "debit"}`}>
-                <BankIcon name={credit ? "received" : "sent"} size={18} />
-              </div>
-
-              <div className="wb-transaction-info">
-                <div className="wb-transaction-title">
-                  {item.description || item.transaction_type || "Account transaction"}
+            return (
+              <div className="wb-transaction" key={item.id || index}>
+                <div className={`wb-transaction-icon ${credit ? "credit" : "debit"}`}>
+                  <BankIcon name={credit ? "received" : "sent"} size={18} />
                 </div>
-                <div className="wb-transaction-date">{date}</div>
-              </div>
-
-              <div className="wb-transaction-right">
-                <div
-                  className="wb-transaction-amount"
-                  style={{ color: credit ? "#16865b" : "#a27e43" }}
-                >
-                  {credit ? "+" : "−"}{money(amount)}
+                <div className="wb-transaction-info">
+                  <div className="wb-transaction-title">
+                    {item.description || item.transaction_type || "Account transaction"}
+                  </div>
+                  <div className="wb-transaction-date">{date}</div>
                 </div>
-                <div className="wb-transaction-status">
-                  {item.status || (credit ? "Received" : "Sent")}
+                <div className="wb-transaction-right">
+                  <div
+                    className="wb-transaction-amount"
+                    style={{ color: credit ? "#16865b" : "#a27e43" }}
+                  >
+                    {credit ? "+" : "−"}{money(amount)}
+                  </div>
+                  <div className="wb-transaction-status">
+                    {item.status || (credit ? "Received" : "Sent")}
+                  </div>
                 </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })
+        )}
       </div>
 
       <div className="wb-support-card">
