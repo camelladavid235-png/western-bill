@@ -25,7 +25,7 @@ const countries = [
   { name: "Canada", flag: "🇨🇦", currency: "CAD" },
   { name: "Spain", flag: "🇪🇸", currency: "EUR" },
   { name: "Mexico", flag: "🇲🇽", currency: "MXN" },
-{ name: "Nicaragua", flag: "🇳🇮", currency: "NIO" }
+  { name: "Nicaragua", flag: "🇳🇮", currency: "NIO" }
 ];
 
 const bankDirectory: Record<string, string[]> = {
@@ -83,7 +83,7 @@ const bankDirectory: Record<string, string[]> = {
     "Banco Sabadell", "Bankinter", "Unicaja Banco",
     "Abanca", "ING Spain"
   ],
-     Mexico: [
+  Mexico: [
     "BBVA México", "Banorte", "Santander México",
     "Citibanamex", "HSBC México", "Scotiabank México",
     "Banco Azteca", "Inbursa", "Banco del Bajío"
@@ -97,7 +97,6 @@ const bankDirectory: Record<string, string[]> = {
     "Banco Atlántida Nicaragua"
   ]
 };
-
 
 const styles = `
 .wb-transfer {
@@ -137,7 +136,6 @@ const styles = `
   color:#f1d99f; padding:8px 13px;
   border-radius:30px; font-size:11px; font-weight:800;
 }
-
 .wb-card {
   background:#fff; border:1px solid #e5eaf1;
   border-radius:19px; padding:21px; margin-bottom:17px;
@@ -182,7 +180,6 @@ const styles = `
   box-shadow:0 0 0 3px rgba(180,138,67,.12);
   background:white;
 }
-
 .wb-methods {
   display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
   gap:11px;
@@ -198,7 +195,6 @@ const styles = `
   background:linear-gradient(145deg,#fff9eb,#f5e8ca);
   color:#76551f;
 }
-
 .wb-primary,.wb-submit {
   width:100%; border:0; border-radius:13px;
   padding:16px; margin-top:16px;
@@ -222,7 +218,6 @@ const styles = `
   margin-top:10px; color:#34465f;
   background:#f8fafc; font-weight:800; cursor:pointer;
 }
-
 .wb-message {
   padding:13px; border-radius:11px;
   background:#f3f6fa; border:1px solid #e1e7ef;
@@ -248,7 +243,6 @@ const styles = `
   color:#806222; font-size:11px;
   line-height:1.6; margin-top:13px;
 }
-
 .wb-wait,.wb-receipt-overlay {
   position:fixed; inset:0; z-index:9999;
   background:#071a33; display:flex;
@@ -305,7 +299,6 @@ const styles = `
 .wb-receipt-details strong {
   color:#1b2d47; text-align:right; overflow-wrap:anywhere;
 }
-
 @media(max-width:480px) {
   .wb-hero { padding:23px 18px; }
   .wb-card { padding:17px; }
@@ -314,11 +307,10 @@ const styles = `
 }
 `;
 
-
 type ReceiptData = {
   reference: string;
   date: string;
-  status: string;
+  status: "Successful" | "Pending";
   beneficiary: string;
   country: string;
   bank: string;
@@ -338,6 +330,7 @@ export default function Transfers({
   language = "English"
 }: Props) {
   const tr = (key: string) => t(language, key);
+
   const [external, setExternal] = useState(false);
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
@@ -373,6 +366,45 @@ export default function Transfers({
   const isSwift = method === "SWIFT";
   const banks = bankDirectory[destination] || [];
 
+  const receiptText = {
+    successful: {
+      English: "Successful",
+      Portuguese: "Bem-sucedida",
+      French: "Réussie",
+      Spanish: "Exitosa"
+    },
+    pending: {
+      English: "Pending",
+      Portuguese: "Pendente",
+      French: "En attente",
+      Spanish: "Pendiente"
+    },
+    localBank: {
+      English: "Local Bank Transfer",
+      Portuguese: "Transferência bancária local",
+      French: "Virement bancaire local",
+      Spanish: "Transferencia bancaria local"
+    },
+    internal: {
+      English: "Internal Transfer",
+      Portuguese: "Transferência interna",
+      French: "Virement interne",
+      Spanish: "Transferencia interna"
+    },
+    amount: {
+      English: "Amount",
+      Portuguese: "Valor",
+      French: "Montant",
+      Spanish: "Importe"
+    }
+  };
+
+  const languageKey = (
+    ["Portuguese", "French", "Spanish"].includes(language)
+      ? language
+      : "English"
+  ) as "English" | "Portuguese" | "French" | "Spanish";
+
   function resetVerification() {
     setVerified(false);
     setRecipientName("");
@@ -381,10 +413,13 @@ export default function Transfers({
 
   function convertAmountToUSD(value: number, currency: string): number {
     if (currency === "USD") return value;
+
     const rate = exchangeRates?.[currency];
+
     if (!rate || rate <= 0) {
       throw new Error(tr("exchangeRateUnavailable"));
     }
+
     return value / rate;
   }
 
@@ -396,196 +431,206 @@ export default function Transfers({
   }
 
   async function checkRecipient() {
-  setMessage("");
-  setVerified(false);
-  setRecipientName("");
+    setMessage("");
+    setVerified(false);
+    setRecipientName("");
 
-  if (!recipient.trim()) {
-    setMessage(tr("enterRecipientAccount"));
-    return;
-  }
-
-  setChecking(true);
-  try {
-    const { data, error } = await supabase.rpc(
-      "verify_recipient",
-      { p_recipient_account: recipient.trim() }
-    );
-    if (error) throw error;
-
-    const result = Array.isArray(data) ? data[0] : data;
-    if (!result || !result.account_number) {
-      setMessage(tr("recipientNotVerified"));
-      return;
-    }
-    if (result.account_status?.toLowerCase() !== "active") {
-      setMessage(tr("recipientInactive"));
+    if (!recipient.trim()) {
+      setMessage(tr("enterRecipientAccount"));
       return;
     }
 
-    setRecipientName(
-      result.full_name || `Western Bill ${tr("customer").toLowerCase()}`
-    );
-    setVerified(true);
-    setMessage(tr("recipientVerified"));
-  } catch (error: any) {
-    setMessage(error.message || tr("unableVerifyRecipient"));
-  } finally {
-    setChecking(false);
+    setChecking(true);
+
+    try {
+      const { data, error } = await supabase.rpc(
+        "verify_recipient",
+        { p_recipient_account: recipient.trim() }
+      );
+
+      if (error) throw error;
+
+      const result = Array.isArray(data) ? data[0] : data;
+
+      if (!result || !result.account_number) {
+        setMessage(tr("recipientNotVerified"));
+        return;
+      }
+
+      if (result.account_status?.toLowerCase() !== "active") {
+        setMessage(tr("recipientInactive"));
+        return;
+      }
+
+      setRecipientName(
+        result.full_name || `Western Bill ${tr("customer").toLowerCase()}`
+      );
+
+      setVerified(true);
+      setMessage(tr("recipientVerified"));
+    } catch (error: any) {
+      setMessage(error.message || tr("unableVerifyRecipient"));
+    } finally {
+      setChecking(false);
+    }
   }
-}
 
   async function sendInternal() {
-  setMessage("");
-  if (!recipient.trim() || !verified) {
-    setMessage(tr("verifyBeforeContinue"));
-    return;
-  }
-  if (!validAmount) {
-    setMessage(tr("validTransferAmount"));
-    return;
-  }
-
-  setBusy(true);
-  try {
-    const usdAmount = convertAmountToUSD(
-      numericAmount, amountCurrency
-    );
-
-    const { error } = await supabase.rpc("internal_transfer", {
-      recipient_account: recipient.trim(),
-      transfer_amount: usdAmount,
-      transfer_note: note.trim()
-    });
-    if (error) throw error;
-
-    await new Promise(resolve => setTimeout(resolve, 6000));
-
-    setPendingReceipt({
-      reference: `WB-${Date.now()}`,
-      date: new Date().toLocaleString(),
-      status: "Successful",
-      beneficiary: recipientName,
-      country: "Western Bill",
-      bank: "Western Bill",
-      amount: numericAmount,
-      currency: amountCurrency,
-      method: "Internal Transfer",
-      account: recipient.trim(),
-      note: note.trim()
-    });
-
     setMessage("");
-    setAmount("");
-    setNote("");
-    setRecipient("");
-    setRecipientName("");
-    setVerified(false);
-    onRefresh();
-  } catch (error: any) {
-    setMessage(error.message || tr("transferFailed"));
-  } finally {
-    setBusy(false);
+
+    if (!recipient.trim() || !verified) {
+      setMessage(tr("verifyBeforeContinue"));
+      return;
+    }
+
+    if (!validAmount) {
+      setMessage(tr("validTransferAmount"));
+      return;
+    }
+
+    setBusy(true);
+
+    try {
+      const usdAmount = convertAmountToUSD(
+        numericAmount,
+        amountCurrency
+      );
+
+      const { error } = await supabase.rpc("internal_transfer", {
+        recipient_account: recipient.trim(),
+        transfer_amount: usdAmount,
+        transfer_note: note.trim()
+      });
+
+      if (error) throw error;
+
+      await new Promise(resolve => setTimeout(resolve, 6000));
+
+      setPendingReceipt({
+        reference: `WB-${Date.now()}`,
+        date: new Date().toLocaleString(),
+        status: "Successful",
+        beneficiary: recipientName,
+        country: "Western Bill",
+        bank: "Western Bill",
+        amount: numericAmount,
+        currency: amountCurrency,
+        method: "Internal Transfer",
+        account: recipient.trim(),
+        note: note.trim()
+      });
+
+      setMessage("");
+      setAmount("");
+      setNote("");
+      setRecipient("");
+      setRecipientName("");
+      setVerified(false);
+
+      onRefresh();
+    } catch (error: any) {
+      setMessage(error.message || tr("transferFailed"));
+    } finally {
+      setBusy(false);
+    }
   }
-}
 
   async function sendExternal() {
-  setMessage("");
+    setMessage("");
 
-  if (!validAmount) {
-    setMessage(tr("validTransferAmount"));
-    return;
-  }
+    if (!validAmount) {
+      setMessage(tr("validTransferAmount"));
+      return;
+    }
 
-  if (!method || !bank || !accountName.trim()) {
-    setMessage(tr("chooseMethodBankName"));
-    return;
-  }
+    if (!method || !bank || !accountName.trim()) {
+      setMessage(tr("chooseMethodBankName"));
+      return;
+    }
 
-  if (isBrazilPix) {
-    if (!pixKey.trim()) {
+    if (isBrazilPix && !pixKey.trim()) {
       setMessage(tr("enterPix"));
       return;
     }
-  } else if (!accountNumber.trim()) {
-    setMessage(tr("enterBeneficiaryAccount"));
-    return;
-  }
 
-  if (isSwift && !swiftBic.trim()) {
-    setMessage(tr("enterSwift"));
-    return;
-  }
+    if (!isBrazilPix && !accountNumber.trim()) {
+      setMessage(tr("enterBeneficiaryAccount"));
+      return;
+    }
 
-  setBusy(true);
+    if (isSwift && !swiftBic.trim()) {
+      setMessage(tr("enterSwift"));
+      return;
+    }
 
-  try {
-    const usdAmount = convertAmountToUSD(
-      numericAmount,
-      amountCurrency
-    );
+    setBusy(true);
 
-    const beneficiaryAccount = isBrazilPix
-      ? pixKey.trim()
-      : accountNumber.trim();
+    try {
+      const usdAmount = convertAmountToUSD(
+        numericAmount,
+        amountCurrency
+      );
 
-    const { error } = await supabase
-      .from("external_transfer_requests")
-      .insert({
-        sender_id: user.id,
-        user_id: user.id,
-        bank_country: destination,
+      const beneficiaryAccount = isBrazilPix
+        ? pixKey.trim()
+        : accountNumber.trim();
+
+      const { error } = await supabase
+        .from("external_transfer_requests")
+        .insert({
+          sender_id: user.id,
+          user_id: user.id,
+          bank_country: destination,
+          country: destination,
+          bank_name: bank,
+          beneficiary_name: accountName.trim(),
+          beneficiary_account: beneficiaryAccount,
+          account_number: beneficiaryAccount,
+          amount: usdAmount,
+          currency: amountCurrency,
+          description: note.trim() || null,
+          note: note.trim() || null,
+          payment_method: method,
+          swift_bic: swiftBic.trim() || null,
+          pix_key_type: isBrazilPix ? pixKeyType : null,
+          pix_key: isBrazilPix ? pixKey.trim() : null,
+          status: "pending"
+        });
+
+      if (error) throw error;
+
+      setPendingReceipt({
+        reference: `WB-${Date.now()}`,
+        date: new Date().toLocaleString(),
+        status: "Pending",
+        beneficiary: accountName.trim(),
         country: destination,
-        bank_name: bank,
-        beneficiary_name: accountName.trim(),
-        beneficiary_account: beneficiaryAccount,
-        account_number: beneficiaryAccount,
-        amount: usdAmount,
+        bank,
+        amount: numericAmount,
         currency: amountCurrency,
-        description: note.trim() || null,
-        note: note.trim() || null,
-        payment_method: method,
-        swift_bic: swiftBic.trim() || null,
-        pix_key_type: isBrazilPix ? pixKeyType : null,
-        pix_key: isBrazilPix ? pixKey.trim() : null,
-        status: "pending"
+        method,
+        account: beneficiaryAccount,
+        note: note.trim()
       });
 
-    if (error) throw error;
+      setMessage("");
+      setAmount("");
+      setNote("");
+      setAccountNumber("");
+      setAccountName("");
+      setSwiftBic("");
+      setPixKey("");
+      setBank("");
+      setMethod("");
 
-    setPendingReceipt({
-      reference: `WB-${Date.now()}`,
-      date: new Date().toLocaleString(),
-      status: "Pending",
-      beneficiary: accountName.trim(),
-      country: destination,
-      bank,
-      amount: numericAmount,
-      currency: amountCurrency,
-      method,
-      account: beneficiaryAccount,
-      note: note.trim()
-    });
-
-    setMessage("");
-    setAmount("");
-    setNote("");
-    setAccountNumber("");
-    setAccountName("");
-    setSwiftBic("");
-    setPixKey("");
-    setBank("");
-    setMethod("");
-    onRefresh();
-  } catch (error: any) {
-    setMessage(
-      error.message || tr("requestFailed")
-    );
-  } finally {
-    setBusy(false);
+      onRefresh();
+    } catch (error: any) {
+      setMessage(error.message || tr("requestFailed"));
+    } finally {
+      setBusy(false);
+    }
   }
-}
-  
+
   if (busy) {
     return (
       <>
@@ -594,7 +639,7 @@ export default function Transfers({
           <div className="wb-wait-card">
             <div className="wb-spinner" />
             <h2>{tr("transferProcessing")}</h2>
-<p>{tr("processingMessage")}</p>
+            <p>{tr("processingMessage")}</p>
           </div>
         </div>
       </>
@@ -602,30 +647,46 @@ export default function Transfers({
   }
 
   if (pendingReceipt) {
+    const translatedStatus =
+      pendingReceipt.status === "Successful"
+        ? receiptText.successful[languageKey]
+        : receiptText.pending[languageKey];
+
+    const translatedMethod =
+      pendingReceipt.method === "Internal Transfer"
+        ? receiptText.internal[languageKey]
+        : pendingReceipt.method === "Local Bank Transfer"
+          ? receiptText.localBank[languageKey]
+          : pendingReceipt.method;
+
     return (
       <>
         <style>{styles}</style>
+
         <div className="wb-receipt-overlay">
           <div className="wb-receipt">
             <div className="wb-receipt-header">
               <div className="wb-receipt-logo">WESTERN BILL</div>
               <h2>{tr("transferReceipt")}</h2>
-<p>{tr("transactionConfirmation")}</p>
+              <p>{tr("transactionConfirmation")}</p>
             </div>
 
             <div className="wb-receipt-status">
               <div className="wb-receipt-check">
                 {pendingReceipt.status === "Successful" ? "✓" : "◷"}
               </div>
+
               <h3
                 style={{
-                  color: pendingReceipt.status === "Successful"
-                    ? "#168044"
-                    : "#b47b16"
+                  color:
+                    pendingReceipt.status === "Successful"
+                      ? "#168044"
+                      : "#b47b16"
                 }}
               >
-                {pendingReceipt.status}
+                {translatedStatus}
               </h3>
+
               <p>{tr("requestRecorded")}</p>
             </div>
 
@@ -634,40 +695,52 @@ export default function Transfers({
                 <span>{tr("referenceLabel")}</span>
                 <strong>{pendingReceipt.reference}</strong>
               </div>
+
               <div>
                 <span>{tr("dateLabel")}</span>
                 <strong>{pendingReceipt.date}</strong>
               </div>
+
               <div>
                 <span>{tr("statusLabel")}</span>
-                <strong>{pendingReceipt.status}</strong>
+                <strong>{translatedStatus}</strong>
               </div>
+
               <div>
                 <span>{tr("beneficiaryLabel")}</span>
                 <strong>{pendingReceipt.beneficiary}</strong>
               </div>
+
               <div>
                 <span>{tr("countryLabel")}</span>
                 <strong>{pendingReceipt.country}</strong>
               </div>
+
               <div>
                 <span>{tr("bankLabel")}</span>
                 <strong>{pendingReceipt.bank}</strong>
               </div>
+
               <div>
                 <span>{tr("paymentMethod")}</span>
-                <strong>{pendingReceipt.method}</strong>
+                <strong>{translatedMethod}</strong>
               </div>
+
               <div>
                 <span>{tr("accountPixKey")}</span>
                 <strong>{pendingReceipt.account}</strong>
               </div>
+
               <div>
                 <span>{tr("amountLabel")}</span>
                 <strong>
-                  {pendingReceipt.currency} {pendingReceipt.amount}
+                  {displayAmount(
+                    pendingReceipt.amount,
+                    pendingReceipt.currency
+                  )}
                 </strong>
               </div>
+
               {pendingReceipt.note && (
                 <div>
                   <span>{tr("noteLabel")}</span>
@@ -702,10 +775,11 @@ export default function Transfers({
       <div className="wb-transfer">
         <div className="wb-hero">
           <small>WESTERN BILL • PAYMENTS</small>
+
           <h2>{tr("secureTransfers")}</h2>
-          <p>
-            {tr("transferDescription")}
-          </p>
+
+          <p>{tr("transferDescription")}</p>
+
           <div className="wb-secure">
             {tr("secureService")}
           </div>
@@ -714,6 +788,7 @@ export default function Transfers({
         <div className="wb-card">
           <div className="wb-card-title">
             <div className="wb-step">01</div>
+
             <div>
               <strong>{tr("chooseTransferType")}</strong>
               <small>{tr("selectWhereToSend")}</small>
@@ -749,6 +824,7 @@ export default function Transfers({
           <div className="wb-card">
             <div className="wb-card-title">
               <div className="wb-step">02</div>
+
               <div>
                 <strong>{tr("destinationDetails")}</strong>
                 <small>{tr("chooseReceivingCountry")}</small>
@@ -756,6 +832,7 @@ export default function Transfers({
             </div>
 
             <label>{tr("destinationCountry")}</label>
+
             <select
               value={destination}
               onChange={e => {
@@ -777,6 +854,7 @@ export default function Transfers({
             </select>
 
             <label>{tr("paymentMethodLabel")}</label>
+
             <select
               value={method}
               onChange={e => {
@@ -787,22 +865,29 @@ export default function Transfers({
                 setPixKey("");
               }}
             >
-              <option value="">{tr("choosePaymentMethod")}</option>
+              <option value="">
+                {tr("choosePaymentMethod")}
+              </option>
+
               {destination === "Brazil" && (
                 <option value="PIX">PIX</option>
               )}
+
               <option value="Local Bank Transfer">
-                Local Bank Transfer
+                {receiptText.localBank[languageKey]}
               </option>
+
               <option value="SWIFT">SWIFT</option>
             </select>
 
             <label>{tr("receivingBank")}</label>
+
             <select
               value={bank}
               onChange={e => setBank(e.target.value)}
             >
               <option value="">{tr("chooseBank")}</option>
+
               {banks.map(item => (
                 <option key={item} value={item}>
                   {item}
@@ -812,7 +897,8 @@ export default function Transfers({
 
             {isBrazilPix && (
               <>
-                <label>{tr("pixKey")}</label>
+                <label>{tr("pixKeyType")}</label>
+
                 <select
                   value={pixKeyType}
                   onChange={e => setPixKeyType(e.target.value)}
@@ -822,7 +908,8 @@ export default function Transfers({
                   <option value="random">{tr("randomKey")}</option>
                 </select>
 
-                <label>{tr("pixKeyType")}</label>
+                <label>{tr("pixKey")}</label>
+
                 <input
                   value={pixKey}
                   onChange={e => setPixKey(e.target.value)}
@@ -834,6 +921,7 @@ export default function Transfers({
             {!isBrazilPix && (
               <>
                 <label>{tr("beneficiaryAccountNumber")}</label>
+
                 <input
                   value={accountNumber}
                   onChange={e => setAccountNumber(e.target.value)}
@@ -845,6 +933,7 @@ export default function Transfers({
             {isSwift && (
               <>
                 <label>{tr("swiftCode")}</label>
+
                 <input
                   value={swiftBic}
                   onChange={e => setSwiftBic(e.target.value)}
@@ -854,6 +943,7 @@ export default function Transfers({
             )}
 
             <label>{tr("beneficiaryFullName")}</label>
+
             <input
               value={accountName}
               onChange={e => setAccountName(e.target.value)}
@@ -866,6 +956,7 @@ export default function Transfers({
           <div className="wb-card">
             <div className="wb-card-title">
               <div className="wb-step">02</div>
+
               <div>
                 <strong>{tr("recipientDetails")}</strong>
                 <small>{tr("sendWesternBillCustomer")}</small>
@@ -873,6 +964,7 @@ export default function Transfers({
             </div>
 
             <label>{tr("recipientAccountNumber")}</label>
+
             <input
               value={recipient}
               onChange={e => {
@@ -888,7 +980,9 @@ export default function Transfers({
               onClick={checkRecipient}
               disabled={checking || !recipient.trim()}
             >
-              {checking ? tr("checking") : tr("verifyRecipient")}
+              {checking
+                ? tr("checking")
+                : tr("verifyRecipient")}
             </button>
 
             {verified && (
@@ -902,13 +996,17 @@ export default function Transfers({
         <div className="wb-card">
           <div className="wb-card-title">
             <div className="wb-step">03</div>
+
             <div>
               <strong>{tr("transferAmount")}</strong>
               <small>{tr("enterAmountToSend")}</small>
             </div>
           </div>
 
-          <label>Amount ({amountCurrency})</label>
+          <label>
+            {receiptText.amount[languageKey]} ({amountCurrency})
+          </label>
+
           <input
             type="number"
             min="0"
@@ -921,6 +1019,7 @@ export default function Transfers({
           {validAmount && (
             <div className="wb-amount-preview">
               {tr("transferAmountLabel")}
+
               <strong>
                 {displayAmount(numericAmount, amountCurrency)}
               </strong>
@@ -928,6 +1027,7 @@ export default function Transfers({
           )}
 
           <label>{tr("optionalNote")}</label>
+
           <textarea
             value={note}
             onChange={e => setNote(e.target.value)}
@@ -939,13 +1039,14 @@ export default function Transfers({
             type="button"
             className="wb-primary"
             disabled={
-              busy ||
               !validAmount ||
               (!external && !verified)
             }
             onClick={external ? sendExternal : sendInternal}
           >
-            {external ? tr("submitTransfer") : tr("sendMoneyButton")}
+            {external
+              ? tr("submitTransfer")
+              : tr("sendMoneyButton")}
           </button>
 
           {message && (
@@ -963,6 +1064,4 @@ export default function Transfers({
       </div>
     </>
   );
-          }
-
-        
+}
