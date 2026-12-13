@@ -2433,5 +2433,48 @@ button,
   border-color: #123B6D !important;
   color: #FFFFFF !important;
 }
+/* FINAL WESTERN BILL BLUE AND WHITE DASHBOARD FIX */
+
+.wb-dashboard {
+  background: #ffffff !important;
+  color: #263445 !important;
+}
+
+.wb-dashboard .wb-brand-mark,
+.wb-dashboard .wb-summary-icon,
+.wb-dashboard .wb-service-icon {
+  background: #123B6D !important;
+  color: #ffffff !important;
+  border-color: #123B6D !important;
+}
+
+.wb-dashboard .wb-brand-name,
+.wb-dashboard .wb-welcome h2,
+.wb-dashboard .wb-section-heading h3,
+.wb-dashboard .wb-summary-value,
+.wb-dashboard .wb-transaction-title,
+.wb-dashboard .wb-view-all {
+  color: #123B6D !important;
+}
+
+.wb-dashboard .wb-account-card {
+  background: linear-gradient(125deg, #0B2545, #123B6D 58%, #285987) !important;
+}
+
+.wb-dashboard .wb-service,
+.wb-dashboard .wb-summary-card,
+.wb-dashboard .wb-transaction-box {
+  background: #ffffff !important;
+  border-color: #dce6f0 !important;
+}
+
+.wb-dashboard .wb-service {
+  color: #123B6D !important;
+}
+
+.wb-dashboard .wb-head-button {
+  color: #123B6D !important;
+  border-color: #dce6f0 !important;
+}
 
 
