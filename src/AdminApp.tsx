@@ -820,6 +820,7 @@ setSelectedReceipt(receiptData as Transaction);
     { name: "Messages", icon: "✉️", color: "#69b8d8" },
     { name: "Support Inbox", icon: "🎧", color: "#65c7b4" },
     { name: "Gift Card Redemptions", icon: "🎁", color: "#e79bba" },
+     { name: "Card Management", icon: "💳", color: "#d8b56c" },
     { name: "Settings", icon: "⚙️", color: "#a9b9d3" }
   ];
 
@@ -1840,6 +1841,12 @@ setSelectedReceipt(receiptData as Transaction);
           <GiftCardAdmin />
         </section>
       )}
+{activeSection === "Card Management" && (
+  <section>
+    <h2 style={sectionTitle}>Card Management</h2>
+    <CardManagement />
+  </section>
+)}
 
       {activeSection === "Settings" && (
         <section>
