@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 import { supabase } from "./supabase";
 import GiftCardAdmin from "./GiftCardAdmin";
+import CardManagement from "./CardManagement";
 
 type Customer = {
   id: string;
