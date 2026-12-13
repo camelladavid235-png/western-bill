@@ -948,3 +948,393 @@ html[data-theme="dark"] div[style*="max-width: 760px"] > div:nth-of-type(n+3) {
     animation-duration: .01ms !important;
   }
 }
+
+/* WESTERN BILL - PREMIUM CUSTOMER PAGE POLISH */
+
+button {
+  font-family: inherit;
+  border-radius: 12px;
+  transition: all 0.2s ease;
+}
+
+button:not([style]) {
+  background: linear-gradient(135deg, #0b2345, #174879);
+  color: #ffffff;
+  border: 1px solid #d8b56c;
+  padding: 12px 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  max-width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid #dce4ef;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #17243b;
+  font: inherit;
+  outline: none;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #c39a50;
+  box-shadow: 0 0 0 3px rgba(195,154,80,.13);
+}
+
+textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+label {
+  display: block;
+  margin-bottom: 7px;
+  color: #243b5b;
+  font-weight: 600;
+}
+
+button:active {
+  transform: scale(.98);
+}
+
+@media (max-width: 600px) {
+  input,
+  select,
+  textarea {
+    font-size: 15px;
+  }
+
+  button {
+    max-width: 100%;
+  }
+}
+
+/* WESTERN BILL — SECURITY PAGE */
+
+.security-page {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 22px 16px 110px;
+}
+
+.security-page > h2 {
+  color: #102f59;
+  font-size: 26px;
+  font-weight: 900;
+  margin: 22px 0 8px;
+}
+
+.security-page > p {
+  color: #718096;
+  line-height: 1.6;
+  margin-bottom: 22px;
+}
+
+.security-card {
+  padding: 22px;
+  border: 1px solid #e3e9f2;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #ffffff, #f7f9fd);
+  box-shadow: 0 8px 24px rgba(7,27,58,.07);
+}
+
+.security-card h3 {
+  color: #102f59;
+  font-size: 19px;
+  font-weight: 850;
+  margin: 0 0 10px;
+}
+
+.security-card p {
+  color: #718096;
+  font-size: 13px;
+  line-height: 1.6;
+  margin-bottom: 22px;
+}
+
+.security-card label {
+  display: block;
+  color: #243b5b;
+  font-size: 13px;
+  font-weight: 750;
+  margin: 17px 0 8px;
+}
+
+.security-card input {
+  display: block;
+  width: 100%;
+  min-height: 51px;
+  margin: 0 0 12px;
+  padding: 13px 15px;
+  border: 1px solid #dce4ef;
+  border-radius: 12px;
+  background: #f8fafd;
+  color: #17243b;
+  font-size: 14px;
+}
+
+.security-card .primary-button {
+  display: block;
+  width: 100%;
+  min-height: 53px;
+  margin-top: 22px;
+}
+
+/* LANGUAGE AND REGION PAGE */
+
+.settings-page:has(.settings-item select) {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 22px 16px 110px;
+}
+
+.settings-page:has(.settings-item select) .settings-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 24px 0;
+  padding: 20px;
+  border: 1px solid #e5d3a5;
+  border-radius: 19px;
+  background: linear-gradient(135deg,#071b3a,#174879);
+  color: white;
+  box-shadow: 0 8px 22px rgba(7,27,58,.12);
+}
+
+.settings-page:has(.settings-item select) .settings-heading > span {
+  font-size: 29px;
+}
+
+.settings-page:has(.settings-item select) .settings-heading h2 {
+  margin: 0 0 7px;
+  color: white;
+  font-size: 21px;
+  font-weight: 850;
+}
+
+.settings-page:has(.settings-item select) .settings-heading p {
+  margin: 0;
+  color: #d7e2f0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.settings-page:has(.settings-item select) .settings-list {
+  display: grid;
+  gap: 15px;
+}
+
+.settings-page:has(.settings-item select) .settings-item {
+  display: block;
+  padding: 20px;
+  border: 1px solid #e3e9f2;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 7px 20px rgba(7,27,58,.05);
+}
+
+.settings-page:has(.settings-item select) .settings-item strong {
+  display: block;
+  color: #102f59;
+  font-size: 15px;
+  font-weight: 850;
+  margin-bottom: 7px;
+}
+
+.settings-page:has(.settings-item select) .settings-item p {
+  color: #718096;
+  font-size: 12px;
+  margin: 0 0 14px;
+}
+
+.settings-page:has(.settings-item select) .settings-item select {
+  display: block;
+  width: 100%;
+  min-height: 53px;
+}
+
+.settings-page:has(.settings-item select) > button:first-child {
+  border: 1px solid #e3e9f2;
+  border-radius: 12px;
+  padding: 11px 15px;
+  background: #ffffff;
+  color: #174879;
+  font-weight: 750;
+}
+
+@media (max-width: 600px) {
+  .security-page {
+    padding: 17px 12px 110px;
+  }
+
+  .security-card {
+    padding: 18px;
+  }
+
+  .settings-page:has(.settings-item select) {
+    padding: 17px 12px 110px;
+  }
+
+  .settings-page:has(.settings-item select) .settings-item {
+    padding: 17px;
+  }
+}
+
+/* WESTERN BILL — PREMIUM TRANSACTION HISTORY */
+
+.history-content {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px 14px 110px;
+}
+
+.history-content .section-title-row {
+  margin-bottom: 22px;
+  padding: 20px;
+  border: 1px solid #e5d3a5;
+  border-radius: 19px;
+  background: linear-gradient(135deg,#071b3a,#174879);
+  box-shadow: 0 8px 22px rgba(7,27,58,.12);
+}
+
+.history-content .section-title-row h2 {
+  color: #ffffff;
+  font-size: 23px;
+  font-weight: 900;
+  margin: 0 0 7px;
+}
+
+.history-content .section-title-row p {
+  color: #d8e4f2;
+  font-size: 13px;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.history-content input,
+.history-content select {
+  display: block;
+  width: 100%;
+  min-height: 49px;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border: 1px solid #dce4ef;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #17243b;
+}
+
+.history-content .receipt-card {
+  padding: 22px;
+  border: 1px solid #e2e8f1;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 9px 26px rgba(7,27,58,.07);
+}
+
+.history-content .premium-receipt .receipt-brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding-bottom: 17px;
+}
+
+.history-content .premium-receipt .receipt-logo {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 1px solid #d8b56c;
+  border-radius: 14px;
+  background: linear-gradient(135deg,#d8b56c,#f4df9e);
+  color: #102b50;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.history-content .premium-receipt .receipt-brand h2 {
+  color: #102f59;
+  font-size: 16px;
+  font-weight: 900;
+  margin: 0 0 4px;
+}
+
+.history-content .premium-receipt .receipt-brand p {
+  color: #8290a4;
+  font-size: 11px;
+  margin: 0;
+}
+
+.history-content .receipt-divider {
+  height: 1px;
+  margin: 15px 0;
+  background: #e7edf5;
+}
+
+.history-content .receipt-amount {
+  padding: 18px 12px;
+  border-radius: 15px;
+  background: #f5f8fc;
+  text-align: center;
+}
+
+.history-content .receipt-amount h1 {
+  color: #102f59;
+  font-size: clamp(22px,5vw,30px);
+  font-weight: 900;
+  overflow-wrap: anywhere;
+}
+
+.history-content .receipt-details h3 {
+  color: #102f59;
+  font-size: 15px;
+  font-weight: 850;
+  margin: 17px 0 10px;
+}
+
+.history-content .receipt-details p {
+  padding: 9px 0;
+  margin: 0;
+  border-bottom: 1px solid #edf0f5;
+  color: #53647b;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.history-content .status-pill {
+  display: inline-block;
+  padding: 7px 13px;
+  border-radius: 30px;
+  background: #e8f7ef;
+  color: #16865b;
+  font-size: 11px;
+  font-weight: 850;
+}
+
+@media (max-width: 600px) {
+  .history-content {
+    padding: 16px 10px 110px;
+  }
+
+  .history-content .section-title-row {
+    padding: 18px;
+  }
+
+  .history-content .receipt-card {
+    padding: 16px;
+    border-radius: 17px;
+  }
+}
+
