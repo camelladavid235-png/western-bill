@@ -1,6 +1,4 @@
-
 import { useMemo, useState, type ReactNode } from "react";
-import { t } from "./translations";
 import { formatCurrency } from "./currency";
 
 type Props = {
@@ -11,6 +9,189 @@ type Props = {
   country?: string;
   exchangeRates: Record<string, number> | null;
   onNavigate: (page: string) => void;
+};
+
+const dashboardTranslations: Record<string, Record<string, string>> = {
+  English: {
+    personalBanking: "PERSONAL BANKING",
+    welcome: "Welcome",
+    goodMorning: "Good morning",
+    goodAfternoon: "Good afternoon",
+    goodEvening: "Good evening",
+    goodNight: "Good night",
+    tagline: "Your finances, thoughtfully managed.",
+    availableBalance: "TOTAL AVAILABLE BALANCE",
+    accountHolder: "ACCOUNT HOLDER",
+    accountNumber: "ACCOUNT NUMBER",
+    notAvailable: "Not available",
+    account: "Account",
+    active: "Active",
+    accountOverview: "Account overview",
+    yourActivity: "Your activity",
+    moneyReceived: "Money received",
+    moneySent: "Money sent",
+    transactions: "Transactions",
+    bankingServices: "Banking services",
+    explore: "Explore",
+    internalTransfer: "Internal Transfer",
+    bankTransfer: "Bank Transfer",
+    giftCard: "Gift Card",
+    cardCentre: "Card Centre",
+    notifications: "Notifications",
+    customerSupport: "Customer Support",
+    securityPrivacy: "Security & Privacy",
+    languageRegion: "Language & Region",
+    appearance: "Appearance",
+    accountSettings: "Account Settings",
+    recentTransactions: "Recent transactions",
+    viewAll: "View all",
+    noTransactions: "No transactions yet.",
+    recentActivityMessage: "Your recent account activity will appear here.",
+    dateUnavailable: "Date unavailable",
+    received: "Received",
+    sent: "Sent",
+    helpTitle: "We're here to help",
+    helpMessage: "Get assistance from our customer support team.",
+    contactSupport: "Contact support",
+    hideBalance: "Hide balance",
+    showBalance: "Show balance",
+    customer: "Customer"
+  },
+  Portuguese: {
+    personalBanking: "BANCO PESSOAL",
+    welcome: "Bem-vindo",
+    goodMorning: "Bom dia",
+    goodAfternoon: "Boa tarde",
+    goodEvening: "Boa noite",
+    goodNight: "Boa noite",
+    tagline: "As suas finanças, geridas com cuidado.",
+    availableBalance: "SALDO TOTAL DISPONÍVEL",
+    accountHolder: "TITULAR DA CONTA",
+    accountNumber: "NÚMERO DA CONTA",
+    notAvailable: "Indisponível",
+    account: "Conta",
+    active: "Ativa",
+    accountOverview: "Resumo da conta",
+    yourActivity: "A sua atividade",
+    moneyReceived: "Dinheiro recebido",
+    moneySent: "Dinheiro enviado",
+    transactions: "Transações",
+    bankingServices: "Serviços bancários",
+    explore: "Explorar",
+    internalTransfer: "Transferência interna",
+    bankTransfer: "Transferência bancária",
+    giftCard: "Cartão-presente",
+    cardCentre: "Centro de cartões",
+    notifications: "Notificações",
+    customerSupport: "Apoio ao cliente",
+    securityPrivacy: "Segurança e privacidade",
+    languageRegion: "Idioma e região",
+    appearance: "Aparência",
+    accountSettings: "Configurações da conta",
+    recentTransactions: "Transações recentes",
+    viewAll: "Ver tudo",
+    noTransactions: "Ainda não há transações.",
+    recentActivityMessage: "A atividade recente da sua conta aparecerá aqui.",
+    dateUnavailable: "Data indisponível",
+    received: "Recebido",
+    sent: "Enviado",
+    helpTitle: "Estamos aqui para ajudar",
+    helpMessage: "Obtenha ajuda da nossa equipa de apoio ao cliente.",
+    contactSupport: "Contactar suporte",
+    hideBalance: "Ocultar saldo",
+    showBalance: "Mostrar saldo",
+    customer: "Cliente"
+  },
+  French: {
+    personalBanking: "BANQUE PERSONNELLE",
+    welcome: "Bienvenue",
+    goodMorning: "Bonjour",
+    goodAfternoon: "Bon après-midi",
+    goodEvening: "Bonsoir",
+    goodNight: "Bonsoir",
+    tagline: "Vos finances, gérées avec attention.",
+    availableBalance: "SOLDE TOTAL DISPONIBLE",
+    accountHolder: "TITULAIRE DU COMPTE",
+    accountNumber: "NUMÉRO DE COMPTE",
+    notAvailable: "Indisponible",
+    account: "Compte",
+    active: "Actif",
+    accountOverview: "Aperçu du compte",
+    yourActivity: "Votre activité",
+    moneyReceived: "Argent reçu",
+    moneySent: "Argent envoyé",
+    transactions: "Transactions",
+    bankingServices: "Services bancaires",
+    explore: "Explorer",
+    internalTransfer: "Virement interne",
+    bankTransfer: "Virement bancaire",
+    giftCard: "Carte cadeau",
+    cardCentre: "Centre de cartes",
+    notifications: "Notifications",
+    customerSupport: "Service client",
+    securityPrivacy: "Sécurité et confidentialité",
+    languageRegion: "Langue et région",
+    appearance: "Apparence",
+    accountSettings: "Paramètres du compte",
+    recentTransactions: "Transactions récentes",
+    viewAll: "Tout voir",
+    noTransactions: "Aucune transaction pour le moment.",
+    recentActivityMessage: "Votre activité récente apparaîtra ici.",
+    dateUnavailable: "Date indisponible",
+    received: "Reçu",
+    sent: "Envoyé",
+    helpTitle: "Nous sommes là pour vous aider",
+    helpMessage: "Obtenez de l'aide auprès de notre équipe d'assistance.",
+    contactSupport: "Contacter l'assistance",
+    hideBalance: "Masquer le solde",
+    showBalance: "Afficher le solde",
+    customer: "Client"
+  },
+  Spanish: {
+    personalBanking: "BANCA PERSONAL",
+    welcome: "Bienvenido",
+    goodMorning: "Buenos días",
+    goodAfternoon: "Buenas tardes",
+    goodEvening: "Buenas noches",
+    goodNight: "Buenas noches",
+    tagline: "Tus finanzas, gestionadas con cuidado.",
+    availableBalance: "SALDO TOTAL DISPONIBLE",
+    accountHolder: "TITULAR DE LA CUENTA",
+    accountNumber: "NÚMERO DE CUENTA",
+    notAvailable: "No disponible",
+    account: "Cuenta",
+    active: "Activa",
+    accountOverview: "Resumen de cuenta",
+    yourActivity: "Tu actividad",
+    moneyReceived: "Dinero recibido",
+    moneySent: "Dinero enviado",
+    transactions: "Transacciones",
+    bankingServices: "Servicios bancarios",
+    explore: "Explorar",
+    internalTransfer: "Transferencia interna",
+    bankTransfer: "Transferencia bancaria",
+    giftCard: "Tarjeta regalo",
+    cardCentre: "Centro de tarjetas",
+    notifications: "Notificaciones",
+    customerSupport: "Atención al cliente",
+    securityPrivacy: "Seguridad y privacidad",
+    languageRegion: "Idioma y región",
+    appearance: "Apariencia",
+    accountSettings: "Configuración de la cuenta",
+    recentTransactions: "Transacciones recientes",
+    viewAll: "Ver todo",
+    noTransactions: "Todavía no hay transacciones.",
+    recentActivityMessage: "Tu actividad reciente aparecerá aquí.",
+    dateUnavailable: "Fecha no disponible",
+    received: "Recibido",
+    sent: "Enviado",
+    helpTitle: "Estamos aquí para ayudarte",
+    helpMessage: "Recibe ayuda de nuestro equipo de atención al cliente.",
+    contactSupport: "Contactar con soporte",
+    hideBalance: "Ocultar saldo",
+    showBalance: "Mostrar saldo",
+    customer: "Cliente"
+  }
 };
 
 function BankIcon({ name, size = 22 }: { name: string; size?: number }) {
@@ -32,9 +213,9 @@ function BankIcon({ name, size = 22 }: { name: string; size?: number }) {
   };
 
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24"
-      fill="none" stroke="currentColor" strokeWidth="1.7"
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"
+      strokeLinejoin="round" aria-hidden="true">
       {icons[name] || icons.bank}
     </svg>
   );
@@ -50,10 +231,12 @@ export default function Dashboard({
   onNavigate
 }: Props) {
   const [showBalance, setShowBalance] = useState(true);
+  const tr = (key: string) =>
+    dashboardTranslations[language]?.[key] ||
+    dashboardTranslations.English[key] ||
+    key;
 
-  const tr = (key: string) => t(language, key);
   const hour = new Date().getHours();
-
   const greeting =
     hour < 5 || hour >= 21 ? tr("goodNight") :
     hour < 12 ? tr("goodMorning") :
@@ -75,6 +258,8 @@ export default function Dashboard({
     Spain: "🇪🇸",
     Canada: "🇨🇦",
     Australia: "🇦🇺",
+    Germany: "🇩🇪",
+    Mexico: "🇲🇽",
     Ghana: "🇬🇭",
     "South Africa": "🇿🇦",
     Angola: "🇦🇴"
@@ -108,37 +293,34 @@ export default function Dashboard({
     [transactions]
   );
 
-  
-
   const services = [
-    { icon: "transfer", label: "Internal Transfer", page: "Internal Transfer" },
-    { icon: "bank", label: "Bank Transfer", page: "External Transfer" },
-    { icon: "history", label: "Transactions", page: "Transactions" },
-    { icon: "gift", label: "Gift Card", page: "Redemption" },
-    { icon: "card", label: "Card Centre", page: "Cards" },
-    { icon: "bell", label: "Notifications", page: "Notifications" },
-    { icon: "support", label: "Customer Support", page: "Support" },
-    { icon: "shield", label: "Security & Privacy", page: "Security" },
-    { icon: "globe", label: "Language & Region", page: "Language" },
-    { icon: "settings", label: "Appearance", page: "Appearance" },
-    { icon: "settings", label: "Account Settings", page: "Settings" }
+    { icon: "transfer", label: tr("internalTransfer"), page: "Internal Transfer" },
+    { icon: "bank", label: tr("bankTransfer"), page: "External Transfer" },
+    { icon: "history", label: tr("transactions"), page: "Transactions" },
+    { icon: "gift", label: tr("giftCard"), page: "Redemption" },
+    { icon: "card", label: tr("cardCentre"), page: "Cards" },
+    { icon: "bell", label: tr("notifications"), page: "Notifications" },
+    { icon: "support", label: tr("customerSupport"), page: "Support" },
+    { icon: "shield", label: tr("securityPrivacy"), page: "Security" },
+    { icon: "globe", label: tr("languageRegion"), page: "Language" },
+    { icon: "settings", label: tr("appearance"), page: "Appearance" },
+    { icon: "settings", label: tr("accountSettings"), page: "Settings" }
   ];
 
   const recentTransactions = transactions.slice(0, 5);
-
   return (
-    <div className="wb-american">
+    <div className="wb-dashboard">
       <style>{`
-        .wb-american {
+        .wb-dashboard {
           width: 100%;
           max-width: 1050px;
           margin: 0 auto;
           padding: 12px 0 28px;
-          color: #172b43;
+          color: #263445;
           font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         }
-        .wb-american * { box-sizing: border-box; }
-        .wb-american button { font: inherit; }
+        .wb-dashboard * { box-sizing: border-box; }
+        .wb-dashboard button { font: inherit; }
         .wb-head {
           display: flex;
           align-items: center;
@@ -152,20 +334,20 @@ export default function Dashboard({
           display: grid;
           place-items: center;
           border-radius: 12px;
-          color: #e6d2a3;
-          background: #102b4b;
-          border: 1px solid #b99a60;
+          color: #fff;
+          background: #123B6D;
           font-size: 21px;
           font-weight: 800;
+          box-shadow: 0 5px 12px rgba(18,59,109,.18);
         }
         .wb-brand-name {
-          color: #102b4b;
+          color: #0B2545;
           font-size: 14px;
           font-weight: 850;
           letter-spacing: 1.2px;
         }
         .wb-brand-sub {
-          color: #9a7b45;
+          color: #52769e;
           font-size: 9px;
           font-weight: 750;
           letter-spacing: 1.7px;
@@ -176,15 +358,15 @@ export default function Dashboard({
           height: 42px;
           display: grid;
           place-items: center;
-          border: 1px solid #e1e7ee;
+          border: 1px solid #dce6f0;
           border-radius: 50%;
           background: #fff;
-          color: #173958;
+          color: #123B6D;
           cursor: pointer;
         }
         .wb-welcome { padding: 3px 4px 17px; }
         .wb-eyebrow {
-          color: #a1834c;
+          color: #52769e;
           font-size: 10px;
           font-weight: 800;
           letter-spacing: 1.5px;
@@ -193,7 +375,7 @@ export default function Dashboard({
         }
         .wb-welcome h2 {
           margin: 0;
-          color: #102b4b;
+          color: #0B2545;
           font-size: clamp(20px,5vw,25px);
           font-weight: 750;
           letter-spacing: -.5px;
@@ -207,14 +389,14 @@ export default function Dashboard({
         .wb-account-card {
           position: relative;
           overflow: hidden;
-          margin-bottom: 18px;
+          margin-bottom: 22px;
           padding: 22px 19px 18px;
           border-radius: 22px;
           color: white;
           background:
-            radial-gradient(circle at 90% 0%,rgba(210,183,123,.24),transparent 34%),
-            linear-gradient(125deg,#0b1e36,#142f50 58%,#203f60);
-          box-shadow: 0 13px 28px rgba(11,30,54,.17);
+            radial-gradient(circle at 90% 0%,rgba(130,180,225,.22),transparent 34%),
+            linear-gradient(125deg,#0B2545,#123B6D 58%,#285987);
+          box-shadow: 0 13px 28px rgba(11,37,69,.17);
         }
         .wb-account-card:after {
           content: "";
@@ -223,9 +405,10 @@ export default function Dashboard({
           height: 180px;
           right: -85px;
           bottom: -120px;
-          border: 1px solid rgba(220,194,139,.25);
+          border: 1px solid rgba(255,255,255,.2);
           border-radius: 50%;
-          box-shadow: 0 0 0 22px rgba(220,194,139,.035),0 0 0 45px rgba(220,194,139,.025);
+          box-shadow: 0 0 0 22px rgba(255,255,255,.035),
+            0 0 0 45px rgba(255,255,255,.025);
           pointer-events: none;
         }
         .wb-card-top,.wb-balance-line,.wb-account-meta,.wb-account-bottom {
@@ -238,18 +421,17 @@ export default function Dashboard({
           align-items: center;
         }
         .wb-card-caption {
-          color: #d5c092;
+          color: #dceafa;
           font-size: 10px;
           font-weight: 750;
           letter-spacing: 1.3px;
-          text-transform: uppercase;
         }
         .wb-card-chip {
           width: 35px;
           height: 27px;
-          border: 1px solid rgba(226,202,153,.6);
+          border: 1px solid rgba(255,255,255,.55);
           border-radius: 7px;
-          background: linear-gradient(135deg,rgba(226,202,153,.28),rgba(226,202,153,.06));
+          background: linear-gradient(135deg,rgba(255,255,255,.25),rgba(255,255,255,.06));
         }
         .wb-balance-line {
           display: flex;
@@ -270,15 +452,15 @@ export default function Dashboard({
           flex-shrink: 0;
           display: grid;
           place-items: center;
-          border: 1px solid rgba(255,255,255,.25);
+          border: 1px solid rgba(255,255,255,.3);
           border-radius: 50%;
-          background: rgba(255,255,255,.08);
-          color: #e8d7b4;
+          background: rgba(255,255,255,.1);
+          color: #fff;
           cursor: pointer;
         }
         .wb-card-divider {
           height: 1px;
-          background: rgba(255,255,255,.14);
+          background: rgba(255,255,255,.18);
           margin: 19px 0 14px;
           position: relative;
           z-index: 1;
@@ -289,10 +471,9 @@ export default function Dashboard({
           gap: 12px;
         }
         .wb-meta-label {
-          color: #aab9c9;
+          color: #c1d5e9;
           font-size: 9px;
           letter-spacing: .8px;
-          text-transform: uppercase;
           margin-bottom: 5px;
         }
         .wb-meta-value {
@@ -306,7 +487,7 @@ export default function Dashboard({
           align-items: center;
           gap: 7px;
           margin-top: 16px;
-          color: #c8d2de;
+          color: #d6e4f2;
           font-size: 10px;
         }
         .wb-status-dot {
@@ -315,31 +496,7 @@ export default function Dashboard({
           border-radius: 50%;
           background: #63d49b;
         }
-        .wb-country { margin-left: auto; color: #e3d1a9; }
-
-        .wb-quick-actions {
-          display: grid;
-          grid-template-columns: repeat(3,minmax(0,1fr));
-          gap: 10px;
-          margin-bottom: 25px;
-        }
-        .wb-action {
-          min-width: 0;
-          padding: 13px 7px;
-          border: 1px solid #e1e7ee;
-          border-radius: 13px;
-          background: #fff;
-          color: #173958;
-          cursor: pointer;
-          box-shadow: 0 3px 10px rgba(20,43,73,.035);
-        }
-        .wb-action-icon {
-          display: grid;
-          place-items: center;
-          margin: 0 auto 8px;
-          color: #a08048;
-        }
-        .wb-action-label { font-size: 12px; font-weight: 700; }
+        .wb-country { margin-left: auto; color: #e4f0fb; }
         .wb-section-heading {
           display: flex;
           align-items: center;
@@ -349,11 +506,11 @@ export default function Dashboard({
         }
         .wb-section-heading h3 {
           margin: 0;
-          color: #142d4b;
+          color: #0B2545;
           font-size: 16px;
           font-weight: 750;
         }
-        .wb-section-note { color: #8b96a5; font-size: 11px; }
+        .wb-section-note { color: #8192a5; font-size: 11px; }
         .wb-summary-grid {
           display: grid;
           grid-template-columns: repeat(3,minmax(0,1fr));
@@ -363,20 +520,20 @@ export default function Dashboard({
         .wb-summary-card {
           min-width: 0;
           padding: 13px 10px;
-          border: 1px solid #e2e8ef;
+          border: 1px solid #e0e9f2;
           border-radius: 13px;
           background: #fff;
         }
-        .wb-summary-icon {
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  margin: 0 0 9px;
-  border-radius: 12px;
-  color: #ffffff;
-  background: #102b4b;
-}
+        .wb-summary-icon,.wb-service-icon {
+          width: 40px;
+          height: 40px;
+          display: grid;
+          place-items: center;
+          color: #fff;
+          background: #123B6D;
+          border-radius: 12px;
+          margin: 0 0 9px;
+        }
         .wb-summary-label {
           color: #7d8999;
           font-size: 10px;
@@ -384,7 +541,7 @@ export default function Dashboard({
           line-height: 1.4;
         }
         .wb-summary-value {
-          color: #183453;
+          color: #123B6D;
           font-size: 12px;
           font-weight: 800;
           overflow-wrap: anywhere;
@@ -399,7 +556,7 @@ export default function Dashboard({
           min-width: 0;
           min-height: 86px;
           padding: 13px 7px;
-          border: 1px solid #e1e7ee;
+          border: 1px solid #e0e9f2;
           border-radius: 13px;
           background: #fff;
           color: #193653;
@@ -409,16 +566,7 @@ export default function Dashboard({
           transition: transform .15s ease;
         }
         .wb-service:active,.wb-action:active { transform: scale(.98); }
-        .wb-service-icon {
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  color: #ffffff;
-  background: #102b4b;
-  border-radius: 12px;
-  margin: 0 auto 9px;
-}
+        .wb-service-icon { margin: 0 auto 9px; }
         .wb-service-label {
           font-size: 11px;
           line-height: 1.4;
@@ -428,14 +576,14 @@ export default function Dashboard({
         .wb-view-all {
           border: 0;
           background: transparent;
-          color: #987744;
+          color: #123B6D;
           font-size: 12px;
           font-weight: 750;
           cursor: pointer;
           padding: 7px 0 7px 8px;
         }
         .wb-transaction-box {
-          border: 1px solid #e2e8ef;
+          border: 1px solid #e0e9f2;
           border-radius: 14px;
           overflow: hidden;
           background: #fff;
@@ -446,7 +594,7 @@ export default function Dashboard({
           align-items: center;
           gap: 11px;
           padding: 13px 12px;
-          border-bottom: 1px solid #edf0f4;
+          border-bottom: 1px solid #edf1f6;
         }
         .wb-transaction:last-child { border-bottom: 0; }
         .wb-transaction-icon {
@@ -462,8 +610,8 @@ export default function Dashboard({
           background: #eaf6ef;
         }
         .wb-transaction-icon.debit {
-          color: #a27e43;
-          background: #f7f0e5;
+          color: #123B6D;
+          background: #eaf2fa;
         }
         .wb-transaction-info { flex: 1; min-width: 0; }
         .wb-transaction-title {
@@ -501,7 +649,7 @@ export default function Dashboard({
           padding: 16px 15px;
           border-radius: 14px;
           color: #fff;
-          background: linear-gradient(120deg,#10243d,#1c3c5e);
+          background: linear-gradient(120deg,#0B2545,#123B6D);
         }
         .wb-support-title {
           font-size: 14px;
@@ -509,7 +657,7 @@ export default function Dashboard({
           margin-bottom: 5px;
         }
         .wb-support-text {
-          color: #d0d9e3;
+          color: #d6e4f2;
           font-size: 11px;
           line-height: 1.5;
         }
@@ -518,8 +666,8 @@ export default function Dashboard({
           border: 0;
           border-radius: 9px;
           padding: 10px 12px;
-          color: #142b46;
-          background: #dfc58f;
+          color: #123B6D;
+          background: #fff;
           font-size: 11px;
           font-weight: 750;
           cursor: pointer;
@@ -533,35 +681,35 @@ export default function Dashboard({
           .wb-support-button { padding: 9px; }
         }
       `}</style>
-
       <div className="wb-head">
         <div className="wb-brand">
           <div className="wb-brand-mark">W</div>
           <div>
             <div className="wb-brand-name">WESTERN BILL</div>
-            <div className="wb-brand-sub">PERSONAL BANKING</div>
+            <div className="wb-brand-sub">{tr("personalBanking")}</div>
           </div>
         </div>
         <button
           className="wb-head-button"
           onClick={() => onNavigate("Notifications")}
-          aria-label="Notifications"
+          aria-label={tr("notifications")}
         >
           <BankIcon name="bell" />
         </button>
       </div>
 
       <div className="wb-welcome">
-        <div className="wb-eyebrow">Personal banking</div>
+        <div className="wb-eyebrow">{tr("personalBanking")}</div>
         <h2>{greeting}, {name}</h2>
-        <p>Your finances, thoughtfully managed.</p>
+        <p>{tr("tagline")}</p>
       </div>
 
       <div className="wb-account-card">
         <div className="wb-card-top">
-          <div className="wb-card-caption">Total available balance</div>
+          <div className="wb-card-caption">{tr("availableBalance")}</div>
           <div className="wb-card-chip" />
         </div>
+
         <div className="wb-balance-line">
           <div className="wb-balance-value">
             {showBalance ? balance : "••••••••"}
@@ -569,25 +717,33 @@ export default function Dashboard({
           <button
             className="wb-hide-button"
             onClick={() => setShowBalance(!showBalance)}
-            aria-label={showBalance ? "Hide balance" : "Show balance"}
+            aria-label={showBalance ? tr("hideBalance") : tr("showBalance")}
+            title={showBalance ? tr("hideBalance") : tr("showBalance")}
           >
             <BankIcon name={showBalance ? "eye" : "eyeOff"} size={19} />
           </button>
         </div>
+
         <div className="wb-card-divider" />
+
         <div className="wb-account-meta">
           <div>
-            <div className="wb-meta-label">Account holder</div>
-            <div className="wb-meta-value">{profile?.full_name || "Customer"}</div>
+            <div className="wb-meta-label">{tr("accountHolder")}</div>
+            <div className="wb-meta-value">
+              {profile?.full_name || tr("customer")}
+            </div>
           </div>
           <div>
-            <div className="wb-meta-label">Account number</div>
-            <div className="wb-meta-value">{profile?.account_number || "Not available"}</div>
+            <div className="wb-meta-label">{tr("accountNumber")}</div>
+            <div className="wb-meta-value">
+              {profile?.account_number || tr("notAvailable")}
+            </div>
           </div>
         </div>
+
         <div className="wb-account-bottom">
           <span className="wb-status-dot" />
-          <span>Account {status}</span>
+          <span>{tr("account")} {status}</span>
           {customerCountry && (
             <span className="wb-country">
               {flags[customerCountry] || "🌍"} {customerCountry}
@@ -597,15 +753,15 @@ export default function Dashboard({
       </div>
 
       <div className="wb-section-heading">
-        <h3>Account overview</h3>
-        <span className="wb-section-note">Your activity</span>
+        <h3>{tr("accountOverview")}</h3>
+        <span className="wb-section-note">{tr("yourActivity")}</span>
       </div>
 
       <div className="wb-summary-grid">
         {[
-          { label: "Money received", value: money(received), icon: "received" },
-          { label: "Money sent", value: money(sent), icon: "sent" },
-          { label: "Transactions", value: String(transactions.length), icon: "history" }
+          { label: tr("moneyReceived"), value: money(received), icon: "received" },
+          { label: tr("moneySent"), value: money(sent), icon: "sent" },
+          { label: tr("transactions"), value: String(transactions.length), icon: "history" }
         ].map(item => (
           <div className="wb-summary-card" key={item.label}>
             <div className="wb-summary-icon">
@@ -618,8 +774,8 @@ export default function Dashboard({
       </div>
 
       <div className="wb-section-heading">
-        <h3>Banking services</h3>
-        <span className="wb-section-note">Explore</span>
+        <h3>{tr("bankingServices")}</h3>
+        <span className="wb-section-note">{tr("explore")}</span>
       </div>
 
       <div className="wb-services-grid">
@@ -638,21 +794,21 @@ export default function Dashboard({
       </div>
 
       <div className="wb-section-heading">
-        <h3>Recent transactions</h3>
+        <h3>{tr("recentTransactions")}</h3>
         <button
           className="wb-view-all"
           onClick={() => onNavigate("Transactions")}
         >
-          View all →
+          {tr("viewAll")} →
         </button>
       </div>
 
       <div className="wb-transaction-box">
         {recentTransactions.length === 0 ? (
           <div className="wb-empty-transactions">
-            No transactions yet.
+            {tr("noTransactions")}
             <div style={{ marginTop: 5, fontSize: 11 }}>
-              Your recent account activity will appear here.
+              {tr("recentActivityMessage")}
             </div>
           </div>
         ) : (
@@ -660,33 +816,40 @@ export default function Dashboard({
             const credit = isCredit(item);
             const amount = Number(item.amount || 0);
             const date = item.created_at
-              ? new Date(item.created_at).toLocaleDateString(undefined, {
-                  day: "numeric",
-                  month: "short",
-                  year: "numeric"
-                })
-              : "Date unavailable";
+              ? new Date(item.created_at).toLocaleDateString(
+                  language === "Portuguese" ? "pt-PT" :
+                  language === "French" ? "fr-FR" :
+                  language === "Spanish" ? "es-ES" : "en-US",
+                  {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric"
+                  }
+                )
+              : tr("dateUnavailable");
 
             return (
               <div className="wb-transaction" key={item.id || index}>
                 <div className={`wb-transaction-icon ${credit ? "credit" : "debit"}`}>
                   <BankIcon name={credit ? "received" : "sent"} size={18} />
                 </div>
+
                 <div className="wb-transaction-info">
                   <div className="wb-transaction-title">
-                    {item.description || item.transaction_type || "Account transaction"}
+                    {item.description || item.transaction_type || tr("transactions")}
                   </div>
                   <div className="wb-transaction-date">{date}</div>
                 </div>
+
                 <div className="wb-transaction-right">
                   <div
                     className="wb-transaction-amount"
-                    style={{ color: credit ? "#16865b" : "#a27e43" }}
+                    style={{ color: credit ? "#16865b" : "#123B6D" }}
                   >
                     {credit ? "+" : "−"}{money(amount)}
                   </div>
                   <div className="wb-transaction-status">
-                    {item.status || (credit ? "Received" : "Sent")}
+                    {item.status || (credit ? tr("received") : tr("sent"))}
                   </div>
                 </div>
               </div>
@@ -697,16 +860,14 @@ export default function Dashboard({
 
       <div className="wb-support-card">
         <div>
-          <div className="wb-support-title">We're here to help</div>
-          <div className="wb-support-text">
-            Get assistance from our customer support team.
-          </div>
+          <div className="wb-support-title">{tr("helpTitle")}</div>
+          <div className="wb-support-text">{tr("helpMessage")}</div>
         </div>
         <button
           className="wb-support-button"
           onClick={() => onNavigate("Support")}
         >
-          Contact support
+          {tr("contactSupport")}
         </button>
       </div>
     </div>
