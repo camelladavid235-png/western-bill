@@ -441,6 +441,7 @@ useEffect(() => {
           page === "External Transfer") && (
           <Transfers
             user={user}
+            language={language}
             country={profile?.country}
             exchangeRates={exchangeRates}
             page={page}
