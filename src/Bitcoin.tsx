@@ -10,6 +10,28 @@ type Props = {
 const receivingAddress =
   "bc1qq2wl8t9w8w37tucvvnn4sukju52x4p56z2mxu0";
 
+const mercuryoCountries = [
+  "Nigeria", "Brazil", "Ghana", "South Africa",
+  "Portugal", "Mozambique", "Cabo Verde",
+  "United Kingdom", "USA", "Canada", "Australia",
+  "New Zealand", "Ireland", "India", "Jamaica",
+  "Kenya", "Uganda", "Tanzania", "Cameroon",
+  "France", "Belgium", "Switzerland", "Luxembourg",
+  "Monaco", "Senegal", "Benin", "Togo",
+  "Madagascar", "Niger", "Argentina", "Mexico",
+  "Paraguay", "Peru", "Dominican Republic",
+  "El Salvador", "Germany", "Spain"
+];
+
+const rampCountries = [
+  "Brazil", "Canada", "Chile", "Costa Rica",
+  "Mexico", "Paraguay", "Peru", "Portugal",
+  "South Africa", "Spain", "United Kingdom",
+  "France", "Germany", "Ireland", "Australia",
+  "New Zealand", "Switzerland", "Belgium",
+  "USA", "Argentina", "Uruguay"
+];
+
 export default function Bitcoin({ country = "Nigeria" }: Props) {
   const [feeAmount, setFeeAmount] = useState("");
   const [txid, setTxid] = useState("");
@@ -19,6 +41,8 @@ export default function Bitcoin({ country = "Nigeria" }: Props) {
 
   const currency = countryCurrencies[country] || "USD";
   const isNigeria = country === "Nigeria";
+  const showMercuryo = mercuryoCountries.includes(country);
+  const showRamp = rampCountries.includes(country);
 
   async function copyAddress() {
     try {
@@ -189,36 +213,86 @@ export default function Bitcoin({ country = "Nigeria" }: Props) {
       }}>
         <h3>3. Buy Bitcoin</h3>
 
-        {isNigeria ? (
-          <>
-            <p style={{ color: "#718096", fontSize: 13 }}>
-              Buy Bitcoin through Nexodius and send it to your
-              Western Bill receiving address.
-            </p>
-            <a
-              href="https://nexodius.ng/buy-crypto/"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                display: "block",
-                textAlign: "center",
-                padding: 14,
-                borderRadius: 10,
-                background: "#1769aa",
-                color: "white",
-                textDecoration: "none",
-                fontWeight: 700
-              }}
-            >
-              Continue to Nexodius
-            </a>
-          </>
-        ) : (
+        <p style={{ color: "#718096", fontSize: 13 }}>
+          Choose a provider listed for {country}. Payment methods and Bitcoin withdrawal options depend on your account and local rules.
+        </p>
+
+        {isNigeria && (
+          <a
+            href="https://nexodius.ng/buy-crypto/"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              display: "block",
+              textAlign: "center",
+              padding: 14,
+              borderRadius: 10,
+              background: "#1769aa",
+              color: "white",
+              textDecoration: "none",
+              fontWeight: 700,
+              marginBottom: 10
+            }}
+          >
+            Continue to Nexodius
+          </a>
+        )}
+
+        {showMercuryo && (
+          <a
+            href="https://mercuryo.io/"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              display: "block",
+              textAlign: "center",
+              padding: 14,
+              borderRadius: 10,
+              background: "#1769aa",
+              color: "white",
+              textDecoration: "none",
+              fontWeight: 700,
+              marginBottom: 10
+            }}
+          >
+            Continue to Mercuryo
+          </a>
+        )}
+
+        {showRamp && (
+          <a
+            href="https://ramp.network/buy"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              display: "block",
+              textAlign: "center",
+              padding: 14,
+              borderRadius: 10,
+              background: "#1769aa",
+              color: "white",
+              textDecoration: "none",
+              fontWeight: 700,
+              marginBottom: 10
+            }}
+          >
+            Continue to Ramp Network
+          </a>
+        )}
+
+        {!isNigeria && !showMercuryo && !showRamp && (
           <p style={{ color: "#718096", fontSize: 13 }}>
-            Bitcoin providers for {country} are being verified.
-            Please check back soon.
+            We don't currently have a verified Bitcoin buying provider listed for {country}.
           </p>
         )}
+
+        <p style={{
+          color: "#718096",
+          fontSize: 12,
+          marginTop: 12
+        }}>
+          Before paying, check that BTC withdrawals to an external wallet and your preferred payment method are supported in your country. Never send funds until the provider confirms these details.
+        </p>
       </div>
 
       <div style={{
@@ -228,6 +302,7 @@ export default function Bitcoin({ country = "Nigeria" }: Props) {
         padding: 18
       }}>
         <h3>4. Submit your Bitcoin transaction</h3>
+
         <p style={{ color: "#718096", fontSize: 13 }}>
           After sending Bitcoin, enter its transaction ID below.
         </p>
@@ -284,9 +359,7 @@ export default function Bitcoin({ country = "Nigeria" }: Props) {
           fontSize: 12,
           marginTop: 16
         }}>
-          Your request remains PENDING until an administrator
-          verifies the transaction on the Bitcoin network.
-          Submitting a transaction ID does not confirm payment.
+          Your request remains PENDING until an administrator verifies the transaction on the Bitcoin network. Submitting a transaction ID does not confirm payment.
         </p>
       </div>
     </div>
