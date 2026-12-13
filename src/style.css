@@ -2400,9 +2400,6 @@ html[data-theme="dark"] .bottom-nav {
   color: #c8102e !important;
 }
 
-.wb-transaction-amount[style] {
-  color: #c8102e !important;
-}
 
 .wb-transaction-icon.debit {
   color: #123B6D !important;
