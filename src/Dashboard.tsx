@@ -83,13 +83,17 @@ Canada: "🇨🇦",
     boxShadow: "0 7px 22px rgba(7,27,58,.07)"
   };
 
-  const services = [
-    { icon: "⇄", label: tr("transfer"), page: "Internal Transfer" },
-    { icon: "▤", label: tr("transactions"), page: "Transactions" },
-    { icon: "🏦", label: tr("bankTransfer"), page: "External Transfer" },
-    { icon: "🎁", label: tr("giftCards"), page: "Redemption" },
-    { icon: "♧", label: tr("notifications"), page: "Notifications" },
-    { icon: "🎧", label: tr("support"), page: "Support" }
+    const services = [
+    { icon: "⇄", label: "Internal Transfer", page: "Internal Transfer" },
+    { icon: "🏦", label: "Bank Transfer", page: "External Transfer" },
+    { icon: "▤", label: "Transactions", page: "Transactions" },
+    { icon: "🎁", label: "Gift Card", page: "Redemption" },
+    { icon: "🔔", label: "Notifications", page: "Notifications" },
+    { icon: "🎧", label: "Customer Support", page: "Support" },
+    { icon: "🛡️", label: "Security & Privacy", page: "Security" },
+    { icon: "🌐", label: "Language & Region", page: "Language" },
+    { icon: "🎨", label: "Appearance", page: "Appearance" },
+    { icon: "⚙️", label: "Account Settings", page: "Settings" }
   ];
 
   return (
