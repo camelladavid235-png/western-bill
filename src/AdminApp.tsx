@@ -88,6 +88,9 @@ export default function AdminApp() {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [requests, setRequests] = useState<Request[]>([]);
   const [bitcoinPayments, setBitcoinPayments] = useState<BitcoinPayment[]>([]);
+const [bitcoinConfirmations, setBitcoinConfirmations] = useState<
+  Record<string, string>
+>({});
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [activities, setActivities] = useState<any[]>([]);
   const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -139,19 +142,70 @@ export default function AdminApp() {
 
     if (data) setRequests(data as Request[]);
   }
-async function loadBitcoinPayments() {
-  const { data, error } = await supabase
-    .from("bitcoin_payment_requests")
-    .select("*")
-    .order("created_at", { ascending: false });
 
-  if (error) {
-    setError(error.message);
-    return;
+  async function loadBitcoinPayments() {
+    const { data, error } = await supabase
+      .from("bitcoin_payment_requests")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      setError(error.message);
+      return;
+    }
+
+    const payments = (data || []) as BitcoinPayment[];
+    setBitcoinPayments(payments);
+
+    const results: Record<string, string> = {};
+
+    try {
+      const tipResponse = await fetch(
+        "https://mempool.space/api/blocks/tip/height"
+      );
+
+      if (!tipResponse.ok) {
+        throw new Error("Bitcoin network unavailable");
+      }
+
+      const tipHeight = Number(await tipResponse.text());
+
+      await Promise.all(
+        payments.map(async payment => {
+          try {
+            const response = await fetch(
+              `https://mempool.space/api/tx/${payment.bitcoin_txid}/status`
+            );
+
+            if (!response.ok) {
+              results[payment.id] = "Not found or unavailable";
+              return;
+            }
+
+            const status = await response.json();
+
+            if (!status.confirmed) {
+              results[payment.id] = "Unconfirmed";
+            } else {
+              const confirmations =
+                tipHeight - status.block_height + 1;
+
+              results[payment.id] =
+                `${confirmations} confirmation(s)`;
+            }
+          } catch {
+            results[payment.id] = "Unable to retrieve status";
+          }
+        })
+      );
+    } catch {
+      payments.forEach(payment => {
+        results[payment.id] = "Network lookup unavailable";
+      });
+    }
+
+    setBitcoinConfirmations(results);
   }
-
-  if (data) setBitcoinPayments(data as BitcoinPayment[]);
-}
 
   async function loadTransactions() {
     const { data } = await supabase
@@ -161,6 +215,7 @@ async function loadBitcoinPayments() {
 
     if (data) setTransactions(data as Transaction[]);
   }
+
 
   async function loadActivities() {
     const { data } = await supabase
