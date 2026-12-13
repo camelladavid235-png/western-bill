@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { supabase } from "./supabase";
 import { countryCurrencies } from "./currency";
 
 type Props = {
@@ -11,6 +12,10 @@ const receivingAddress =
 
 export default function Bitcoin({ country = "Nigeria" }: Props) {
   const [feeAmount, setFeeAmount] = useState("");
+  const [txid, setTxid] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [message, setMessage] = useState("");
+  const [submitted, setSubmitted] = useState(false);
 
   const currency = countryCurrencies[country] || "USD";
   const isNigeria = country === "Nigeria";
@@ -18,9 +23,68 @@ export default function Bitcoin({ country = "Nigeria" }: Props) {
   async function copyAddress() {
     try {
       await navigator.clipboard.writeText(receivingAddress);
-      alert("Bitcoin address copied.");
+      setMessage("Bitcoin address copied.");
     } catch {
-      alert("Please copy the Bitcoin address manually.");
+      setMessage("Please copy the address manually.");
+    }
+  }
+
+  async function submitPayment() {
+    setMessage("");
+
+    const amount = Number(feeAmount);
+    const transactionId = txid.trim().toLowerCase();
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      setMessage("Enter a valid service fee amount.");
+      return;
+    }
+
+    if (!/^[a-f0-9]{64}$/.test(transactionId)) {
+      setMessage("Enter a valid 64-character Bitcoin transaction ID.");
+      return;
+    }
+
+    setSubmitting(true);
+
+    try {
+      const { data: userData, error: userError } =
+        await supabase.auth.getUser();
+
+      if (userError || !userData.user) {
+        setMessage("Please sign in again before submitting.");
+        return;
+      }
+
+      const { error } = await supabase
+        .from("bitcoin_payment_requests")
+        .insert({
+          customer_id: userData.user.id,
+          fee_amount: amount,
+          currency,
+          bitcoin_txid: transactionId,
+          status: "PENDING"
+        });
+
+      if (error) {
+        if (error.code === "23505") {
+          setMessage("This transaction ID has already been submitted.");
+        } else {
+          setMessage(error.message);
+        }
+        return;
+      }
+
+      setSubmitted(true);
+      setFeeAmount("");
+      setTxid("");
+      setMessage(
+        "Your Bitcoin payment request has been submitted. It is now PENDING verification."
+      );
+    } catch {
+      setMessage("Unable to submit your request. Please try again.");
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -99,6 +163,7 @@ export default function Bitcoin({ country = "Nigeria" }: Props) {
         </div>
 
         <button
+          type="button"
           onClick={copyAddress}
           style={{
             width: "100%",
@@ -119,15 +184,16 @@ export default function Bitcoin({ country = "Nigeria" }: Props) {
         background: "white",
         border: "1px solid #dce6f0",
         borderRadius: 16,
-        padding: 18
+        padding: 18,
+        marginBottom: 18
       }}>
         <h3>3. Buy Bitcoin</h3>
 
         {isNigeria ? (
           <>
             <p style={{ color: "#718096", fontSize: 13 }}>
-              Nigerian customers can visit Nexodius to buy Bitcoin
-              and send it to an external wallet address.
+              Buy Bitcoin through Nexodius and send it to your
+              Western Bill receiving address.
             </p>
             <a
               href="https://nexodius.ng/buy-crypto/"
@@ -153,14 +219,74 @@ export default function Bitcoin({ country = "Nigeria" }: Props) {
             Please check back soon.
           </p>
         )}
+      </div>
+
+      <div style={{
+        background: "white",
+        border: "1px solid #dce6f0",
+        borderRadius: 16,
+        padding: 18
+      }}>
+        <h3>4. Submit your Bitcoin transaction</h3>
+        <p style={{ color: "#718096", fontSize: 13 }}>
+          After sending Bitcoin, enter its transaction ID below.
+        </p>
+
+        <input
+          type="text"
+          value={txid}
+          onChange={event => setTxid(event.target.value)}
+          placeholder="Paste your 64-character transaction ID"
+          autoComplete="off"
+          style={{
+            width: "100%",
+            boxSizing: "border-box",
+            padding: 14,
+            border: "1px solid #cbd8e6",
+            borderRadius: 10,
+            fontSize: 13,
+            color: "#173451"
+          }}
+        />
+
+        <button
+          type="button"
+          disabled={submitting}
+          onClick={submitPayment}
+          style={{
+            width: "100%",
+            marginTop: 14,
+            padding: 14,
+            border: 0,
+            borderRadius: 10,
+            background: submitting ? "#829bb3" : "#1769aa",
+            color: "white",
+            fontWeight: 700,
+            cursor: submitting ? "wait" : "pointer"
+          }}
+        >
+          {submitting ? "Submitting..." : "Submit Payment"}
+        </button>
+
+        {message && (
+          <p style={{
+            marginTop: 14,
+            color: submitted ? "#16834a" : "#b45309",
+            fontSize: 13,
+            overflowWrap: "anywhere"
+          }}>
+            {message}
+          </p>
+        )}
 
         <p style={{
-          color: "#a15c00",
+          color: "#718096",
           fontSize: 12,
           marginTop: 16
         }}>
-          Only send Bitcoin on the Bitcoin network. Check the
-          amount and receiving address carefully before confirming.
+          Your request remains PENDING until an administrator
+          verifies the transaction on the Bitcoin network.
+          Submitting a transaction ID does not confirm payment.
         </p>
       </div>
     </div>
