@@ -2,10 +2,12 @@
 import { useState } from "react";
 import { supabase } from "./supabase";
 import { countryCurrencies } from "./currency";
+import { t } from "./translations";
 
 type Props = {
   user: any;
   page: string;
+  language?: string;
   onNavigate: (page: string) => void;
   onRefresh: () => void;
   country?: string;
@@ -332,8 +334,10 @@ export default function Transfers({
   onNavigate,
   onRefresh,
   country = "Nigeria",
-  exchangeRates
+  exchangeRates,
+  language = "English"
 }: Props) {
+  const tr = (key: string) => t(language, key);
   const [external, setExternal] = useState(false);
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
