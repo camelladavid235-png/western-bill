@@ -202,38 +202,47 @@ useEffect(() => {
 
   // LOAD CUSTOMER DATA
 
-  async function loadData() {
-    if (!user) return;
+  
+async function loadData() {
+  if (!user) return;
 
-    const { data: profileData } = await supabase
+  const [
+    profileResult,
+    transactionResult,
+    requestResult,
+    notificationResult
+  ] = await Promise.all([
+    supabase
       .from("profiles")
       .select("*")
       .eq("id", user.id)
-      .single();
+      .single(),
 
-    const { data: transactionData } = await supabase
+    supabase
       .from("transactions")
       .select("*")
       .eq("user_id", user.id)
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false }),
 
-    const { data: requestData } = await supabase
+    supabase
       .from("external_transfer_requests")
       .select("*")
       .eq("sender_id", user.id)
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false }),
 
-    const { data: notificationData } = await supabase
+    supabase
       .from("customer_notifications")
       .select("*")
       .eq("customer_id", user.id)
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+  ]);
 
-    setProfile(profileData || null);
-    setTransactions(transactionData || []);
-    setExternalRequests(requestData || []);
-    setNotifications(notificationData || []);
-  }
+  setProfile(profileResult.data || null);
+  setTransactions(transactionResult.data || []);
+  setExternalRequests(requestResult.data || []);
+  setNotifications(notificationResult.data || []);
+}
+
 
   // LIVE BALANCE AND TRANSACTION UPDATES
 
