@@ -32,6 +32,8 @@ type Page = "home" | "chat" | "conversations" | "contact";
 export default function Support({ language }: Props) {
   const tr = (key: string) => t(language, key);
 
+  const [whatsappNumber, setWhatsappNumber] = useState("");
+
   const [page, setPage] = useState<Page>("home");
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [messages, setMessages] = useState<SupportMessage[]>([]);
@@ -44,6 +46,25 @@ export default function Support({ language }: Props) {
 
   useEffect(() => {
     loadTickets();
+  }, []);
+
+  // Load the WhatsApp number saved by the administrator.
+  useEffect(() => {
+    async function loadWhatsAppNumber() {
+      const { data, error } = await supabase
+        .from("admin_settings")
+        .select("support_whatsapp")
+        .limit(1)
+        .maybeSingle();
+
+      if (!error && data?.support_whatsapp) {
+        setWhatsappNumber(
+          String(data.support_whatsapp).replace(/\D/g, "")
+        );
+      }
+    }
+
+    loadWhatsAppNumber();
   }, []);
 
   useEffect(() => {
@@ -562,6 +583,7 @@ export default function Support({ language }: Props) {
                 </p>
 
                 <button
+                  type="button"
                   className="secondary-button"
                   style={{ width: "100%" }}
                   onClick={() => openTicket(ticket)}
@@ -586,14 +608,27 @@ export default function Support({ language }: Props) {
             <h3>🟢 WhatsApp Support</h3>
             <p>Contact Western Bill customer care through WhatsApp.</p>
             <a
-              href="https://wa.me/2348130810352"
+              href={
+                whatsappNumber
+                  ? `https://wa.me/${whatsappNumber}`
+                  : undefined
+              }
+              onClick={event => {
+                if (!whatsappNumber) {
+                  event.preventDefault();
+                  alert(
+                    "WhatsApp support is temporarily unavailable. Please try again later."
+                  );
+                }
+              }}
               target="_blank"
               rel="noopener noreferrer"
               className="primary-button"
               style={{
                 display: "block",
                 textAlign: "center",
-                textDecoration: "none"
+                textDecoration: "none",
+                opacity: whatsappNumber ? 1 : 0.7
               }}
             >
               Chat on WhatsApp →
