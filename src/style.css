@@ -2736,6 +2736,51 @@ textarea::placeholder {
   color: #286DA8 !important;
 }
 
+/* WESTERN BILL — FULL SCREEN APP LAYOUT */
+
+html,
+body,
+#root {
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+
+#root {
+  display: flex !important;
+  flex-direction: column !important;
+  text-align: left !important;
+}
+
+.app-shell {
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 100vh !important;
+  min-height: 100dvh !important;
+  margin: 0 !important;
+}
+
+.main-content {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 22px 16px 100px !important;
+}
+
+.wb-american,
+.wb-dashboard {
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 100vh !important;
+  min-height: 100dvh !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+}
+
+
 
 
 
