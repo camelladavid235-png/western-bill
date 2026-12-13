@@ -108,11 +108,7 @@ export default function Dashboard({
     [transactions]
   );
 
-  const quickActions = [
-    { icon: "transfer", label: "Transfer", page: "Internal Transfer" },
-    { icon: "bank", label: "Bank", page: "External Transfer" },
-    { icon: "history", label: "History", page: "Transactions" }
-  ];
+  
 
   const services = [
     { icon: "transfer", label: "Internal Transfer", page: "Internal Transfer" },
@@ -371,7 +367,16 @@ export default function Dashboard({
           border-radius: 13px;
           background: #fff;
         }
-        .wb-summary-icon { color: #a08048; margin-bottom: 9px; }
+        .wb-summary-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  margin: 0 0 9px;
+  border-radius: 12px;
+  color: #ffffff;
+  background: #102b4b;
+}
         .wb-summary-label {
           color: #7d8999;
           font-size: 10px;
@@ -405,11 +410,15 @@ export default function Dashboard({
         }
         .wb-service:active,.wb-action:active { transform: scale(.98); }
         .wb-service-icon {
-          display: grid;
-          place-items: center;
-          color: #a08048;
-          margin: 0 auto 9px;
-        }
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  background: #102b4b;
+  border-radius: 12px;
+  margin: 0 auto 9px;
+}
         .wb-service-label {
           font-size: 11px;
           line-height: 1.4;
@@ -585,21 +594,6 @@ export default function Dashboard({
             </span>
           )}
         </div>
-      </div>
-
-      <div className="wb-quick-actions">
-        {quickActions.map(action => (
-          <button
-            className="wb-action"
-            key={action.page}
-            onClick={() => onNavigate(action.page)}
-          >
-            <div className="wb-action-icon">
-              <BankIcon name={action.icon} size={23} />
-            </div>
-            <div className="wb-action-label">{action.label}</div>
-          </button>
-        ))}
       </div>
 
       <div className="wb-section-heading">
