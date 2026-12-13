@@ -2409,5 +2409,29 @@ html[data-theme="dark"] .bottom-nav {
   background: #fff0f2 !important;
 }
 
+/* Western Bill blue and white theme */
+:root {
+  --primary: #123B6D;
+  --primary-dark: #0B2545;
+  --accent: #123B6D;
+  --background: #FFFFFF;
+  --surface: #FFFFFF;
+  --light-blue: #EAF2FA;
+  --text: #263445;
+}
+
+body {
+  background: #FFFFFF !important;
+  color: #263445 !important;
+}
+
+button,
+.primary-button,
+.active,
+.nav-item.active {
+  background-color: #123B6D !important;
+  border-color: #123B6D !important;
+  color: #FFFFFF !important;
+}
 
 
