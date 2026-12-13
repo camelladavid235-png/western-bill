@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { t } from "./translations";
 import { formatCurrency } from "./currency";
@@ -39,12 +40,13 @@ export default function Dashboard({
     Nigeria: "🇳🇬",
     Brazil: "🇧🇷",
     USA: "🇺🇸",
+    "United States": "🇺🇸",
     "United Kingdom": "🇬🇧",
     Portugal: "🇵🇹",
     France: "🇫🇷",
     Spain: "🇪🇸",
-Nicaragua: "🇳🇮",
-Canada: "🇨🇦",
+    Nicaragua: "🇳🇮",
+    Canada: "🇨🇦",
     Australia: "🇦🇺",
     Ghana: "🇬🇭",
     "South Africa": "🇿🇦",
@@ -72,18 +74,10 @@ Canada: "🇨🇦",
     .reduce((sum, item) => sum + Number(item.amount || 0), 0);
 
   const sent = transactions
-    .filter((item) => !isCredit(item))
+    .filter(item => !isCredit(item))
     .reduce((sum, item) => sum + Number(item.amount || 0), 0);
 
-  const card: React.CSSProperties = {
-    background: "#ffffff",
-    border: "1px solid #e4eaf4",
-    borderRadius: 19,
-    padding: 16,
-    boxShadow: "0 7px 22px rgba(7,27,58,.07)"
-  };
-
-    const services = [
+  const services = [
     { icon: "⇄", label: "Internal Transfer", page: "Internal Transfer" },
     { icon: "🏦", label: "Bank Transfer", page: "External Transfer" },
     { icon: "▤", label: "Transactions", page: "Transactions" },
@@ -97,83 +91,128 @@ Canada: "🇨🇦",
     { icon: "⚙️", label: "Account Settings", page: "Settings" }
   ];
 
+  const card: React.CSSProperties = {
+    background: "#ffffff",
+    border: "1px solid #e7edf5",
+    borderRadius: 18,
+    padding: 16,
+    boxShadow: "0 5px 18px rgba(7,27,58,.045)"
+  };
+
   return (
     <div style={{
       maxWidth: 1000,
       margin: "auto",
-      padding: "18px 14px 35px",
-      color: "#102448"
+      padding: "18px 14px 38px",
+      color: "#102448",
+      background: "#f5f7fb",
+      minHeight: "100vh"
     }}>
 
-      {/* WELCOME HEADER */}
+      {/* PREMIUM WELCOME HEADER */}
       <div style={{
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        gap: 12,
-        marginBottom: 22
+        background: "linear-gradient(125deg,#06152f,#0b3268)",
+        borderRadius: 22,
+        padding: "19px 17px",
+        marginBottom: 19,
+        color: "#fff",
+        boxShadow: "0 9px 24px rgba(7,27,58,.16)"
       }}>
         <div style={{
           display: "flex",
+          justifyContent: "space-between",
           alignItems: "center",
-          gap: 12,
-          minWidth: 0
+          gap: 12
         }}>
           <div style={{
-            width: 48,
-            height: 48,
-            flexShrink: 0,
-            display: "grid",
-            placeItems: "center",
-            borderRadius: 15,
-            background: "linear-gradient(145deg,#d9b45b,#f5df9b)",
-            color: "#071b3a",
-            fontSize: 21,
-            fontWeight: 900
+            display: "flex",
+            alignItems: "center",
+            gap: 12,
+            minWidth: 0
           }}>
-            WB
-          </div>
-
-          <div style={{ minWidth: 0 }}>
-            <small style={{
-              color: "#71809a",
-              fontSize: 12
-            }}>
-              {greeting}
-            </small>
-
-            <h2 style={{
-              margin: "3px 0",
-              fontSize: 18,
+            <div style={{
+              width: 46,
+              height: 46,
+              flexShrink: 0,
+              display: "grid",
+              placeItems: "center",
+              borderRadius: 15,
+              background: "linear-gradient(145deg,#d6ad55,#f4dfa1)",
               color: "#071b3a",
-              overflowWrap: "anywhere"
+              fontSize: 19,
+              fontWeight: 900
             }}>
-              {name}
-            </h2>
+              WB
+            </div>
 
-            <small style={{ color: "#8290a5" }}>
-              {flags[customerCountry] || "🌍"} {customerCountry}
-            </small>
+            <div style={{ minWidth: 0 }}>
+              <small style={{
+                color: "#c5d4e9",
+                fontSize: 12
+              }}>
+                {greeting}
+              </small>
+
+              <h2 style={{
+                margin: "3px 0",
+                fontSize: 17,
+                color: "#fff",
+                overflowWrap: "anywhere"
+              }}>
+                {name}
+              </h2>
+
+              <small style={{ color: "#d3dfef" }}>
+                {flags[customerCountry] || "🌍"} {customerCountry}
+              </small>
+            </div>
           </div>
+
+          <button
+            onClick={() => onNavigate("Notifications")}
+            aria-label="Notifications"
+            style={{
+              width: 43,
+              height: 43,
+              flexShrink: 0,
+              borderRadius: 14,
+              border: "1px solid rgba(255,255,255,.2)",
+              background: "rgba(255,255,255,.1)",
+              color: "#f3d995",
+              fontSize: 21,
+              cursor: "pointer"
+            }}
+          >
+            ♧
+          </button>
         </div>
 
-        <button
-          onClick={() => onNavigate("Notifications")}
-          aria-label="Notifications"
-          style={{
-            width: 44,
-            height: 44,
-            flexShrink: 0,
-            borderRadius: 14,
-            border: "1px solid #e5eaf2",
-            background: "#fff",
-            color: "#071b3a",
-            fontSize: 22,
-            boxShadow: "0 4px 12px rgba(7,27,58,.06)"
-          }}
-        >
-          ♧
-        </button>
+        <div style={{
+          height: 1,
+          background: "rgba(255,255,255,.15)",
+          marginTop: 17
+        }} />
+
+        <div style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginTop: 13,
+          gap: 10
+        }}>
+          <small style={{ color: "#c5d4e9" }}>
+            WESTERN BILL PERSONAL BANKING
+          </small>
+
+          <span style={{
+            color: "#f1d58d",
+            fontSize: 10,
+            fontWeight: 900,
+            letterSpacing: 1
+          }}>
+            PREMIUM
+          </span>
+        </div>
       </div>
 
       {/* PREMIUM BALANCE CARD */}
@@ -181,31 +220,31 @@ Canada: "🇨🇦",
         position: "relative",
         overflow: "hidden",
         padding: "23px 20px",
-        borderRadius: 24,
+        borderRadius: 23,
         color: "#fff",
-        background: "linear-gradient(130deg,#061735,#073b83 65%,#1267c8)",
-        boxShadow: "0 13px 28px rgba(5,35,82,.24)",
-        marginBottom: 20,
+        background: "linear-gradient(135deg,#09234b 0%,#07509a 65%,#1474c9 100%)",
+        boxShadow: "0 13px 28px rgba(5,35,82,.2)",
+        marginBottom: 19,
         border: "1px solid #c9a34e"
       }}>
         <div style={{
           position: "absolute",
-          width: 210,
-          height: 210,
+          width: 190,
+          height: 190,
           borderRadius: "50%",
           border: "1px solid rgba(226,190,104,.3)",
-          right: -90,
-          top: -95
+          right: -85,
+          top: -100
         }} />
 
         <div style={{
           position: "absolute",
-          width: 150,
-          height: 150,
+          width: 135,
+          height: 135,
           borderRadius: "50%",
-          border: "22px solid rgba(255,255,255,.05)",
+          border: "20px solid rgba(255,255,255,.05)",
           right: -35,
-          bottom: -90
+          bottom: -85
         }} />
 
         <div style={{
@@ -227,7 +266,7 @@ Canada: "🇨🇦",
             fontWeight: 900,
             letterSpacing: 1.2
           }}>
-            WESTERN BILL
+            WB WALLET
           </span>
         </div>
 
@@ -240,7 +279,7 @@ Canada: "🇨🇦",
           position: "relative"
         }}>
           <h1 style={{
-            fontSize: "clamp(28px,7vw,39px)",
+            fontSize: "clamp(27px,7vw,39px)",
             margin: 0,
             color: "#fff",
             overflowWrap: "anywhere"
@@ -256,7 +295,8 @@ Canada: "🇨🇦",
               color: "#fff",
               borderRadius: 10,
               padding: "8px 11px",
-              fontSize: 12
+              fontSize: 12,
+              cursor: "pointer"
             }}
           >
             {showBalance ? tr("hide") : tr("show")}
@@ -317,31 +357,97 @@ Canada: "🇨🇦",
           ● {status}
         </div>
       </div>
-            {/* ACCOUNT OVERVIEW */}
+
+      {/* QUICK ACTIONS */}
+      <div style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(3,minmax(0,1fr))",
+        gap: 10,
+        marginBottom: 23
+      }}>
+        {[
+          { icon: "⇄", label: "Transfer", page: "Internal Transfer" },
+          { icon: "🏦", label: "Bank", page: "External Transfer" },
+          { icon: "▤", label: "History", page: "Transactions" }
+        ].map(item => (
+          <button
+            key={item.page}
+            onClick={() => onNavigate(item.page)}
+            style={{
+              ...card,
+              padding: "14px 5px",
+              cursor: "pointer",
+              textAlign: "center",
+              color: "#102448"
+            }}
+          >
+            <span style={{
+              width: 43,
+              height: 43,
+              display: "grid",
+              placeItems: "center",
+              margin: "0 auto 8px",
+              borderRadius: "50%",
+              background: "#edf3fc",
+              color: "#0b3978",
+              fontSize: 23,
+              fontWeight: 900
+            }}>
+              {item.icon}
+            </span>
+            <strong style={{ fontSize: 11 }}>
+              {item.label}
+            </strong>
+          </button>
+        ))}
+      </div>
+
+      {/* ACCOUNT OVERVIEW */}
+      <div style={{
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        marginBottom: 12
+      }}>
+        <h3 style={{
+          fontSize: 17,
+          margin: 0,
+          color: "#071b3a"
+        }}>
+          Account Overview
+        </h3>
+        <small style={{ color: "#9a7836" }}>
+          Summary
+        </small>
+      </div>
+
       <div style={{
         display: "grid",
         gridTemplateColumns: "repeat(3,minmax(0,1fr))",
         gap: 9,
-        marginBottom: 25
+        marginBottom: 24
       }}>
         {[
           {
             icon: "↓",
             title: tr("received"),
             value: money(received),
-            color: "#078c62"
+            color: "#078c62",
+            background: "#e5f8ed"
           },
           {
             icon: "↑",
             title: tr("sent"),
             value: money(sent),
-            color: "#bd8a29"
+            color: "#bd8a29",
+            background: "#fff5df"
           },
           {
             icon: "▤",
             title: tr("activity"),
             value: String(transactions.length),
-            color: "#1769c8"
+            color: "#1769c8",
+            background: "#edf3fc"
           }
         ].map(item => (
           <div key={item.title} style={{
@@ -350,9 +456,15 @@ Canada: "🇨🇦",
             minWidth: 0
           }}>
             <div style={{
-              fontSize: 23,
-              fontWeight: 900,
-              color: item.color
+              width: 34,
+              height: 34,
+              display: "grid",
+              placeItems: "center",
+              borderRadius: 11,
+              background: item.background,
+              color: item.color,
+              fontSize: 21,
+              fontWeight: 900
             }}>
               {item.icon}
             </div>
@@ -360,7 +472,7 @@ Canada: "🇨🇦",
             <small style={{
               display: "block",
               color: "#77869d",
-              marginTop: 8,
+              marginTop: 9,
               fontSize: 10
             }}>
               {item.title}
@@ -379,7 +491,7 @@ Canada: "🇨🇦",
         ))}
       </div>
 
-      {/* QUICK SERVICES */}
+      {/* ALL SERVICES */}
       <div style={{
         display: "flex",
         justifyContent: "space-between",
@@ -411,14 +523,14 @@ Canada: "🇨🇦",
             onClick={() => onNavigate(item.page)}
             style={{
               ...card,
-              padding: "16px 5px",
+              padding: "15px 5px",
               textAlign: "center",
               cursor: "pointer",
               color: "#102448",
               minWidth: 0,
               borderTop: index === 0
                 ? "3px solid #c9a34e"
-                : "1px solid #e4eaf4"
+                : "1px solid #e7edf5"
             }}
           >
             <span style={{
@@ -526,7 +638,8 @@ Canada: "🇨🇦",
             background: "transparent",
             color: "#174d91",
             fontSize: 12,
-            fontWeight: 800
+            fontWeight: 800,
+            cursor: "pointer"
           }}
         >
           {tr("viewAll")} →
@@ -604,12 +717,13 @@ Canada: "🇨🇦",
           marginTop: 20,
           padding: 17,
           border: "1px solid #c9a34e",
-          borderRadius: 16,
+          borderRadius: 17,
           background: "linear-gradient(110deg,#071b3a,#104b91)",
           color: "#fff",
           fontWeight: 800,
           fontSize: 13,
-          textAlign: "left"
+          textAlign: "left",
+          cursor: "pointer"
         }}
       >
         🎧 &nbsp; {tr("needHelp")} →
