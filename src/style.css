@@ -2703,6 +2703,40 @@ textarea::placeholder {
   background: linear-gradient(125deg, #397FBD, #28669F) !important;
 }
 
+/* WESTERN BILL — BLUE BOTTOM NAVIGATION */
+
+.bottom-nav {
+  background: #286DA8 !important;
+  border-top: 1px solid #1F5D94 !important;
+}
+
+.bottom-nav .bottom-nav-item {
+  background: transparent !important;
+  color: #FFFFFF !important;
+}
+
+.bottom-nav .bottom-nav-item svg {
+  stroke: #FFFFFF !important;
+}
+
+.bottom-nav .bottom-nav-item small {
+  color: #FFFFFF !important;
+}
+
+.bottom-nav .bottom-nav-item.active {
+  background: #FFFFFF !important;
+  color: #286DA8 !important;
+}
+
+.bottom-nav .bottom-nav-item.active svg {
+  stroke: #286DA8 !important;
+}
+
+.bottom-nav .bottom-nav-item.active small {
+  color: #286DA8 !important;
+}
+
+
 
 
 
