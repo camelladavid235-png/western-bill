@@ -368,23 +368,58 @@ export default function Cards({ user, profile }: Props) {
           You have not submitted any card applications.
         </p>
       ) : applications.map(item => (
-        <div key={item.id} style={{
-          padding: 14,
-          border: "1px solid #e4eaf4",
-          borderRadius: 12,
-          marginBottom: 10
-        }}>
-          <strong>
-            {item.card_type === "virtual" ? "Virtual Card" : "Physical Card"}
-          </strong>
-          <p style={{ fontSize: 12, color: "#71809a" }}>
-            Design: {designs[item.card_design]?.name || item.card_design}
+  <div key={item.id} style={{
+    padding: 14,
+    border: "1px solid #e4eaf4",
+    borderRadius: 12,
+    marginBottom: 10
+  }}>
+    <strong>
+      {item.card_type === "virtual" ? "Virtual Card" : "Physical Card"}
+    </strong>
+
+    <p style={{ fontSize: 12, color: "#71809a" }}>
+      Design: {designs[item.card_design]?.name || item.card_design}
+    </p>
+
+    <strong style={{ fontSize: 12 }}>
+      Status: {item.status.toUpperCase()}
+    </strong>
+
+    {item.card_type === "physical" && item.status === "approved" && (
+      <div style={{
+        marginTop: 12,
+        padding: 12,
+        background: "#f1f6fc",
+        borderRadius: 10
+      }}>
+        <strong>Physical Card Delivery</strong>
+
+        <p style={{ fontSize: 13, color: "#52647d" }}>
+          Delivery Status: {(item.order_status || "pending").toUpperCase()}
+        </p>
+
+        {item.tracking_number && (
+          <p style={{ fontSize: 13, color: "#52647d" }}>
+            Tracking Number: {item.tracking_number}
           </p>
-          <strong style={{ fontSize: 12 }}>
-            Status: {item.status.toUpperCase()}
-          </strong>
-        </div>
-      ))}
+        )}
+
+        {item.shipped_at && (
+          <p style={{ fontSize: 12, color: "#71809a" }}>
+            Shipped: {new Date(item.shipped_at).toLocaleDateString()}
+          </p>
+        )}
+
+        {item.delivered_at && (
+          <p style={{ fontSize: 12, color: "#62a88a" }}>
+            Delivered: {new Date(item.delivered_at).toLocaleDateString()}
+          </p>
+        )}
+      </div>
+    )}
+  </div>
+))}
     </div>
   );
 }
