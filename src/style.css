@@ -2780,6 +2780,63 @@ body,
   border-radius: 0 !important;
 }
 
+/* RESTORE WESTERN BILL APPEARANCE SETTINGS */
+
+html[data-theme="dark"] body,
+html[data-theme="dark"] .app-shell,
+html[data-theme="dark"] .main-content {
+  background: #111827 !important;
+  color: #F3F4F6 !important;
+}
+
+html[data-theme="dark"] .wb-american,
+html[data-theme="dark"] .wb-dashboard {
+  background: #111827 !important;
+  color: #F3F4F6 !important;
+}
+
+html[data-theme="dark"] .wb-brand-name,
+html[data-theme="dark"] .wb-welcome h2,
+html[data-theme="dark"] .wb-section-heading h3,
+html[data-theme="dark"] .wb-summary-value,
+html[data-theme="dark"] .wb-transaction-title,
+html[data-theme="dark"] .section-heading,
+html[data-theme="dark"] .dashboard-content h3,
+html[data-theme="dark"] .history-content h3,
+html[data-theme="dark"] .settings-page h2,
+html[data-theme="dark"] .settings-page p {
+  color: #F3F4F6 !important;
+}
+
+html[data-theme="dark"] .wb-action,
+html[data-theme="dark"] .wb-service,
+html[data-theme="dark"] .wb-summary-card,
+html[data-theme="dark"] .wb-transaction-box,
+html[data-theme="dark"] .settings-item {
+  background: #1F2937 !important;
+  color: #F3F4F6 !important;
+  border-color: #374151 !important;
+}
+
+html[data-theme="dark"] .settings-item strong,
+html[data-theme="dark"] .settings-item p {
+  color: #F3F4F6 !important;
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+  background: #1F2937 !important;
+  color: #FFFFFF !important;
+  border-color: #374151 !important;
+}
+
+/* Keep blue bottom navigation */
+html[data-theme="dark"] .bottom-nav {
+  background: #286DA8 !important;
+}
+
+
 
 
 
