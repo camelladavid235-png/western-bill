@@ -735,79 +735,70 @@ useEffect(() => {
 
       </main>
 
+      
       {/* PREMIUM BOTTOM NAVIGATION */}
 
       <nav className="bottom-nav">
 
         <button
-          className={
-            page === "Home"
-              ? "bottom-nav-item active"
-              : "bottom-nav-item"
-          }
+          aria-label="Home"
+          className={`bottom-nav-item ${page === "Home" ? "active" : ""}`}
           onClick={() => setPage("Home")}
         >
-          <span>⌂</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z" />
+          </svg>
           <small>{tr("home")}</small>
         </button>
 
         <button
-          className={
-            page === "Transactions"
-              ? "bottom-nav-item active"
-              : "bottom-nav-item"
-          }
+          aria-label="History"
+          className={`bottom-nav-item ${page === "Transactions" ? "active" : ""}`}
           onClick={() => setPage("Transactions")}
         >
-          <span>▤</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 5h16v15H4zM8 9h8M8 13h8M8 17h5" />
+          </svg>
           <small>{tr("history")}</small>
         </button>
 
         <button
-          className={
-            page === "Notifications"
-              ? "bottom-nav-item active"
-              : "bottom-nav-item"
-          }
+          aria-label="Notifications"
+          className={`bottom-nav-item ${page === "Notifications" ? "active" : ""}`}
           onClick={() => setPage("Notifications")}
         >
-          <span>♢</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
+          </svg>
           <small>{tr("notifications")}</small>
 
           {unreadMessageCount > 0 && (
-            <b className="nav-unread">
-              {unreadMessageCount}
-            </b>
+            <b className="nav-unread">{unreadMessageCount}</b>
           )}
         </button>
 
         <button
-          className={
-            page === "Support"
-              ? "bottom-nav-item active"
-              : "bottom-nav-item"
-          }
+          aria-label="Support"
+          className={`bottom-nav-item ${page === "Support" ? "active" : ""}`}
           onClick={() => setPage("Support")}
         >
-          <span>✉</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 5h16v12H9l-5 4zM8 9h8M8 13h5" />
+          </svg>
           <small>{tr("support")}</small>
         </button>
 
         <button
-          className={
-            page === "Settings"
-              ? "bottom-nav-item active"
-              : "bottom-nav-item"
-          }
+          aria-label="Settings"
+          className={`bottom-nav-item ${page === "Settings" ? "active" : ""}`}
           onClick={() => setPage("Settings")}
         >
-          <span>⚙</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="m19 13 2 1-2 4-2-1-2 1v2H9v-2l-2-1-2 1-2-4 2-1v-2l-2-1 2-4 2 1 2-1V4h6v2l2 1 2-1 2 4-2 1z" />
+          </svg>
           <small>{tr("settings")}</small>
         </button>
 
       </nav>
 
-    </div>
-  );
-    }
-      
