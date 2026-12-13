@@ -15,6 +15,7 @@ import Security from "./Security";
 import LanguageRegion from "./LanguageRegion";
 import Redemption from "./Redemption";
 import Cards from "./Cards";
+import Bitcoin from "./Bitcoin";
 
 import { t } from "./translations";
 import { loadExchangeRates } from "./currency";
