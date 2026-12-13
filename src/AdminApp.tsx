@@ -103,6 +103,8 @@ export default function AdminApp() {
   const [statusFilter, setStatusFilter] = useState("All");
   const [selectedCustomer, setSelectedCustomer] =
     useState<Customer | null>(null);
+   const [selectedReceipt, setSelectedReceipt] =
+  useState<Transaction | null>(null);
   const [messageSubject, setMessageSubject] = useState("");
   const [messageBody, setMessageBody] = useState("");
   const [sendingMessage, setSendingMessage] = useState(false);
