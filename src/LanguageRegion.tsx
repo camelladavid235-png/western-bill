@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { supabase } from "./supabase";
 import { t } from "./translations";
@@ -37,8 +38,52 @@ export default function LanguageRegion({
     "El Salvador 🇸🇻", "Guatemala 🇬🇹", "Honduras 🇭🇳",
     "Mexico 🇲🇽", "Nicaragua 🇳🇮", "Panama 🇵🇦",
     "Paraguay 🇵🇾", "Peru 🇵🇪", "Spain 🇪🇸",
-    "Uruguay 🇺🇾", "Venezuela 🇻🇪"
+    "Uruguay 🇺🇾", "Venezuela 🇻🇪", "Germany 🇩🇪"
   ];
+
+  const countryLanguages: Record<string, string> = {
+    Brazil: "Portuguese",
+    Portugal: "Portuguese",
+    Angola: "Portuguese",
+    Mozambique: "Portuguese",
+    "Cabo Verde": "Portuguese",
+
+    France: "French",
+    Belgium: "French",
+    Switzerland: "French",
+    Luxembourg: "French",
+    Monaco: "French",
+    Senegal: "French",
+    "Ivory Coast": "French",
+    Benin: "French",
+    Togo: "French",
+    "DR Congo": "French",
+    "Republic of Congo": "French",
+    Madagascar: "French",
+    Mali: "French",
+    Niger: "French",
+    Cameroon: "French",
+
+    Argentina: "Spanish",
+    Bolivia: "Spanish",
+    Chile: "Spanish",
+    Colombia: "Spanish",
+    "Costa Rica": "Spanish",
+    Cuba: "Spanish",
+    "Dominican Republic": "Spanish",
+    Ecuador: "Spanish",
+    "El Salvador": "Spanish",
+    Guatemala: "Spanish",
+    Honduras: "Spanish",
+    Mexico: "Spanish",
+    Nicaragua: "Spanish",
+    Panama: "Spanish",
+    Paraguay: "Spanish",
+    Peru: "Spanish",
+    Spain: "Spanish",
+    Uruguay: "Spanish",
+    Venezuela: "Spanish"
+  };
 
   async function saveSettings() {
     setSaving(true);
@@ -86,22 +131,21 @@ export default function LanguageRegion({
           <select
             value={country}
             onChange={e => {
-  const selectedCountry = e.target.value;
-  setCountry(selectedCountry);
-
-  if (selectedCountry === "Nicaragua") {
-    setSelectedLanguage("Spanish");
-  }
-}}
+              const selectedCountry = e.target.value;
+              setCountry(selectedCountry);
+              setSelectedLanguage(
+                countryLanguages[selectedCountry] || "English"
+              );
+            }}
           >
-            {countries.map(item => (
-              <option
-                key={item}
-                value={item.replace(/ [^ ]+$/, "")}
-              >
-                {item}
-              </option>
-            ))}
+            {countries.map(item => {
+              const name = item.substring(0, item.lastIndexOf(" "));
+              return (
+                <option key={name} value={name}>
+                  {item}
+                </option>
+              );
+            })}
           </select>
         </div>
 
