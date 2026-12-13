@@ -7,8 +7,8 @@
   "scope": "/western-bill/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#071b35",
-  "theme_color": "#071b35",
+  "background_color": "#ffffff",
+"theme_color": "#c8102e",
   "icons": [
     {
       "src": "/western-bill/western-bill-icon-192.png",
