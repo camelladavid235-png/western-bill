@@ -1,4 +1,3 @@
-
 import { useMemo, useState } from "react";
 import { t } from "./translations";
 import { formatCurrency } from "./currency";
@@ -108,23 +107,23 @@ export default function Dashboard({
 
   return (
     <div className="wb-signature">
-
       <style>{`
         .wb-signature {
           width: 100%;
-          max-width: 1120px;
+          max-width: 1050px;
           margin: 0 auto;
-          padding: 10px 0 32px;
-          color: #17243a;
+          padding: 10px 0 30px;
+          color: #172b43;
           font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         }
         .wb-signature * { box-sizing: border-box; }
         .wb-signature button { font: inherit; }
+
         .wb-topbar {
           display: flex;
           justify-content: space-between;
           align-items: center;
-          padding: 4px 3px 20px;
+          padding: 4px 3px 18px;
         }
         .wb-brand {
           display: flex;
@@ -132,65 +131,64 @@ export default function Dashboard({
           gap: 10px;
         }
         .wb-brand-mark {
-          width: 39px;
-          height: 39px;
+          width: 38px;
+          height: 38px;
           display: grid;
           place-items: center;
-          border-radius: 13px;
+          border-radius: 11px;
           background: linear-gradient(145deg,#d9bd7b,#a98542);
           color: #102440;
-          font-size: 21px;
+          font-size: 20px;
           font-weight: 900;
-          box-shadow: 0 5px 14px rgba(169,133,66,.2);
         }
         .wb-brand-name {
           font-size: 14px;
-          font-weight: 850;
-          letter-spacing: 1.5px;
+          font-weight: 800;
+          letter-spacing: 1.2px;
           color: #102440;
         }
         .wb-brand-sub {
           margin-top: 3px;
-          font-size: 9px;
-          letter-spacing: 2px;
+          font-size: 10px;
+          letter-spacing: 1.5px;
           color: #9a8359;
           font-weight: 700;
         }
         .wb-icon-button {
-          width: 42px;
-          height: 42px;
-          border: 1px solid #e8e3d8;
-          border-radius: 14px;
+          width: 40px;
+          height: 40px;
+          border: 1px solid #e6eaf0;
+          border-radius: 12px;
           background: #fff;
           color: #183353;
-          font-size: 20px;
+          font-size: 19px;
           cursor: pointer;
-          box-shadow: 0 4px 14px rgba(20,38,62,.05);
         }
-        .wb-welcome {
-          margin: 4px 2px 17px;
-        }
+
+        .wb-welcome { margin: 4px 2px 17px; }
         .wb-welcome-label {
           color: #9b8356;
           font-size: 11px;
-          font-weight: 800;
-          letter-spacing: 1.8px;
+          font-weight: 700;
+          letter-spacing: 1.2px;
           text-transform: uppercase;
-          margin-bottom: 7px;
+          margin-bottom: 6px;
         }
         .wb-welcome h2 {
           margin: 0;
           color: #142b49;
-          font-size: clamp(21px,5vw,27px);
-          font-weight: 750;
-          letter-spacing: -.7px;
+          font-size: clamp(20px,5vw,25px);
+          font-weight: 700;
+          letter-spacing: -.4px;
           overflow-wrap: anywhere;
         }
         .wb-welcome p {
           margin: 6px 0 0;
-          color: #8792a2;
-          font-size: 12px;
+          color: #7d8999;
+          font-size: 13px;
         }
+
+        /* Balance card - original navy and gold appearance */
         .wb-account-card {
           position: relative;
           overflow: hidden;
@@ -201,7 +199,7 @@ export default function Dashboard({
             radial-gradient(circle at 90% 0%,rgba(210,183,123,.24),transparent 34%),
             linear-gradient(125deg,#0b1e36 0%,#142f50 58%,#203f60 100%);
           box-shadow: 0 15px 32px rgba(11,30,54,.19);
-          margin-bottom: 18px;
+          margin-bottom: 20px;
         }
         .wb-account-card:after {
           content: "";
@@ -225,9 +223,9 @@ export default function Dashboard({
         }
         .wb-card-caption {
           color: #c5b080;
-          font-size: 10px;
-          font-weight: 800;
-          letter-spacing: 1.8px;
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 1.3px;
           text-transform: uppercase;
         }
         .wb-card-chip {
@@ -246,22 +244,27 @@ export default function Dashboard({
           margin-top: 17px;
         }
         .wb-balance-value {
-          font-size: clamp(27px,7vw,37px);
+          font-size: clamp(26px,7vw,36px);
           line-height: 1.2;
           font-weight: 800;
-          letter-spacing: -1.2px;
+          letter-spacing: -1px;
           overflow-wrap: anywhere;
         }
         .wb-hide-button {
-          border: 1px solid rgba(255,255,255,.2);
-          border-radius: 20px;
+          width: 38px;
+          height: 38px;
+          display: grid;
+          place-items: center;
+          flex-shrink: 0;
+          border: 1px solid rgba(255,255,255,.22);
+          border-radius: 50%;
           background: rgba(255,255,255,.09);
           color: #e8d7b4;
-          padding: 7px 11px;
-          font-size: 10px;
-          font-weight: 750;
           cursor: pointer;
-          flex-shrink: 0;
+        }
+        .wb-hide-button svg {
+          width: 19px;
+          height: 19px;
         }
         .wb-card-divider {
           height: 1px;
@@ -279,14 +282,14 @@ export default function Dashboard({
         }
         .wb-meta-label {
           color: #aab9c9;
-          font-size: 9px;
-          letter-spacing: 1px;
+          font-size: 10px;
+          letter-spacing: .7px;
           text-transform: uppercase;
           margin-bottom: 6px;
         }
         .wb-meta-value {
           color: #fff;
-          font-size: 12px;
+          font-size: 13px;
           font-weight: 700;
           overflow-wrap: anywhere;
         }
@@ -298,180 +301,173 @@ export default function Dashboard({
           gap: 7px;
           margin-top: 17px;
           color: #c8d2de;
-          font-size: 10px;
+          font-size: 11px;
         }
         .wb-status-dot {
           width: 7px;
           height: 7px;
           border-radius: 50%;
           background: #63d49b;
-          box-shadow: 0 0 0 4px rgba(99,212,155,.12);
         }
         .wb-country {
           margin-left: auto;
           color: #e3d1a9;
         }
-      `}</style>
-
-      <style>{`
         .wb-quick-actions {
           display: grid;
           grid-template-columns: repeat(3,minmax(0,1fr));
-          gap: 11px;
+          gap: 10px;
           margin-bottom: 25px;
         }
         .wb-action {
           min-width: 0;
-          padding: 15px 7px;
-          border: 1px solid #e9e5dc;
-          border-radius: 17px;
+          padding: 14px 7px;
+          border: 1px solid #e6eaf0;
+          border-radius: 13px;
           background: #fff;
           color: #183453;
           cursor: pointer;
-          box-shadow: 0 5px 16px rgba(20,38,62,.045);
-          transition: transform .18s ease, box-shadow .18s ease;
         }
-        .wb-action:active { transform: scale(.97); }
+        .wb-action:active,
+        .wb-service:active { transform: scale(.98); }
         .wb-action-icon {
-          width: 37px;
-          height: 37px;
+          width: 36px;
+          height: 36px;
           display: grid;
           place-items: center;
           margin: 0 auto 8px;
-          border-radius: 12px;
-          background: #f5f0e6;
+          border-radius: 11px;
+          background: #f4f1e9;
           color: #a27d3e;
           font-size: 21px;
         }
         .wb-action-label {
-          font-size: 11px;
-          font-weight: 750;
+          font-size: 12px;
+          font-weight: 700;
         }
+
         .wb-section-heading {
           display: flex;
           justify-content: space-between;
           align-items: center;
           gap: 10px;
-          margin: 0 2px 13px;
+          margin: 0 2px 12px;
         }
         .wb-section-heading h3 {
           margin: 0;
           color: #142d4b;
           font-size: 16px;
-          font-weight: 800;
-          letter-spacing: -.25px;
+          font-weight: 750;
         }
         .wb-section-note {
-          color: #a18b63;
-          font-size: 10px;
-          font-weight: 700;
+          color: #8b96a5;
+          font-size: 11px;
         }
+
         .wb-summary-grid {
           display: grid;
           grid-template-columns: repeat(3,minmax(0,1fr));
-          gap: 10px;
-          margin-bottom: 26px;
+          gap: 9px;
+          margin-bottom: 25px;
         }
         .wb-summary-card {
           min-width: 0;
-          padding: 14px 11px;
-          border: 1px solid #ece8df;
-          border-radius: 16px;
+          padding: 13px 10px;
+          border: 1px solid #e6eaf0;
+          border-radius: 13px;
           background: #fff;
-          box-shadow: 0 5px 15px rgba(20,38,62,.035);
         }
         .wb-summary-icon {
           width: 31px;
           height: 31px;
           display: grid;
           place-items: center;
-          border-radius: 10px;
-          margin-bottom: 10px;
-          background: #f5f0e6;
+          border-radius: 9px;
+          margin-bottom: 9px;
+          background: #f4f1e9;
           color: #a17d42;
           font-size: 17px;
         }
         .wb-summary-label {
-          color: #8792a2;
-          font-size: 10px;
+          color: #7d8999;
+          font-size: 11px;
           margin-bottom: 6px;
+          line-height: 1.4;
         }
         .wb-summary-value {
           color: #183453;
           font-size: 12px;
-          font-weight: 850;
+          font-weight: 800;
           overflow-wrap: anywhere;
         }
+
         .wb-services-grid {
           display: grid;
           grid-template-columns: repeat(3,minmax(0,1fr));
-          gap: 10px;
-          margin-bottom: 26px;
+          gap: 9px;
+          margin-bottom: 25px;
         }
         .wb-service {
           min-width: 0;
-          min-height: 94px;
-          padding: 14px 7px 12px;
-          border: 1px solid #ebe7df;
-          border-radius: 17px;
+          min-height: 92px;
+          padding: 13px 7px;
+          border: 1px solid #e6eaf0;
+          border-radius: 13px;
           background: #fff;
           color: #193653;
           text-align: center;
           cursor: pointer;
-          box-shadow: 0 5px 15px rgba(20,38,62,.035);
-          transition: transform .18s ease, border-color .18s ease;
+          transition: transform .15s ease;
         }
-        .wb-service:active { transform: scale(.97); }
         .wb-service-icon {
-          width: 38px;
-          height: 38px;
+          width: 37px;
+          height: 37px;
           display: grid;
           place-items: center;
-          margin: 0 auto 9px;
-          border-radius: 13px;
-          background: #f5f1e8;
+          margin: 0 auto 8px;
+          border-radius: 11px;
+          background: #f4f1e9;
           color: #a27e43;
-          font-size: 21px;
-          font-weight: 700;
+          font-size: 20px;
         }
         .wb-service-label {
-          font-size: 10px;
+          font-size: 11px;
           line-height: 1.4;
-          font-weight: 750;
+          font-weight: 650;
           overflow-wrap: anywhere;
         }
+
         .wb-view-all {
           border: 0;
           background: transparent;
-          color: #a17e43;
-          font-size: 11px;
-          font-weight: 800;
+          color: #9a7944;
+          font-size: 12px;
+          font-weight: 750;
           cursor: pointer;
           padding: 7px 0 7px 8px;
         }
         .wb-transaction-box {
-          border: 1px solid #ebe7df;
-          border-radius: 18px;
+          border: 1px solid #e6eaf0;
+          border-radius: 14px;
           overflow: hidden;
           background: #fff;
-          box-shadow: 0 6px 18px rgba(20,38,62,.04);
           margin-bottom: 20px;
         }
         .wb-transaction {
           display: flex;
           align-items: center;
           gap: 11px;
-          padding: 14px 13px;
-          border-bottom: 1px solid #f0eee9;
+          padding: 13px 12px;
+          border-bottom: 1px solid #edf0f4;
         }
         .wb-transaction:last-child { border-bottom: 0; }
         .wb-transaction-icon {
-          width: 39px;
-          height: 39px;
+          width: 38px;
+          height: 38px;
           flex-shrink: 0;
           display: grid;
           place-items: center;
-          border-radius: 13px;
+          border-radius: 11px;
           font-size: 18px;
           font-weight: 800;
         }
@@ -489,15 +485,15 @@ export default function Dashboard({
         }
         .wb-transaction-title {
           color: #1b3552;
-          font-size: 11px;
-          font-weight: 800;
+          font-size: 12px;
+          font-weight: 700;
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
         }
         .wb-transaction-date {
-          color: #929baa;
-          font-size: 9px;
+          color: #8792a2;
+          font-size: 10px;
           margin-top: 5px;
         }
         .wb-transaction-right {
@@ -505,69 +501,68 @@ export default function Dashboard({
           flex-shrink: 0;
         }
         .wb-transaction-amount {
-          font-size: 11px;
-          font-weight: 850;
+          font-size: 12px;
+          font-weight: 800;
         }
         .wb-transaction-status {
-          color: #929baa;
-          font-size: 9px;
+          color: #8792a2;
+          font-size: 10px;
           margin-top: 5px;
           text-transform: capitalize;
         }
         .wb-empty-transactions {
           text-align: center;
-          padding: 27px 15px;
-          color: #8c97a6;
-          font-size: 12px;
+          padding: 25px 15px;
+          color: #7d8999;
+          font-size: 13px;
         }
         .wb-empty-icon {
-          font-size: 27px;
+          font-size: 26px;
           color: #b2935e;
           margin-bottom: 8px;
         }
+
         .wb-support-card {
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 12px;
-          padding: 19px 17px;
-          border: 1px solid rgba(216,190,140,.2);
-          border-radius: 19px;
+          padding: 17px 15px;
+          border: 1px solid #e2e8ef;
+          border-radius: 14px;
           color: #fff;
-          background:
-            radial-gradient(circle at 100% 0%,rgba(210,183,123,.18),transparent 42%),
-            linear-gradient(125deg,#10243d,#1c3c5e);
-          box-shadow: 0 9px 22px rgba(16,36,61,.12);
+          background: linear-gradient(120deg,#10243d,#1c3c5e);
         }
         .wb-support-title {
-          font-size: 13px;
-          font-weight: 800;
+          font-size: 14px;
+          font-weight: 750;
           margin-bottom: 5px;
         }
         .wb-support-text {
-          color: #c0cbd8;
-          font-size: 10px;
+          color: #d0d9e3;
+          font-size: 12px;
           line-height: 1.5;
         }
         .wb-support-button {
           flex-shrink: 0;
           border: 0;
-          border-radius: 11px;
-          padding: 11px 13px;
+          border-radius: 9px;
+          padding: 10px 12px;
           color: #142b46;
-          background: linear-gradient(135deg,#e6d1a2,#c6a568);
-          font-size: 10px;
-          font-weight: 850;
+          background: #dfc58f;
+          font-size: 11px;
+          font-weight: 750;
           cursor: pointer;
         }
+
         @media (max-width: 380px) {
           .wb-account-card { padding: 19px 15px 16px; }
-          .wb-summary-grid { gap: 7px; }
-          .wb-summary-card { padding: 12px 8px; }
+          .wb-summary-grid,
           .wb-services-grid { gap: 7px; }
-          .wb-service { min-height: 88px; }
+          .wb-summary-card { padding: 11px 8px; }
+          .wb-service { min-height: 88px; padding: 11px 5px; }
           .wb-support-card { align-items: flex-start; }
-          .wb-support-button { padding: 10px; }
+          .wb-support-button { padding: 9px; }
         }
       `}</style>
 
@@ -605,11 +600,36 @@ export default function Dashboard({
           <div className="wb-balance-value">
             {showBalance ? balance : "••••••••"}
           </div>
+
           <button
             className="wb-hide-button"
             onClick={() => setShowBalance(!showBalance)}
+            aria-label={showBalance ? "Hide balance" : "Show balance"}
+            title={showBalance ? "Hide balance" : "Show balance"}
           >
-            {showBalance ? "HIDE" : "SHOW"}
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              {showBalance ? (
+                <>
+                  <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </>
+              ) : (
+                <>
+                  <path d="m3 3 18 18" />
+                  <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" />
+                  <path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3 3.7" />
+                  <path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.4 0 2.6-.3 3.7-.8" />
+                </>
+              )}
+            </svg>
           </button>
         </div>
 
@@ -706,7 +726,7 @@ export default function Dashboard({
           <div className="wb-empty-transactions">
             <div className="wb-empty-icon">▤</div>
             No transactions yet.
-            <div style={{ marginTop: 5, fontSize: 10 }}>
+            <div style={{ marginTop: 5, fontSize: 11 }}>
               Your recent account activity will appear here.
             </div>
           </div>
