@@ -1537,6 +1537,13 @@ async function reviewBitcoinPayment(
     <p style={{ overflowWrap: "anywhere" }}>
       Transaction ID: {payment.bitcoin_txid}
     </p>
+       
+       <p style={mutedText}>
+  Bitcoin confirmations:{" "}
+  <strong>
+    {bitcoinConfirmations[payment.id] || "Checking..."}
+  </strong>
+</p>
 
     <a
       href={`https://mempool.space/tx/${encodeURIComponent(payment.bitcoin_txid)}`}
