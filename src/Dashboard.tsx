@@ -296,6 +296,7 @@ export default function Dashboard({
   const services = [
     { icon: "transfer", label: tr("internalTransfer"), page: "Internal Transfer" },
     { icon: "bank", label: tr("bankTransfer"), page: "External Transfer" },
+    { icon: "bitcoin", label: "Buy Bitcoin", page: "Bitcoin" },
     { icon: "history", label: tr("transactions"), page: "Transactions" },
     { icon: "gift", label: tr("giftCard"), page: "Redemption" },
     { icon: "card", label: tr("cardCentre"), page: "Cards" },
