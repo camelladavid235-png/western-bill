@@ -917,25 +917,130 @@ setSelectedReceipt(receiptData as Transaction);
         </div>
       )}
 
+      
       {activeSection === "Home" && (
         <section>
-          <div style={{ marginBottom: "22px" }}>
+          <div style={{
+            ...cardStyle,
+            padding: "25px 22px",
+            marginBottom: "22px",
+            border: "1px solid #80683d",
+            background: "linear-gradient(120deg, #203858, #101b2e 75%)",
+            position: "relative",
+            overflow: "hidden"
+          }}>
+            <p style={{
+              color: "#e4c47e",
+              fontSize: "11px",
+              letterSpacing: "2px",
+              fontWeight: 700,
+              margin: "0 0 12px"
+            }}>
+              WESTERN BILL · ADMINISTRATION
+            </p>
+
             <h2 style={{
-              fontSize: "23px",
-              margin: "0 0 7px",
+              fontSize: "25px",
+              margin: "0 0 9px",
               color: "#ffffff"
             }}>
               Welcome, Administrator
             </h2>
-            <p style={mutedText}>
-              Choose a section to manage your Western Bill platform.
+
+            <p style={{
+              color: "#b7c5d9",
+              fontSize: "13px",
+              margin: 0,
+              lineHeight: 1.6
+            }}>
+              Manage your banking platform from one secure dashboard.
+            </p>
+
+            <div style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "9px",
+              marginTop: "20px"
+            }}>
+              <span style={{
+                background: "#d8b56c",
+                color: "#142238",
+                borderRadius: "20px",
+                padding: "7px 12px",
+                fontSize: "11px",
+                fontWeight: 700
+              }}>
+                ADMIN PORTAL
+              </span>
+              <span style={{
+                border: "1px solid #657994",
+                color: "#d5dfed",
+                borderRadius: "20px",
+                padding: "7px 12px",
+                fontSize: "11px"
+              }}>
+                Secure Management
+              </span>
+            </div>
+          </div>
+
+          <div style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit,minmax(140px,1fr))",
+            gap: "12px",
+            marginBottom: "24px"
+          }}>
+            <div style={{
+              ...cardStyle,
+              padding: "17px",
+              borderTop: "3px solid #d8b56c"
+            }}>
+              <p style={mutedText}>Total Customers</p>
+              <h2 style={{ color: "#e4c47e", margin: "8px 0 0" }}>
+                {customers.length}
+              </h2>
+            </div>
+
+            <div style={{
+              ...cardStyle,
+              padding: "17px",
+              borderTop: "3px solid #62c5a0"
+            }}>
+              <p style={mutedText}>Pending Transfers</p>
+              <h2 style={{ color: "#62c5a0", margin: "8px 0 0" }}>
+                {pending}
+              </h2>
+            </div>
+
+            <div style={{
+              ...cardStyle,
+              padding: "17px",
+              borderTop: "3px solid #69b8d8"
+            }}>
+              <p style={mutedText}>Support Tickets</p>
+              <h2 style={{ color: "#69b8d8", margin: "8px 0 0" }}>
+                {supportTickets.length}
+              </h2>
+            </div>
+          </div>
+
+          <div style={{ marginBottom: "15px" }}>
+            <h3 style={{
+              color: "#ffffff",
+              fontSize: "17px",
+              margin: "0 0 6px"
+            }}>
+              Management Centre
+            </h3>
+            <p style={{ ...mutedText, margin: 0 }}>
+              Select a service to open its management page.
             </p>
           </div>
 
           <div style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(135px, 1fr))",
-            gap: "14px"
+            gridTemplateColumns: "repeat(auto-fit,minmax(145px,1fr))",
+            gap: "13px"
           }}>
             {homeItems.map(item => (
               <button
@@ -947,71 +1052,61 @@ setSelectedReceipt(receiptData as Transaction);
                   }
                 }}
                 style={{
-                  minHeight: "142px",
-                  padding: "18px 10px",
+                  minHeight: "135px",
+                  padding: "17px 12px",
                   borderRadius: "17px",
-                  border: "1px solid #344967",
-                  background: "linear-gradient(145deg, #172b48, #0d192d)",
+                  border: "1px solid #354967",
+                  background: "linear-gradient(145deg, #192d49, #0c192c)",
                   color: "#ffffff",
                   cursor: "pointer",
                   display: "flex",
                   flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "12px",
-                  boxShadow: "0 8px 20px rgba(0,0,0,0.2)"
+                  alignItems: "flex-start",
+                  justifyContent: "space-between",
+                  gap: "13px",
+                  textAlign: "left",
+                  boxShadow: "0 7px 19px rgba(0,0,0,0.2)"
                 }}
               >
                 <span style={{
-                  width: "52px",
-                  height: "52px",
-                  borderRadius: "16px",
+                  width: "49px",
+                  height: "49px",
+                  borderRadius: "15px",
                   display: "grid",
                   placeItems: "center",
                   background: `${item.color}20`,
                   border: `1px solid ${item.color}70`,
-                  fontSize: "27px"
+                  fontSize: "25px"
                 }}>
                   {item.icon}
                 </span>
-                <strong style={{
-                  fontSize: "13px",
-                  textAlign: "center",
-                  lineHeight: 1.35
+
+                <div style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  width: "100%",
+                  gap: "5px"
                 }}>
-                  {item.name}
-                </strong>
+                  <strong style={{
+                    fontSize: "13px",
+                    lineHeight: 1.4
+                  }}>
+                    {item.name}
+                  </strong>
+                  <span style={{
+                    color: "#d8b56c",
+                    fontSize: "18px"
+                  }}>
+                    →
+                  </span>
+                </div>
               </button>
             ))}
           </div>
-
-          <div style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit,minmax(140px,1fr))",
-            gap: "12px",
-            marginTop: "22px"
-          }}>
-            <div style={cardStyle}>
-              <p style={mutedText}>Total Customers</p>
-              <h2 style={{ margin: "8px 0", color: "#e4c47e" }}>
-                {customers.length}
-              </h2>
-            </div>
-            <div style={cardStyle}>
-              <p style={mutedText}>Pending Transfers</p>
-              <h2 style={{ margin: "8px 0", color: "#e4c47e" }}>
-                {pending}
-              </h2>
-            </div>
-            <div style={cardStyle}>
-              <p style={mutedText}>Support Tickets</p>
-              <h2 style={{ margin: "8px 0", color: "#e4c47e" }}>
-                {supportTickets.length}
-              </h2>
-            </div>
-          </div>
         </section>
       )}
+
 
       {activeSection === "Overview" && (
         <section>
