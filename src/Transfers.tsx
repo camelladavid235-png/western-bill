@@ -81,12 +81,12 @@ const bankDirectory: Record<string, string[]> = {
     "Banco Sabadell", "Bankinter", "Unicaja Banco",
     "Abanca", "ING Spain"
   ],
-  Mexico: [
+     Mexico: [
     "BBVA México", "Banorte", "Santander México",
     "Citibanamex", "HSBC México", "Scotiabank México",
     "Banco Azteca", "Inbursa", "Banco del Bajío"
-  ]
-     Nicaragua: [
+  ],
+  Nicaragua: [
     "BAC Credomatic",
     "Banco de Finanzas (BDF)",
     "Banco LAFISE Bancentro",
