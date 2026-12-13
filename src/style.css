@@ -2326,4 +2326,88 @@ html[data-theme="dark"] .bottom-nav {
   font-weight: 800;
 }
 
+/* WESTERN BILL RED AND WHITE THEME */
+.wb-american {
+  color: #292929 !important;
+  background: #ffffff !important;
+}
+
+.wb-brand-mark,
+.wb-summary-icon,
+.wb-service-icon {
+  background: #c8102e !important;
+  color: #ffffff !important;
+  border-color: #c8102e !important;
+}
+
+.wb-brand-name,
+.wb-welcome h2,
+.wb-section-heading h3,
+.wb-summary-value,
+.wb-transaction-title {
+  color: #c8102e !important;
+}
+
+.wb-brand-sub,
+.wb-eyebrow,
+.wb-action-icon,
+.wb-view-all {
+  color: #c8102e !important;
+}
+
+.wb-account-card {
+  background: linear-gradient(135deg, #c8102e, #ed334f) !important;
+  color: #ffffff !important;
+  box-shadow: 0 13px 28px rgba(200, 16, 46, 0.18) !important;
+}
+
+.wb-card-caption,
+.wb-country,
+.wb-hide-button {
+  color: #ffffff !important;
+}
+
+.wb-card-chip {
+  border-color: rgba(255,255,255,.65) !important;
+  background: rgba(255,255,255,.15) !important;
+}
+
+.wb-action,
+.wb-service,
+.wb-summary-card,
+.wb-transaction-box {
+  background: #ffffff !important;
+  border-color: #f0cbd1 !important;
+}
+
+.wb-action,
+.wb-service {
+  color: #c8102e !important;
+}
+
+.wb-head-button {
+  color: #c8102e !important;
+  border-color: #f0cbd1 !important;
+}
+
+.wb-support-card {
+  background: #c8102e !important;
+  color: #ffffff !important;
+}
+
+.wb-support-button {
+  background: #ffffff !important;
+  color: #c8102e !important;
+}
+
+.wb-transaction-amount[style] {
+  color: #c8102e !important;
+}
+
+.wb-transaction-icon.debit {
+  color: #c8102e !important;
+  background: #fff0f2 !important;
+}
+
+
 
