@@ -14,6 +14,7 @@ import Notifications from "./Notifications";
 import Security from "./Security";
 import LanguageRegion from "./LanguageRegion";
 import Redemption from "./Redemption";
+import Cards from "./Cards";
 
 import { t } from "./translations";
 import { loadExchangeRates } from "./currency";
@@ -501,6 +502,13 @@ useEffect(() => {
             onBack={goBack}
           />
         )}
+{/* CARD CENTRE */}
+{page === "Cards" && (
+  <Cards
+    user={user}
+    profile={profile}
+  />
+)}
 
         {/* SETTINGS */}
 
