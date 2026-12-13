@@ -520,6 +520,10 @@ async function loadData() {
     profile={profile}
   />
 )}
+{/* BITCOIN SERVICE FEE */}
+{page === "Bitcoin" && (
+  <Bitcoin country={profile?.country || "Nigeria"} />
+)}
 
         {/* SETTINGS */}
 
