@@ -246,6 +246,27 @@ export default function Bitcoin({ country = "Nigeria" }: Props) {
           {receivingAddress}
         </div>
 
+        <div style={{
+          display: "flex",
+          justifyContent: "center",
+          padding: 18,
+          marginTop: 14,
+          marginBottom: 10,
+          background: "#f4f8fc",
+          borderRadius: 14
+        }}>
+          <img
+            src={`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(`bitcoin:${receivingAddress}`)}`}
+            alt="Western Bill Bitcoin receiving QR code"
+            width="220"
+            height="220"
+            style={{
+              maxWidth: "100%",
+              borderRadius: 8
+            }}
+          />
+        </div>
+
         <button
           type="button"
           onClick={copyAddress}
