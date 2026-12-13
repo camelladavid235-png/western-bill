@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { t } from "./translations";
 import { formatCurrency } from "./currency";
 
@@ -23,18 +23,25 @@ export default function Dashboard({
   onNavigate
 }: Props) {
   const [showBalance, setShowBalance] = useState(true);
+
   const tr = (key: string) => t(language, key);
 
   const hour = new Date().getHours();
+
   const greeting =
     hour < 5 || hour >= 21 ? tr("goodNight") :
     hour < 12 ? tr("goodMorning") :
     hour < 17 ? tr("goodAfternoon") :
     tr("goodEvening");
 
-  const name = profile?.full_name || user?.email || tr("customer");
-  const customerCountry = country || profile?.country || "";
-  const status = profile?.account_status || "Active";
+  const name =
+    profile?.full_name || user?.email || tr("customer");
+
+  const customerCountry =
+    country || profile?.country || "";
+
+  const status =
+    profile?.account_status || "Active";
 
   const flags: Record<string, string> = {
     Nigeria: "🇳🇬",
@@ -60,35 +67,104 @@ export default function Dashboard({
   );
 
   const money = (amount: number) =>
-    formatCurrency(amount, customerCountry, exchangeRates);
+    formatCurrency(
+      amount,
+      customerCountry,
+      exchangeRates
+    );
 
   const isCredit = (item: any) => {
-    const type = String(item.transaction_type || "").toLowerCase();
-    return ["credit", "deposit", "received"].some(word =>
-      type.includes(word)
-    );
+    const type = String(
+      item.transaction_type || ""
+    ).toLowerCase();
+
+    return [
+      "credit",
+      "deposit",
+      "received"
+    ].some(word => type.includes(word));
   };
 
-  const received = transactions
-    .filter(isCredit)
-    .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+  const received = useMemo(
+    () =>
+      transactions
+        .filter(isCredit)
+        .reduce(
+          (sum, item) =>
+            sum + Number(item.amount || 0),
+          0
+        ),
+    [transactions]
+  );
 
-  const sent = transactions
-    .filter(item => !isCredit(item))
-    .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+  const sent = useMemo(
+    () =>
+      transactions
+        .filter(item => !isCredit(item))
+        .reduce(
+          (sum, item) =>
+            sum + Number(item.amount || 0),
+          0
+        ),
+    [transactions]
+  );
 
   const services = [
-    { icon: "⇄", label: "Internal Transfer", page: "Internal Transfer" },
-    { icon: "🏦", label: "Bank Transfer", page: "External Transfer" },
-    { icon: "▤", label: "Transactions", page: "Transactions" },
-    { icon: "🎁", label: "Gift Card", page: "Redemption" },
-    { icon: "💳", label: "Card Centre", page: "Cards" },
-    { icon: "🔔", label: "Notifications", page: "Notifications" },
-    { icon: "🎧", label: "Customer Support", page: "Support" },
-    { icon: "🛡️", label: "Security & Privacy", page: "Security" },
-    { icon: "🌐", label: "Language & Region", page: "Language" },
-    { icon: "🎨", label: "Appearance", page: "Appearance" },
-    { icon: "⚙️", label: "Account Settings", page: "Settings" }
+    {
+      icon: "⇄",
+      label: "Internal Transfer",
+      page: "Internal Transfer"
+    },
+    {
+      icon: "🏦",
+      label: "Bank Transfer",
+      page: "External Transfer"
+    },
+    {
+      icon: "▤",
+      label: "Transactions",
+      page: "Transactions"
+    },
+    {
+      icon: "🎁",
+      label: "Gift Card",
+      page: "Redemption"
+    },
+    {
+      icon: "💳",
+      label: "Card Centre",
+      page: "Cards"
+    },
+    {
+      icon: "🔔",
+      label: "Notifications",
+      page: "Notifications"
+    },
+    {
+      icon: "🎧",
+      label: "Customer Support",
+      page: "Support"
+    },
+    {
+      icon: "🛡️",
+      label: "Security & Privacy",
+      page: "Security"
+    },
+    {
+      icon: "🌐",
+      label: "Language & Region",
+      page: "Language"
+    },
+    {
+      icon: "🎨",
+      label: "Appearance",
+      page: "Appearance"
+    },
+    {
+      icon: "⚙️",
+      label: "Account Settings",
+      page: "Settings"
+    }
   ];
 
   const card: React.CSSProperties = {
@@ -99,310 +175,331 @@ export default function Dashboard({
     boxShadow: "0 5px 18px rgba(7,27,58,.045)"
   };
 
+  const quickActions = [
+    {
+      icon: "⇄",
+      label: "Transfer",
+      page: "Internal Transfer"
+    },
+    {
+      icon: "🏦",
+      label: "Bank",
+      page: "External Transfer"
+    },
+    {
+      icon: "▤",
+      label: "History",
+      page: "Transactions"
+    }
+  ];
+
+  const recentTransactions = transactions.slice(0, 5);
+
   return (
     <div style={{
-      maxWidth: 1000,
-      margin: "auto",
-      padding: "18px 14px 38px",
-      color: "#102448",
-      background: "#f5f7fb",
-      minHeight: "100vh"
+      width: "100%",
+      maxWidth: 1100,
+      margin: "0 auto",
+      padding: "8px 0 28px",
+      color: "#17243b"
     }}>
 
-      {/* PREMIUM WELCOME HEADER */}
+      {/* Welcome header */}
       <div style={{
-        background: "linear-gradient(125deg,#06152f,#0b3268)",
+        background: "linear-gradient(135deg,#071b3a,#123b70)",
         borderRadius: 22,
-        padding: "19px 17px",
-        marginBottom: 19,
-        color: "#fff",
-        boxShadow: "0 9px 24px rgba(7,27,58,.16)"
+        padding: "22px 20px",
+        color: "#ffffff",
+        marginBottom: 18,
+        position: "relative",
+        overflow: "hidden"
       }}>
         <div style={{
           display: "flex",
           justifyContent: "space-between",
-          alignItems: "center",
+          alignItems: "flex-start",
           gap: 12
         }}>
-          <div style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 12,
-            minWidth: 0
-          }}>
+          <div>
             <div style={{
-              width: 46,
-              height: 46,
-              flexShrink: 0,
-              display: "grid",
-              placeItems: "center",
-              borderRadius: 15,
-              background: "linear-gradient(145deg,#d6ad55,#f4dfa1)",
-              color: "#071b3a",
-              fontSize: 19,
-              fontWeight: 900
+              color: "#d9bd80",
+              fontSize: 12,
+              fontWeight: 700,
+              letterSpacing: 1.2,
+              marginBottom: 10
             }}>
-              WB
+              WESTERN BILL
             </div>
 
-            <div style={{ minWidth: 0 }}>
-              <small style={{
-                color: "#c5d4e9",
-                fontSize: 12
-              }}>
-                {greeting}
-              </small>
-
-              <h2 style={{
-                margin: "3px 0",
-                fontSize: 17,
-                color: "#fff",
-                overflowWrap: "anywhere"
-              }}>
-                {name}
-              </h2>
-
-              <small style={{ color: "#d3dfef" }}>
-                {flags[customerCountry] || "🌍"} {customerCountry}
-              </small>
+            <div style={{
+              fontSize: 13,
+              color: "#c5d3e7",
+              marginBottom: 5
+            }}>
+              {greeting},
             </div>
+
+            <h2 style={{
+              fontSize: 22,
+              margin: 0,
+              fontWeight: 700,
+              overflowWrap: "anywhere"
+            }}>
+              {name}
+            </h2>
+
+            <p style={{
+              color: "#c5d3e7",
+              fontSize: 12,
+              margin: "9px 0 0"
+            }}>
+              Welcome to your personal dashboard.
+            </p>
           </div>
 
           <button
             onClick={() => onNavigate("Notifications")}
-            aria-label="Notifications"
+            aria-label="Open notifications"
             style={{
-              width: 43,
-              height: 43,
-              flexShrink: 0,
+              width: 42,
+              height: 42,
               borderRadius: 14,
               border: "1px solid rgba(255,255,255,.2)",
               background: "rgba(255,255,255,.1)",
-              color: "#f3d995",
+              color: "#ffffff",
               fontSize: 21,
-              cursor: "pointer"
+              cursor: "pointer",
+              flexShrink: 0
             }}
           >
             ♧
           </button>
         </div>
-
-        <div style={{
-          height: 1,
-          background: "rgba(255,255,255,.15)",
-          marginTop: 17
-        }} />
-
-        <div style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginTop: 13,
-          gap: 10
-        }}>
-          <small style={{ color: "#c5d4e9" }}>
-            WESTERN BILL PERSONAL BANKING
-          </small>
-
-          <span style={{
-            color: "#f1d58d",
-            fontSize: 10,
-            fontWeight: 900,
-            letterSpacing: 1
-          }}>
-            PREMIUM
-          </span>
-        </div>
       </div>
 
-      {/* PREMIUM BALANCE CARD */}
+      {/* Balance card */}
       <div style={{
-        position: "relative",
-        overflow: "hidden",
-        padding: "23px 20px",
-        borderRadius: 23,
-        color: "#fff",
-        background: "linear-gradient(135deg,#09234b 0%,#07509a 65%,#1474c9 100%)",
-        boxShadow: "0 13px 28px rgba(5,35,82,.2)",
-        marginBottom: 19,
-        border: "1px solid #c9a34e"
+        background: "linear-gradient(135deg,#ffffff,#f7f9fc)",
+        border: "1px solid #e5ebf3",
+        borderRadius: 20,
+        padding: 19,
+        marginBottom: 18,
+        boxShadow: "0 7px 22px rgba(7,27,58,.05)"
       }}>
-        <div style={{
-          position: "absolute",
-          width: 190,
-          height: 190,
-          borderRadius: "50%",
-          border: "1px solid rgba(226,190,104,.3)",
-          right: -85,
-          top: -100
-        }} />
-
-        <div style={{
-          position: "absolute",
-          width: 135,
-          height: 135,
-          borderRadius: "50%",
-          border: "20px solid rgba(255,255,255,.05)",
-          right: -35,
-          bottom: -85
-        }} />
-
         <div style={{
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          position: "relative"
+          gap: 10
         }}>
           <span style={{
             fontSize: 13,
-            color: "#dce8fa"
+            color: "#71809a",
+            fontWeight: 600
           }}>
-            {tr("availableBalance")}
+            Available Balance
           </span>
-
-          <span style={{
-            color: "#f0d58d",
-            fontSize: 11,
-            fontWeight: 900,
-            letterSpacing: 1.2
-          }}>
-            WB WALLET
-          </span>
-        </div>
-
-        <div style={{
-          display: "flex",
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: 12,
-          margin: "17px 0 23px",
-          position: "relative"
-        }}>
-          <h1 style={{
-            fontSize: "clamp(27px,7vw,39px)",
-            margin: 0,
-            color: "#fff",
-            overflowWrap: "anywhere"
-          }}>
-            {showBalance ? balance : "••••••••"}
-          </h1>
 
           <button
             onClick={() => setShowBalance(!showBalance)}
             style={{
-              border: "1px solid rgba(255,255,255,.35)",
-              background: "rgba(255,255,255,.12)",
-              color: "#fff",
-              borderRadius: 10,
-              padding: "8px 11px",
+              border: "none",
+              background: "#edf2f8",
+              borderRadius: 20,
+              padding: "7px 12px",
+              color: "#18365f",
               fontSize: 12,
+              fontWeight: 700,
               cursor: "pointer"
             }}
           >
-            {showBalance ? tr("hide") : tr("show")}
+            {showBalance ? "Hide" : "Show"}
           </button>
         </div>
 
         <div style={{
-          borderTop: "1px solid rgba(255,255,255,.2)",
-          paddingTop: 15,
-          display: "grid",
-          gridTemplateColumns: "1fr 1fr",
-          gap: 12,
-          position: "relative"
+          fontSize: "clamp(25px, 6vw, 34px)",
+          fontWeight: 800,
+          color: "#102b50",
+          margin: "12px 0 17px",
+          overflowWrap: "anywhere"
         }}>
-          <div>
-            <small style={{ color: "#cbd9ed" }}>
-              {tr("accountHolder")}
-            </small>
-            <strong style={{
-              display: "block",
-              marginTop: 5,
+          {showBalance ? balance : "••••••••"}
+        </div>
+
+        <div style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(2,minmax(0,1fr))",
+          gap: 12,
+          borderTop: "1px solid #e8edf4",
+          paddingTop: 14
+        }}>
+          <div style={{ minWidth: 0 }}>
+            <div style={{
+              fontSize: 11,
+              color: "#8793a5",
+              marginBottom: 5
+            }}>
+              Account Holder
+            </div>
+            <div style={{
               fontSize: 13,
+              fontWeight: 700,
               overflowWrap: "anywhere"
             }}>
-              {name}
-            </strong>
+              {profile?.full_name || "Customer"}
+            </div>
           </div>
 
-          <div>
-            <small style={{ color: "#cbd9ed" }}>
-              {tr("accountNumber")}
-            </small>
-            <strong style={{
-              display: "block",
-              marginTop: 5,
+          <div style={{ minWidth: 0 }}>
+            <div style={{
+              fontSize: 11,
+              color: "#8793a5",
+              marginBottom: 5
+            }}>
+              Account Number
+            </div>
+            <div style={{
               fontSize: 13,
+              fontWeight: 700,
               overflowWrap: "anywhere"
             }}>
-              {profile?.account_number || tr("loading")}
-            </strong>
+              {profile?.account_number || "Not available"}
+            </div>
           </div>
         </div>
 
         <div style={{
-          marginTop: 16,
-          position: "relative",
-          display: "inline-flex",
+          marginTop: 13,
+          display: "flex",
           alignItems: "center",
           gap: 7,
-          background: "rgba(24,190,111,.18)",
-          border: "1px solid rgba(111,230,163,.45)",
-          color: "#9df0bd",
-          padding: "7px 12px",
-          borderRadius: 30,
-          fontSize: 11,
-          fontWeight: 800
+          fontSize: 12
         }}>
-          ● {status}
+          <span style={{
+            width: 8,
+            height: 8,
+            borderRadius: "50%",
+            background: status.toLowerCase() === "active"
+              ? "#20a66b"
+              : "#d69b35"
+          }} />
+          <span style={{ color: "#71809a" }}>
+            Account status:
+          </span>
+          <strong>{status}</strong>
+          {customerCountry && (
+            <span style={{ marginLeft: "auto" }}>
+              {flags[customerCountry] || "🌍"} {customerCountry}
+            </span>
+          )}
         </div>
       </div>
 
-      {/* QUICK ACTIONS */}
+      {/* Quick actions */}
       <div style={{
         display: "grid",
         gridTemplateColumns: "repeat(3,minmax(0,1fr))",
         gap: 10,
-        marginBottom: 23
+        marginBottom: 20
       }}>
-        {[
-          { icon: "⇄", label: "Transfer", page: "Internal Transfer" },
-          { icon: "🏦", label: "Bank", page: "External Transfer" },
-          { icon: "▤", label: "History", page: "Transactions" }
-        ].map(item => (
+        {quickActions.map(action => (
           <button
-            key={item.page}
-            onClick={() => onNavigate(item.page)}
+            key={action.page}
+            onClick={() => onNavigate(action.page)}
             style={{
               ...card,
-              padding: "14px 5px",
-              cursor: "pointer",
+              padding: "15px 7px",
               textAlign: "center",
-              color: "#102448"
+              cursor: "pointer",
+              color: "#17365f",
+              minWidth: 0
             }}
           >
-            <span style={{
-              width: 43,
-              height: 43,
-              display: "grid",
-              placeItems: "center",
-              margin: "0 auto 8px",
-              borderRadius: "50%",
-              background: "#edf3fc",
-              color: "#0b3978",
+            <div style={{
               fontSize: 23,
-              fontWeight: 900
+              marginBottom: 7
             }}>
-              {item.icon}
-            </span>
-            <strong style={{ fontSize: 11 }}>
-              {item.label}
-            </strong>
+              {action.icon}
+            </div>
+            <div style={{
+              fontSize: 12,
+              fontWeight: 700
+            }}>
+              {action.label}
+            </div>
           </button>
         ))}
       </div>
 
-      {/* ACCOUNT OVERVIEW */}
+      {/* Account summary */}
+      <h3 style={{
+        fontSize: 16,
+        margin: "0 0 12px",
+        color: "#17365f"
+      }}>
+        Account Summary
+      </h3>
+
+      <div style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(3,minmax(0,1fr))",
+        gap: 10,
+        marginBottom: 22
+      }}>
+        {[
+          {
+            label: "Received",
+            value: received,
+            icon: "↙",
+            color: "#16865b"
+          },
+          {
+            label: "Sent",
+            value: sent,
+            icon: "↗",
+            color: "#bd8732"
+          },
+          {
+            label: "Activity",
+            value: transactions.length,
+            icon: "▤",
+            color: "#3976bd",
+            count: true
+          }
+        ].map(item => (
+          <div key={item.label} style={{
+            ...card,
+            padding: "13px 10px",
+            minWidth: 0
+          }}>
+            <div style={{
+              color: item.color,
+              fontSize: 19,
+              marginBottom: 7
+            }}>
+              {item.icon}
+            </div>
+            <div style={{
+              color: "#8491a3",
+              fontSize: 11,
+              marginBottom: 6
+            }}>
+              {item.label}
+            </div>
+            <div style={{
+              fontSize: 13,
+              fontWeight: 800,
+              color: "#17365f",
+              overflowWrap: "anywhere"
+            }}>
+              {item.count ? item.value : money(item.value)}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Services */}
       <div style={{
         display: "flex",
         justifyContent: "space-between",
@@ -410,333 +507,258 @@ export default function Dashboard({
         marginBottom: 12
       }}>
         <h3 style={{
-          fontSize: 17,
+          fontSize: 16,
           margin: 0,
-          color: "#071b3a"
+          color: "#17365f"
         }}>
-          Account Overview
+          Services
         </h3>
-        <small style={{ color: "#9a7836" }}>
-          Summary
-        </small>
-      </div>
-
-      <div style={{
-        display: "grid",
-        gridTemplateColumns: "repeat(3,minmax(0,1fr))",
-        gap: 9,
-        marginBottom: 24
-      }}>
-        {[
-          {
-            icon: "↓",
-            title: tr("received"),
-            value: money(received),
-            color: "#078c62",
-            background: "#e5f8ed"
-          },
-          {
-            icon: "↑",
-            title: tr("sent"),
-            value: money(sent),
-            color: "#bd8a29",
-            background: "#fff5df"
-          },
-          {
-            icon: "▤",
-            title: tr("activity"),
-            value: String(transactions.length),
-            color: "#1769c8",
-            background: "#edf3fc"
-          }
-        ].map(item => (
-          <div key={item.title} style={{
-            ...card,
-            padding: "13px 9px",
-            minWidth: 0
-          }}>
-            <div style={{
-              width: 34,
-              height: 34,
-              display: "grid",
-              placeItems: "center",
-              borderRadius: 11,
-              background: item.background,
-              color: item.color,
-              fontSize: 21,
-              fontWeight: 900
-            }}>
-              {item.icon}
-            </div>
-
-            <small style={{
-              display: "block",
-              color: "#77869d",
-              marginTop: 9,
-              fontSize: 10
-            }}>
-              {item.title}
-            </small>
-
-            <strong style={{
-              display: "block",
-              marginTop: 5,
-              fontSize: 12,
-              overflowWrap: "anywhere",
-              color: "#102448"
-            }}>
-              {item.value}
-            </strong>
-          </div>
-        ))}
-      </div>
-
-      {/* ALL SERVICES */}
-      <div style={{
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        marginBottom: 13
-      }}>
-        <h3 style={{
-          fontSize: 17,
-          margin: 0,
-          color: "#071b3a"
+        <span style={{
+          fontSize: 11,
+          color: "#8995a6"
         }}>
-          {tr("quickServices")}
-        </h3>
-
-        <small style={{ color: "#9a7836" }}>
-          {tr("explore")}
-        </small>
+          Explore your account
+        </span>
       </div>
 
       <div style={{
         display: "grid",
         gridTemplateColumns: "repeat(3,minmax(0,1fr))",
         gap: 10,
-        marginBottom: 24
+        marginBottom: 22
       }}>
-        {services.map((item, index) => (
+        {services.map(service => (
           <button
-            key={item.page}
-            onClick={() => onNavigate(item.page)}
+            key={service.page}
+            onClick={() => onNavigate(service.page)}
             style={{
               ...card,
-              padding: "15px 5px",
+              padding: "15px 7px",
               textAlign: "center",
               cursor: "pointer",
-              color: "#102448",
               minWidth: 0,
-              borderTop: index === 0
-                ? "3px solid #c9a34e"
-                : "1px solid #e7edf5"
+              color: "#17365f",
+              transition: "transform .15s ease"
             }}
           >
-            <span style={{
-              display: "grid",
-              placeItems: "center",
-              width: 43,
-              height: 43,
-              borderRadius: 14,
-              margin: "0 auto 9px",
-              background: "#edf3fc",
-              color: "#0b3978",
+            <div style={{
               fontSize: 23,
-              fontWeight: 900
+              marginBottom: 8
             }}>
-              {item.icon}
-            </span>
-
-            <strong style={{
+              {service.icon}
+            </div>
+            <div style={{
               fontSize: 11,
+              fontWeight: 700,
+              lineHeight: 1.4,
               overflowWrap: "anywhere"
             }}>
-              {item.label}
-            </strong>
+              {service.label}
+            </div>
           </button>
         ))}
       </div>
 
-      {/* ACCOUNT STATUS */}
-      <div style={{
-        ...card,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        gap: 12,
-        marginBottom: 24
-      }}>
-        <div style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 11
-        }}>
-          <span style={{
-            width: 40,
-            height: 40,
-            display: "grid",
-            placeItems: "center",
-            borderRadius: 13,
-            background: "#edf3fc",
-            color: "#0b3978",
-            fontSize: 20
-          }}>
-            ✓
-          </span>
-
-          <div>
-            <strong style={{ fontSize: 13 }}>
-              {tr("accountStatus")}
-            </strong>
-
-            <small style={{
-              display: "block",
-              color: "#8290a5",
-              marginTop: 4
-            }}>
-              {tr("accountInformation")}
-            </small>
-          </div>
-        </div>
-
-        <span style={{
-          background: status.toLowerCase() === "active"
-            ? "#e5f8ed"
-            : "#fff3df",
-          color: status.toLowerCase() === "active"
-            ? "#087c4d"
-            : "#a66b12",
-          padding: "7px 11px",
-          borderRadius: 20,
-          fontSize: 11,
-          fontWeight: 800
-        }}>
-          {status}
-        </span>
-      </div>
-
-      {/* RECENT TRANSACTIONS */}
+      {/* Recent transactions */}
       <div style={{
         display: "flex",
         justifyContent: "space-between",
         alignItems: "center",
-        marginBottom: 13
+        gap: 10,
+        marginBottom: 12
       }}>
         <h3 style={{
-          fontSize: 17,
+          fontSize: 16,
           margin: 0,
-          color: "#071b3a"
+          color: "#17365f"
         }}>
-          {tr("recentActivity")}
+          Recent Transactions
         </h3>
 
         <button
           onClick={() => onNavigate("Transactions")}
           style={{
-            border: 0,
+            border: "none",
             background: "transparent",
-            color: "#174d91",
+            color: "#b18a46",
+            fontWeight: 700,
             fontSize: 12,
-            fontWeight: 800,
             cursor: "pointer"
           }}
         >
-          {tr("viewAll")} →
+          View all
         </button>
       </div>
 
-      <div style={card}>
-        {transactions.length === 0 ? (
-          <p className="empty-state">
-            {tr("noTransactions")}
-          </p>
+      <div style={{
+        ...card,
+        padding: 0,
+        overflow: "hidden",
+        marginBottom: 20
+      }}>
+        {recentTransactions.length === 0 ? (
+          <div style={{
+            padding: 24,
+            textAlign: "center",
+            color: "#8995a6",
+            fontSize: 13
+          }}>
+            <div style={{
+              fontSize: 27,
+              marginBottom: 8
+            }}>
+              ▤
+            </div>
+            No transactions yet.
+            <div style={{
+              fontSize: 11,
+              marginTop: 5
+            }}>
+              Your recent account activity will appear here.
+            </div>
+          </div>
         ) : (
-          transactions.slice(0, 5).map((item: any) => {
+          recentTransactions.map((item: any, index: number) => {
             const credit = isCredit(item);
+            const amount = Number(item.amount || 0);
+            const date = item.created_at
+              ? new Date(item.created_at).toLocaleDateString(
+                  undefined,
+                  {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric"
+                  }
+                )
+              : "Date unavailable";
 
             return (
-              <div key={item.id} style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 11,
-                padding: "13px 0",
-                borderBottom: "1px solid #edf1f7"
-              }}>
+              <div
+                key={item.id || index}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 11,
+                  padding: "14px 13px",
+                  borderBottom:
+                    index !== recentTransactions.length - 1
+                      ? "1px solid #edf0f5"
+                      : "none"
+                }}
+              >
                 <div style={{
                   width: 39,
                   height: 39,
-                  flexShrink: 0,
-                  display: "grid",
-                  placeItems: "center",
                   borderRadius: 13,
-                  background: credit ? "#e5f8ed" : "#edf3fc",
-                  color: credit ? "#078c62" : "#174d91",
+                  background: credit ? "#e8f7ef" : "#fff4e5",
+                  color: credit ? "#16865b" : "#bd8732",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
                   fontSize: 19,
-                  fontWeight: 900
+                  flexShrink: 0
                 }}>
-                  {credit ? "↓" : "↑"}
+                  {credit ? "↙" : "↗"}
                 </div>
 
                 <div style={{
                   flex: 1,
                   minWidth: 0
                 }}>
-                  <strong style={{
-                    display: "block",
-                    fontSize: 13,
-                    overflowWrap: "anywhere"
+                  <div style={{
+                    fontSize: 12,
+                    fontWeight: 700,
+                    color: "#17365f",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap"
                   }}>
-                    {item.description || tr("transfer")}
-                  </strong>
+                    {item.description ||
+                      item.transaction_type ||
+                      "Account transaction"}
+                  </div>
 
-                  <small style={{ color: "#8290a5" }}>
-                    {new Date(item.created_at).toLocaleDateString()}
-                  </small>
+                  <div style={{
+                    fontSize: 10,
+                    color: "#8995a6",
+                    marginTop: 5
+                  }}>
+                    {date}
+                  </div>
                 </div>
 
-                <strong style={{
-                  color: credit ? "#078c62" : "#102448",
-                  fontSize: 12,
-                  whiteSpace: "nowrap"
+                <div style={{
+                  textAlign: "right",
+                  flexShrink: 0
                 }}>
-                  {credit ? "+" : "−"}
-                  {money(Number(item.amount || 0))}
-                </strong>
+                  <div style={{
+                    fontSize: 12,
+                    fontWeight: 800,
+                    color: credit ? "#16865b" : "#bd8732"
+                  }}>
+                    {credit ? "+" : "−"}{money(amount)}
+                  </div>
+
+                  <div style={{
+                    fontSize: 10,
+                    color: "#8995a6",
+                    marginTop: 5
+                  }}>
+                    {item.status || (credit ? "Received" : "Sent")}
+                  </div>
+                </div>
               </div>
             );
           })
         )}
       </div>
 
-      {/* CUSTOMER SUPPORT */}
-      <button
-        onClick={() => onNavigate("Support")}
-        style={{
-          width: "100%",
-          marginTop: 20,
-          padding: 17,
-          border: "1px solid #c9a34e",
-          borderRadius: 17,
-          background: "linear-gradient(110deg,#071b3a,#104b91)",
-          color: "#fff",
-          fontWeight: 800,
-          fontSize: 13,
-          textAlign: "left",
-          cursor: "pointer"
-        }}
-      >
-        🎧 &nbsp; {tr("needHelp")} →
-        <small style={{
-          display: "block",
-          marginTop: 5,
-          color: "#d7e4f5",
-          fontWeight: 400
-        }}>
-          Western Bill Customer Support
-        </small>
-      </button>
+      {/* Support card */}
+      <div style={{
+        background: "linear-gradient(135deg,#102b50,#1b4778)",
+        borderRadius: 18,
+        padding: 18,
+        color: "#ffffff",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: 12
+      }}>
+        <div style={{ minWidth: 0 }}>
+          <div style={{
+            fontSize: 14,
+            fontWeight: 700,
+            marginBottom: 5
+          }}>
+            Need assistance?
+          </div>
 
+          <div style={{
+            fontSize: 11,
+            color: "#d0dced",
+            lineHeight: 1.5
+          }}>
+            Our support team is available to help you.
+          </div>
+        </div>
+
+        <button
+          onClick={() => onNavigate("Support")}
+          style={{
+            background: "#d8b56c",
+            color: "#102b50",
+            border: "none",
+            borderRadius: 12,
+            padding: "11px 14px",
+            fontSize: 11,
+            fontWeight: 800,
+            cursor: "pointer",
+            flexShrink: 0
+          }}
+        >
+          Contact Support
+        </button>
+      </div>
     </div>
   );
 }
