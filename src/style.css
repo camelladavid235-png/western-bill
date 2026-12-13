@@ -2202,5 +2202,39 @@ html[data-theme="dark"] .bottom-nav {
     font-size: 19px;
   }
 }
+/* SETTINGS TEXT COLOUR CORRECTION */
+
+.settings-page {
+  color: #526176;
+}
+
+.settings-heading h2 {
+  color: #ffffff !important;
+}
+
+.settings-heading p {
+  color: #e0e7f0 !important;
+}
+
+.settings-item strong {
+  color: #344967 !important;
+  font-weight: 600;
+}
+
+.settings-item p {
+  color: #8995a6 !important;
+}
+
+.settings-item small {
+  color: #9aa5b4 !important;
+}
+
+.settings-page > h2 {
+  color: #344967 !important;
+}
+
+.settings-page > p {
+  color: #8995a6 !important;
+}
 
 
