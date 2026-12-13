@@ -2553,5 +2553,156 @@ button,
   background: #EAF2FA !important;
 }
 
+/* WESTERN BILL — LIGHTER BLUE AND CLEAR TEXT */
+
+:root {
+  --wb-navy: #263445;
+  --wb-navy-light: #356FA8;
+  --wb-blue: #397FBD;
+  --wb-background: #F6F9FD;
+  --wb-text: #263445;
+  --wb-muted: #586A7F;
+}
+
+/* Main backgrounds and writing */
+body,
+.app-shell,
+.main-content {
+  background: #F6F9FD !important;
+  color: #263445 !important;
+}
+
+.wb-american,
+.wb-dashboard {
+  background: #FFFFFF !important;
+  color: #263445 !important;
+}
+
+.wb-brand-name,
+.wb-welcome h2,
+.wb-section-heading h3,
+.wb-summary-value,
+.wb-transaction-title,
+.wb-view-all,
+.section-heading,
+.dashboard-content h3,
+.history-content h3 {
+  color: #263445 !important;
+}
+
+/* Lighter account card */
+.wb-account-card,
+.balance-card {
+  background: linear-gradient(125deg, #4B91CE, #347BB9, #28669F) !important;
+  color: #FFFFFF !important;
+  border-color: #B8D7F1 !important;
+}
+
+/* Buttons */
+button.primary-button,
+.primary-button,
+.auth-submit {
+  background: #397FBD !important;
+  border-color: #397FBD !important;
+  color: #FFFFFF !important;
+}
+
+button.secondary-button,
+.secondary-button {
+  background: #EAF3FB !important;
+  color: #285E91 !important;
+  border-color: #D3E4F3 !important;
+}
+
+/* Dashboard cards */
+.wb-action,
+.wb-service,
+.wb-summary-card,
+.wb-transaction-box,
+.service-grid button,
+.settings-item {
+  background: #FFFFFF !important;
+  color: #263445 !important;
+  border-color: #E0E9F2 !important;
+}
+
+.wb-action,
+.wb-service {
+  color: #356FA8 !important;
+}
+
+/* Icons */
+.wb-brand-mark,
+.wb-summary-icon,
+.wb-service-icon,
+.settings-icon {
+  background: #EAF3FB !important;
+  color: #356FA8 !important;
+  border-color: #D3E4F3 !important;
+}
+
+/* Navigation */
+.bottom-nav {
+  background: #FFFFFF !important;
+  border-top: 1px solid #DFE8F1 !important;
+}
+
+.bottom-nav .bottom-nav-item {
+  color: #52677D !important;
+  background: transparent !important;
+}
+
+.bottom-nav .bottom-nav-item.active {
+  color: #286DA8 !important;
+  background: #EAF3FB !important;
+}
+
+.bottom-nav .bottom-nav-item svg {
+  stroke: currentColor !important;
+}
+
+/* Settings and history headings */
+.settings-heading,
+.history-content .section-title-row {
+  background: #EAF3FB !important;
+  border-color: #D3E4F3 !important;
+}
+
+.settings-heading h2,
+.history-content .section-title-row h2 {
+  color: #263445 !important;
+}
+
+.settings-heading p,
+.history-content .section-title-row p {
+  color: #52677D !important;
+}
+
+/* Forms and readable text */
+input,
+textarea,
+select {
+  color: #263445 !important;
+  background: #FFFFFF !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #68798D !important;
+}
+
+.welcome-row p,
+.section-title-row p,
+.settings-item p,
+.service-grid button small {
+  color: #586A7F !important;
+}
+
+/* Support heading */
+.support-premium .support-hero {
+  background: linear-gradient(125deg, #397FBD, #28669F) !important;
+}
+
+
 
 
