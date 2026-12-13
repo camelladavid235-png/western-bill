@@ -1421,3 +1421,50 @@ html[data-theme="dark"] .bottom-nav .bottom-nav-item.active {
   color: #f0d28d;
   background: #d8ad5518;
 }
+
+/* WESTERN BILL — NAVY BLUE BOTTOM DASHBOARD */
+
+.bottom-nav {
+  background: #071b3a;
+  border-top: 1px solid #18345b;
+  padding: 10px 6px calc(10px + env(safe-area-inset-bottom));
+}
+
+.bottom-nav .bottom-nav-item {
+  color: #ffffff;
+  background: transparent;
+}
+
+.bottom-nav .bottom-nav-item svg {
+  color: #ffffff;
+  stroke: #ffffff;
+}
+
+.bottom-nav .bottom-nav-item small {
+  color: #ffffff;
+}
+
+.bottom-nav .bottom-nav-item.active {
+  color: #ffffff;
+  background: #18345b;
+}
+
+.bottom-nav .bottom-nav-item.active svg {
+  color: #ffffff;
+  stroke: #ffffff;
+}
+
+.bottom-nav .bottom-nav-item.active small {
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .bottom-nav .bottom-nav-item,
+html[data-theme="dark"] .bottom-nav .bottom-nav-item.active {
+  color: #ffffff;
+  background: transparent;
+}
+
+html[data-theme="dark"] .bottom-nav {
+  background: #071b3a;
+}
+
