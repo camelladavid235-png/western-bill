@@ -385,14 +385,14 @@ useEffect(() => {
       <header className="app-header">
         <div>
           <h2>WESTERN BILL</h2>
-          <p>Premium Personal Banking</p>
+<p>{tr("premiumBanking")}</p>
         </div>
 
         <button
-          onClick={() => supabase.auth.signOut()}
-        >
-          Sign Out
-        </button>
+  onClick={() => supabase.auth.signOut()}
+>
+  {tr("signOut")}
+</button>
       </header>
 
       <main className="main-content">
@@ -521,7 +521,7 @@ useEffect(() => {
               <div>
                 <h2>{tr("settings")}</h2>
                 <p>
-                  Manage your account preferences and security
+                  {tr("managePreferences")}
                 </p>
               </div>
             </div>
@@ -605,8 +605,8 @@ useEffect(() => {
                 <span className="settings-icon">🎨</span>
 
                 <div>
-                  <strong>Appearance</strong>
-                  <p>Choose your preferred app theme</p>
+                  <strong>{tr("appearance")}</strong>
+<p>{tr("chooseTheme")}</p>
                 </div>
 
                 <span className="settings-arrow">›</span>
