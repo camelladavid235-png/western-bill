@@ -814,6 +814,7 @@ setSelectedReceipt(receiptData as Transaction);
     { name: "Customers", icon: "👥", color: "#5ca7ed" },
     { name: "Transfers", icon: "💸", color: "#62c5a0" },
     { name: "Transactions", icon: "🧾", color: "#b49af0" },
+    { name: "Credit Receipts", icon: "🧾", color: "#e4c47e" },
     { name: "Activity Log", icon: "📋", color: "#e4a16d" },
     { name: "Notifications", icon: "🔔", color: "#e5c16e" },
     { name: "Messages", icon: "✉️", color: "#69b8d8" },
@@ -1360,6 +1361,79 @@ setSelectedReceipt(receiptData as Transaction);
           ))}
         </section>
       )}
+
+      {activeSection === "Credit Receipts" && (
+        <section>
+          <h2 style={sectionTitle}>Credit Receipts</h2>
+          <p style={mutedText}>
+            All receipts generated when administrators credit customer balances.
+          </p>
+
+          {transactions.filter(
+            transaction =>
+              transaction.transaction_type === "credit" &&
+              transaction.description === "Credited"
+          ).length === 0 ? (
+            <div style={cardStyle}>
+              No credit receipts found.
+            </div>
+          ) : (
+            transactions
+              .filter(
+                transaction =>
+                  transaction.transaction_type === "credit" &&
+                  transaction.description === "Credited"
+              )
+              .map(receipt => {
+                const customer = customerById(receipt.user_id);
+
+                return (
+                  <div
+                    key={receipt.id}
+                    style={{
+                      ...cardStyle,
+                      marginBottom: "12px"
+                    }}
+                  >
+                    <strong>Western Bill Credit Receipt</strong>
+
+                    <p>
+                      Customer:{" "}
+                      {customer?.full_name ||
+                        customer?.email ||
+                        receipt.user_id}
+                    </p>
+
+                    <p>
+                      Account Number:{" "}
+                      {customer?.account_number || "Unavailable"}
+                    </p>
+
+                    <h3 style={{ color: "#d8b56c" }}>
+                      {formatAmount(Number(receipt.amount))}
+                    </h3>
+
+                    <p style={mutedText}>
+                      Date: {formatDate(receipt.created_at)}
+                    </p>
+
+                    <p style={mutedText}>
+                      Reference: {receipt.id}
+                    </p>
+
+                    <button
+                      style={{ ...goldButton, marginTop: "12px" }}
+                      onClick={() => setSelectedReceipt(receipt)}
+                    >
+                      View Receipt
+                    </button>
+                  </div>
+                );
+              })
+          )}
+        </section>
+      )}
+
       {activeSection === "Activity Log" && (
         <section>
           <h2 style={sectionTitle}>Admin Activity Log</h2>
