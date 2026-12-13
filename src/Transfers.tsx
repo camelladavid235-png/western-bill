@@ -23,6 +23,7 @@ const countries = [
   { name: "Canada", flag: "🇨🇦", currency: "CAD" },
   { name: "Spain", flag: "🇪🇸", currency: "EUR" },
   { name: "Mexico", flag: "🇲🇽", currency: "MXN" }
+  { name: "Nicaragua", flag: "🇳🇮", currency: "NIO" }
 ];
 
 const bankDirectory: Record<string, string[]> = {
@@ -84,6 +85,14 @@ const bankDirectory: Record<string, string[]> = {
     "BBVA México", "Banorte", "Santander México",
     "Citibanamex", "HSBC México", "Scotiabank México",
     "Banco Azteca", "Inbursa", "Banco del Bajío"
+  ]
+     Nicaragua: [
+    "BAC Credomatic",
+    "Banco de Finanzas (BDF)",
+    "Banco LAFISE Bancentro",
+    "Banco de la Producción (Banpro)",
+    "Banco Ficohsa Nicaragua",
+    "Banco Atlántida Nicaragua"
   ]
 };
 
