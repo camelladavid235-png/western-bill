@@ -474,12 +474,24 @@ export default function AdminApp() {
       return;
     }
 
-    await supabase.from("transactions").insert({
-      user_id: customer.id,
-      transaction_type: "credit",
-      amount,
-      description: "Credited"
-    });
+    const { data: receiptData, error: receiptError } = await supabase
+  .from("transactions")
+  .insert({
+    user_id: customer.id,
+    transaction_type: "credit",
+    amount,
+    description: "Credited"
+  })
+  .select("*")
+  .single();
+
+if (receiptError) {
+  setError("Balance updated, but receipt creation failed: " + receiptError.message);
+  await loadCustomers();
+  return;
+}
+
+setSelectedReceipt(receiptData as Transaction);
 
     await notifyCustomer(
       customer.id,
@@ -1335,6 +1347,15 @@ export default function AdminApp() {
               <span style={mutedText}>
                 {formatDate(transaction.created_at)}
               </span>
+{transaction.transaction_type === "credit" &&
+  transaction.description === "Credited" && (
+    <button
+      style={{ ...goldButton, marginTop: "12px" }}
+      onClick={() => setSelectedReceipt(transaction)}
+    >
+      View Receipt
+    </button>
+  )}
             </div>
           ))}
         </section>
@@ -1718,6 +1739,90 @@ export default function AdminApp() {
             </button>
           </div>
         </section>
+            )}
+
+      {selectedReceipt && (
+        <div style={{
+          position: "fixed",
+          inset: 0,
+          zIndex: 9999,
+          background: "rgba(0,0,0,0.85)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: "16px",
+          overflowY: "auto"
+        }}>
+          <style>{`
+            @media print {
+              body * { visibility: hidden !important; }
+              .receipt-print-area,
+              .receipt-print-area * { visibility: visible !important; }
+              .receipt-print-area {
+                position: absolute !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                background: white !important;
+                color: black !important;
+              }
+              .receipt-actions { display: none !important; }
+            }
+          `}</style>
+
+          <div className="receipt-print-area" style={{
+            background: "#ffffff",
+            color: "#17243a",
+            width: "100%",
+            maxWidth: "480px",
+            borderRadius: "16px",
+            padding: "26px",
+            boxSizing: "border-box"
+          }}>
+            <div style={{ textAlign: "center", borderBottom: "1px solid #ddd", paddingBottom: "18px" }}>
+              <h2 style={{ margin: 0, color: "#142b4a" }}>WESTERN BILL</h2>
+              <p style={{ margin: "6px 0", color: "#9b793c" }}>OFFICIAL CREDIT RECEIPT</p>
+              <strong style={{ color: "#16834b" }}>✓ COMPLETED</strong>
+            </div>
+
+            <h3 style={{ marginTop: "22px" }}>Customer Details</h3>
+            <p><strong>Name:</strong> {customerById(selectedReceipt.user_id)?.full_name || "Not available"}</p>
+            <p><strong>Email:</strong> {customerById(selectedReceipt.user_id)?.email || "Not available"}</p>
+            <p><strong>Account Number:</strong> {customerById(selectedReceipt.user_id)?.account_number || "Not available"}</p>
+
+            <hr style={{ border: 0, borderTop: "1px solid #ddd", margin: "18px 0" }} />
+
+            <h3>Transaction Details</h3>
+            <p><strong>Transaction:</strong> Balance credited</p>
+            <p><strong>Amount:</strong> {formatAmount(Number(selectedReceipt.amount))}</p>
+            <p><strong>Reference:</strong> {selectedReceipt.id}</p>
+            <p><strong>Date:</strong> {formatDate(selectedReceipt.created_at)}</p>
+            <p><strong>Status:</strong> Completed</p>
+
+            <p style={{ textAlign: "center", color: "#777", marginTop: "26px", fontSize: "12px" }}>
+              Thank you for banking with Western Bill.
+            </p>
+
+            <div className="receipt-actions" style={{
+              display: "flex",
+              gap: "10px",
+              marginTop: "20px"
+            }}>
+              <button
+                style={{ ...goldButton, flex: 1 }}
+                onClick={() => window.print()}
+              >
+                Print / Save PDF
+              </button>
+              <button
+                style={{ ...primaryButton, flex: 1 }}
+                onClick={() => setSelectedReceipt(null)}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
