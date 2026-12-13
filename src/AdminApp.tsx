@@ -27,6 +27,16 @@ type Request = {
   created_at: string;
 };
 
+type BitcoinPayment = {
+  id: string;
+  customer_id: string;
+  fee_amount: number;
+  currency: string;
+  bitcoin_txid: string;
+  status: string;
+  created_at: string;
+};
+
 type Transaction = {
   id: string;
   user_id: string;
@@ -77,6 +87,7 @@ export default function AdminApp() {
 
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [requests, setRequests] = useState<Request[]>([]);
+  const [bitcoinPayments, setBitcoinPayments] = useState<BitcoinPayment[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [activities, setActivities] = useState<any[]>([]);
   const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -128,6 +139,19 @@ export default function AdminApp() {
 
     if (data) setRequests(data as Request[]);
   }
+async function loadBitcoinPayments() {
+  const { data, error } = await supabase
+    .from("bitcoin_payment_requests")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    setError(error.message);
+    return;
+  }
+
+  if (data) setBitcoinPayments(data as BitcoinPayment[]);
+}
 
   async function loadTransactions() {
     const { data } = await supabase
@@ -386,6 +410,7 @@ export default function AdminApp() {
     await Promise.all([
       loadCustomers(),
       loadRequests(),
+      loadBitcoinPayments(),
       loadTransactions(),
       loadActivities(),
       loadNotifications(),
@@ -592,6 +617,27 @@ setSelectedReceipt(receiptData as Transaction);
     setMessage(`Transfer request ${status.toLowerCase()}.`);
     loadRequests();
   }
+async function reviewBitcoinPayment(
+  payment: BitcoinPayment,
+  status: string
+) {
+  const { error } = await supabase
+    .from("bitcoin_payment_requests")
+    .update({ status })
+    .eq("id", payment.id);
+
+  if (error) {
+    setError(error.message);
+    return;
+  }
+
+  await recordActivity(
+    `${status} Bitcoin payment request ${payment.id}`
+  );
+
+  setMessage(`Bitcoin payment request ${status.toLowerCase()}.`);
+  await loadBitcoinPayments();
+}
 
   async function logout() {
     await supabase.auth.signOut();
@@ -814,6 +860,7 @@ setSelectedReceipt(receiptData as Transaction);
     { name: "Overview", icon: "📊", color: "#d8b56c" },
     { name: "Customers", icon: "👥", color: "#5ca7ed" },
     { name: "Transfers", icon: "💸", color: "#62c5a0" },
+    { name: "Bitcoin Payments", icon: "₿", color: "#f2a900" },
     { name: "Transactions", icon: "🧾", color: "#b49af0" },
     { name: "Credit Receipts", icon: "🧾", color: "#e4c47e" },
     { name: "Activity Log", icon: "📋", color: "#e4a16d" },
@@ -1397,6 +1444,59 @@ setSelectedReceipt(receiptData as Transaction);
                   <button
                     style={dangerButton}
                     onClick={() => reviewRequest(request, "Rejected")}
+                  >
+                    Reject
+                  </button>
+                </div>
+              )}
+            </div>
+          ))}
+        </section>
+      )}
+      {activeSection === "Bitcoin Payments" && (
+        <section>
+          <h2 style={sectionTitle}>Bitcoin Payment Requests</h2>
+
+          <p style={mutedText}>
+            Verify each transaction on the Bitcoin network before approving.
+          </p>
+
+          {bitcoinPayments.length === 0 ? (
+            <div style={cardStyle}>No Bitcoin payment requests found.</div>
+          ) : bitcoinPayments.map(payment => (
+            <div
+              key={payment.id}
+              style={{ ...cardStyle, marginBottom: "14px" }}
+            >
+              <h3>Bitcoin Service Fee</h3>
+
+              <p style={mutedText}>
+                Customer: {customerById(payment.customer_id)?.email || payment.customer_id}
+              </p>
+
+              <p>
+                Fee: <strong>{payment.currency} {payment.fee_amount}</strong>
+              </p>
+
+              <p style={{ overflowWrap: "anywhere" }}>
+                Transaction ID: {payment.bitcoin_txid}
+              </p>
+
+              <p>Status: <strong>{payment.status}</strong></p>
+              <p style={mutedText}>{formatDate(payment.created_at)}</p>
+
+              {payment.status?.toUpperCase() === "PENDING" && (
+                <div>
+                  <button
+                    style={primaryButton}
+                    onClick={() => reviewBitcoinPayment(payment, "APPROVED")}
+                  >
+                    Approve
+                  </button>
+
+                  <button
+                    style={dangerButton}
+                    onClick={() => reviewBitcoinPayment(payment, "REJECTED")}
                   >
                     Reject
                   </button>
