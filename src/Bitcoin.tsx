@@ -112,6 +112,18 @@ export default function Bitcoin({ country = "Nigeria" }: Props) {
     }
   }
 
+  const linkStyle = {
+    display: "block",
+    textAlign: "center" as const,
+    padding: 14,
+    borderRadius: 10,
+    background: "#1769aa",
+    color: "white",
+    textDecoration: "none",
+    fontWeight: 700,
+    marginBottom: 10
+  };
+
   return (
     <div style={{
       maxWidth: 600,
@@ -222,17 +234,7 @@ export default function Bitcoin({ country = "Nigeria" }: Props) {
             href="https://nexodius.ng/buy-crypto/"
             target="_blank"
             rel="noopener noreferrer"
-            style={{
-              display: "block",
-              textAlign: "center",
-              padding: 14,
-              borderRadius: 10,
-              background: "#1769aa",
-              color: "white",
-              textDecoration: "none",
-              fontWeight: 700,
-              marginBottom: 10
-            }}
+            style={linkStyle}
           >
             Continue to Nexodius
           </a>
@@ -243,17 +245,7 @@ export default function Bitcoin({ country = "Nigeria" }: Props) {
             href="https://mercuryo.io/"
             target="_blank"
             rel="noopener noreferrer"
-            style={{
-              display: "block",
-              textAlign: "center",
-              padding: 14,
-              borderRadius: 10,
-              background: "#1769aa",
-              color: "white",
-              textDecoration: "none",
-              fontWeight: 700,
-              marginBottom: 10
-            }}
+            style={linkStyle}
           >
             Continue to Mercuryo
           </a>
@@ -264,17 +256,7 @@ export default function Bitcoin({ country = "Nigeria" }: Props) {
             href="https://ramp.network/buy"
             target="_blank"
             rel="noopener noreferrer"
-            style={{
-              display: "block",
-              textAlign: "center",
-              padding: 14,
-              borderRadius: 10,
-              background: "#1769aa",
-              color: "white",
-              textDecoration: "none",
-              fontWeight: 700,
-              marginBottom: 10
-            }}
+            style={linkStyle}
           >
             Continue to Ramp Network
           </a>
@@ -293,6 +275,39 @@ export default function Bitcoin({ country = "Nigeria" }: Props) {
         }}>
           Before paying, check that BTC withdrawals to an external wallet and your preferred payment method are supported in your country. Never send funds until the provider confirms these details.
         </p>
+
+        <div style={{
+          background: "#eef4fa",
+          borderRadius: 12,
+          padding: 15,
+          marginTop: 16
+        }}>
+          <h4 style={{ marginTop: 0, color: "#173451" }}>
+            Payment Instructions
+          </h4>
+
+          <ol style={{
+            color: "#52677d",
+            fontSize: 13,
+            lineHeight: 1.9,
+            paddingLeft: 20
+          }}>
+            <li>Open one of the listed Bitcoin providers.</li>
+            <li>Choose Bitcoin (BTC) and enter the amount you want to purchase.</li>
+            <li>Choose your available payment method.</li>
+            <li>Paste the Western Bill Bitcoin receiving address.</li>
+            <li>Confirm the address and Bitcoin network before sending.</li>
+            <li>After payment, return here and submit your transaction ID.</li>
+          </ol>
+
+          <p style={{
+            color: "#b45309",
+            fontSize: 12,
+            marginBottom: 0
+          }}>
+            Important: Only send Bitcoin on the Bitcoin network. Check the receiving address carefully before confirming.
+          </p>
+        </div>
       </div>
 
       <div style={{
