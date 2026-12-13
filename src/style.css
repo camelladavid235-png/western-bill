@@ -1791,3 +1791,194 @@ html[data-theme="dark"] .bottom-nav {
   background: #071b3a;
 }
 
+/* WESTERN BILL — PREMIUM HISTORY PAGE */
+
+.history-content {
+  max-width: 900px;
+  padding-bottom: 120px;
+}
+
+.history-content > div:nth-of-type(2) {
+  padding: 20px !important;
+  margin-bottom: 24px !important;
+  border: 1px solid #e2e8f1 !important;
+  border-radius: 18px !important;
+  background: #ffffff !important;
+  box-shadow: 0 8px 24px rgba(7, 27, 58, .07);
+}
+
+.history-content > div:nth-of-type(2) h3 {
+  margin: 0 0 16px !important;
+  color: #102b4b !important;
+  font-size: 17px !important;
+}
+
+.history-content input,
+.history-content select {
+  min-height: 49px;
+  border: 1px solid #dce4ef;
+  border-radius: 12px;
+  background: #f7f9fc;
+  color: #172b43;
+  font-size: 14px;
+  outline: none;
+}
+
+.history-content input:focus,
+.history-content select:focus {
+  border-color: #c49b4d;
+  box-shadow: 0 0 0 3px #d8ad5525;
+}
+
+.history-content .activity-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+  margin-bottom: 25px;
+  padding: 5px 17px;
+  border: 1px solid #e2e8f1;
+  border-radius: 17px;
+  background: #ffffff;
+  box-shadow: 0 7px 22px rgba(7, 27, 58, .06);
+}
+
+.history-content .activity-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 17px 2px;
+  border-bottom: 1px solid #edf1f6;
+}
+
+.history-content .activity-row:last-child {
+  border-bottom: 0;
+}
+
+.history-content .activity-row > div {
+  min-width: 0;
+}
+
+.history-content .activity-row > div:last-child {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
+  text-align: right;
+}
+
+.history-content .activity-row strong {
+  display: block;
+  color: #102b4b;
+  font-size: 14px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.history-content .activity-row small {
+  display: block;
+  margin-top: 6px;
+  color: #8290a4;
+  font-size: 11px;
+}
+
+.history-content .credit-icon,
+.history-content .debit-icon {
+  display: inline-grid;
+  width: 27px;
+  height: 27px;
+  place-items: center;
+  border-radius: 9px;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.history-content .credit-icon {
+  background: #e7f6ed;
+  color: #16834b;
+}
+
+.history-content .debit-icon {
+  background: #fff0ed;
+  color: #c45a49;
+}
+
+.history-content .transaction-status {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.history-content .status-successful {
+  background: #e7f6ed;
+  color: #16834b;
+}
+
+.history-content .status-pending {
+  background: #fff5df;
+  color: #a87921;
+}
+
+.history-content .status-rejected {
+  background: #fff0ed;
+  color: #bd4b3d;
+}
+
+.history-content .activity-row .text-button {
+  width: auto;
+  padding: 6px 10px;
+  border: 1px solid #d8ad55;
+  border-radius: 9px;
+  background: #f8f4eb;
+  color: #102b4b;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.history-content .empty-state {
+  padding: 24px 10px;
+  color: #8491a5;
+  text-align: center;
+  font-size: 13px;
+}
+
+.history-content > .text-button {
+  margin-top: 12px;
+  color: #173b60;
+  font-weight: 800;
+}
+
+.history-content .receipt-card .primary-button {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 18px;
+}
+
+@media (max-width: 480px) {
+  .history-content .activity-card {
+    padding: 4px 12px;
+  }
+
+  .history-content .activity-row {
+    gap: 8px;
+    padding: 15px 0;
+  }
+
+  .history-content .activity-row strong {
+    font-size: 12px;
+  }
+
+  .history-content .activity-row small {
+    font-size: 10px;
+  }
+
+  .history-content .activity-row .text-button {
+    font-size: 10px;
+    padding: 6px 8px;
+  }
+}
+
+
