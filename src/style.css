@@ -1337,4 +1337,87 @@ button:active {
     border-radius: 17px;
   }
 }
+/* WESTERN BILL — PREMIUM BOTTOM NAV ICONS */
 
+.bottom-nav {
+  gap: 2px;
+  padding: 10px 6px calc(10px + env(safe-area-inset-bottom));
+}
+
+.bottom-nav .bottom-nav-item {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 58px;
+  padding: 7px 3px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: #78869a;
+  box-shadow: none;
+}
+
+.bottom-nav .bottom-nav-item svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: color .2s ease, transform .2s ease;
+}
+
+.bottom-nav .bottom-nav-item small {
+  display: block;
+  font-size: 10px;
+  line-height: 1.2;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.bottom-nav .bottom-nav-item.active {
+  color: #b78b38;
+  background: #f8f2e6;
+}
+
+.bottom-nav .bottom-nav-item.active svg {
+  stroke-width: 2.2;
+  transform: translateY(-1px);
+}
+
+.bottom-nav .bottom-nav-item:focus-visible {
+  outline: 2px solid #d8ad55;
+  outline-offset: 2px;
+}
+
+.bottom-nav .nav-unread {
+  position: absolute;
+  top: 2px;
+  right: calc(50% - 20px);
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #fff;
+  border-radius: 20px;
+  background: #c74747;
+  color: #fff;
+  font-size: 9px;
+  line-height: 1;
+}
+
+html[data-theme="dark"] .bottom-nav .bottom-nav-item {
+  color: #a9b8ca;
+}
+
+html[data-theme="dark"] .bottom-nav .bottom-nav-item.active {
+  color: #f0d28d;
+  background: #d8ad5518;
+}
