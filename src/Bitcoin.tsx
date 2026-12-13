@@ -125,12 +125,60 @@ export default function Bitcoin({ country = "Nigeria" }: Props) {
   };
 
   return (
-    <div style={{
-      maxWidth: 600,
-      margin: "0 auto",
-      padding: 16,
-      color: "#173451"
-    }}>
+  <div className="wb-bitcoin-page" style={{
+    maxWidth: 680,
+    margin: "0 auto",
+    padding: 18,
+    color: "#173451",
+    minHeight: "100%"
+  }}>
+
+      <style>{`
+        .wb-bitcoin-page {
+          font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+        .wb-bitcoin-page > div {
+          box-shadow: 0 8px 26px rgba(17, 54, 91, .07);
+        }
+        .wb-bitcoin-page > div:not(:first-of-type) {
+          border-radius: 20px !important;
+          padding: 22px !important;
+        }
+        .wb-bitcoin-page h2 {
+          font-size: 25px;
+          letter-spacing: -.5px;
+        }
+        .wb-bitcoin-page h3 {
+          color: #102f50;
+          font-size: 17px;
+          margin-top: 0;
+          margin-bottom: 10px;
+        }
+        .wb-bitcoin-page input {
+          min-height: 48px;
+          background: #fbfdff;
+        }
+        .wb-bitcoin-page input:focus {
+          outline: none;
+          border-color: #1769aa !important;
+          box-shadow: 0 0 0 3px rgba(23,105,170,.13);
+        }
+        .wb-bitcoin-page button {
+          min-height: 48px;
+          font-size: 14px;
+        }
+        @media (max-width: 480px) {
+          .wb-bitcoin-page {
+            padding: 12px !important;
+          }
+          .wb-bitcoin-page > div:not(:first-of-type) {
+            padding: 17px !important;
+          }
+          .wb-bitcoin-page h2 {
+            font-size: 22px;
+          }
+        }
+      `}</style>
       <div style={{
         background: "linear-gradient(135deg,#0B2545,#1769aa)",
         color: "white",
