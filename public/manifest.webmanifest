@@ -1,25 +1,18 @@
+
 {
-  "id": "/western-bill/",
   "name": "Western Bill",
   "short_name": "Western Bill",
-  "description": "Western Bill mobile banking experience",
+  "description": "Western Bill Personal Banking",
   "start_url": "/western-bill/",
   "scope": "/western-bill/",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#ffffff",
-"theme_color": "#c8102e",
+  "theme_color": "#123B6D",
   "icons": [
     {
-      "src": "/western-bill/western-bill-icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/western-bill/western-bill-icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
+      "src": "/western-bill/icons.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any"
     },
     {
