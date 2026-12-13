@@ -1463,49 +1463,66 @@ async function reviewBitcoinPayment(
 
           {bitcoinPayments.length === 0 ? (
             <div style={cardStyle}>No Bitcoin payment requests found.</div>
-          ) : bitcoinPayments.map(payment => (
-            <div
-              key={payment.id}
-              style={{ ...cardStyle, marginBottom: "14px" }}
-            >
-              <h3>Bitcoin Service Fee</h3>
+          
+) : bitcoinPayments.map(payment => (
+  <div
+    key={payment.id}
+    style={{ ...cardStyle, marginBottom: "14px" }}
+  >
+    <h3>Bitcoin Service Fee</h3>
 
-              <p style={mutedText}>
-                Customer: {customerById(payment.customer_id)?.email || payment.customer_id}
-              </p>
+    <p style={mutedText}>
+      Customer: {customerById(payment.customer_id)?.email || payment.customer_id}
+    </p>
 
-              <p>
-                Fee: <strong>{payment.currency} {payment.fee_amount}</strong>
-              </p>
+    <p>
+      Fee: <strong>{payment.currency} {payment.fee_amount}</strong>
+    </p>
 
-              <p style={{ overflowWrap: "anywhere" }}>
-                Transaction ID: {payment.bitcoin_txid}
-              </p>
+    <p style={{ overflowWrap: "anywhere" }}>
+      Transaction ID: {payment.bitcoin_txid}
+    </p>
 
-              <p>Status: <strong>{payment.status}</strong></p>
-              <p style={mutedText}>{formatDate(payment.created_at)}</p>
+    <a
+      href={`https://mempool.space/tx/${encodeURIComponent(payment.bitcoin_txid)}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      style={{
+        display: "inline-block",
+        marginBottom: 14,
+        color: "#1769aa",
+        fontWeight: 700,
+        textDecoration: "underline"
+      }}
+    >
+      View on Bitcoin Explorer
+    </a>
 
-              {payment.status?.toUpperCase() === "PENDING" && (
-                <div>
-                  <button
-                    style={primaryButton}
-                    onClick={() => reviewBitcoinPayment(payment, "APPROVED")}
-                  >
-                    Approve
-                  </button>
+    <p>Status: <strong>{payment.status}</strong></p>
+    <p style={mutedText}>{formatDate(payment.created_at)}</p>
 
-                  <button
-                    style={dangerButton}
-                    onClick={() => reviewBitcoinPayment(payment, "REJECTED")}
-                  >
-                    Reject
-                  </button>
-                </div>
-              )}
-            </div>
-          ))}
+    {payment.status?.toUpperCase() === "PENDING" && (
+      <div>
+        <button
+          style={primaryButton}
+          onClick={() => reviewBitcoinPayment(payment, "APPROVED")}
+        >
+          Approve
+        </button>
+
+        <button
+          style={dangerButton}
+          onClick={() => reviewBitcoinPayment(payment, "REJECTED")}
+        >
+          Reject
+        </button>
+      </div>
+    )}
+  </div>
+))}
         </section>
       )}
+
 
       {activeSection === "Transactions" && (
         <section>
