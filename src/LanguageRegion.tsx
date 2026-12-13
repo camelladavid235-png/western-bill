@@ -85,7 +85,14 @@ export default function LanguageRegion({
 
           <select
             value={country}
-            onChange={e => setCountry(e.target.value)}
+            onChange={e => {
+  const selectedCountry = e.target.value;
+  setCountry(selectedCountry);
+
+  if (selectedCountry === "Nicaragua") {
+    setSelectedLanguage("Spanish");
+  }
+}}
           >
             {countries.map(item => (
               <option
