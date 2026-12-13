@@ -22,8 +22,8 @@ const countries = [
   { name: "Germany", flag: "🇩🇪", currency: "EUR" },
   { name: "Canada", flag: "🇨🇦", currency: "CAD" },
   { name: "Spain", flag: "🇪🇸", currency: "EUR" },
-  { name: "Mexico", flag: "🇲🇽", currency: "MXN" }
-  { name: "Nicaragua", flag: "🇳🇮", currency: "NIO" }
+  { name: "Mexico", flag: "🇲🇽", currency: "MXN" },
+{ name: "Nicaragua", flag: "🇳🇮", currency: "NIO" }
 ];
 
 const bankDirectory: Record<string, string[]> = {
