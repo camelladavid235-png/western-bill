@@ -12,6 +12,10 @@ type CardApplication = {
   delivery_country?: string;
   status: "pending" | "approved" | "rejected";
   created_at: string;
+  order_status?: string;
+tracking_number?: string;
+shipped_at?: string;
+delivered_at?: string;
 };
 
 export default function CardManagement() {
@@ -111,6 +115,51 @@ export default function CardManagement() {
       setProcessing(null);
     }
   }
+async function updateDeliveryStatus(
+  application: CardApplication,
+  status: "processing" | "shipped" | "delivered"
+) {
+  const tracking =
+    status === "shipped"
+      ? window.prompt("Enter the physical card tracking number:")
+      : application.tracking_number;
+
+  if (status === "shipped" && !tracking?.trim()) {
+    setMessage("Tracking number is required before shipping.");
+    return;
+  }
+
+  setProcessing(application.id);
+  setMessage("");
+
+  const updates: Record<string, string> = {
+    order_status: status,
+    updated_at: new Date().toISOString()
+  };
+
+  if (status === "shipped") {
+    updates.tracking_number = tracking!.trim();
+    updates.shipped_at = new Date().toISOString();
+  }
+
+  if (status === "delivered") {
+    updates.delivered_at = new Date().toISOString();
+  }
+
+  const { error } = await supabase
+    .from("card_applications")
+    .update(updates)
+    .eq("id", application.id);
+
+  if (error) {
+    setMessage(error.message);
+  } else {
+    setMessage(`Physical card status updated to ${status}.`);
+    await loadApplications();
+  }
+
+  setProcessing(null);
+}
 
   async function rejectApplication(application: CardApplication) {
     if (processing) return;
@@ -243,18 +292,67 @@ export default function CardManagement() {
             </p>
 
             <p>
-              <strong>Status:</strong>{" "}
-              <span style={{
-                color:
-                  application.status === "approved"
-                    ? "#62c5a0"
-                    : application.status === "rejected"
-                    ? "#f08080"
-                    : "#e4c47e"
-              }}>
-                {application.status.toUpperCase()}
-              </span>
-            </p>
+  <strong>Application Status:</strong>{" "}
+  {application.status.toUpperCase()}
+</p>
+
+{application.card_type === "physical" &&
+ application.status === "approved" && (
+  <div style={{
+    background: "#172941",
+    padding: "14px",
+    borderRadius: "10px",
+    marginTop: "12px"
+  }}>
+    <p>
+      <strong>Delivery Status:</strong>{" "}
+      {(application.order_status || "pending").toUpperCase()}
+    </p>
+
+    {application.tracking_number && (
+      <p>
+        <strong>Tracking Number:</strong>{" "}
+        {application.tracking_number}
+      </p>
+    )}
+
+    <button
+      disabled={processing !== null}
+      onClick={() => updateDeliveryStatus(application, "processing")}
+      style={{
+        ...buttonStyle,
+        background: "#d8b56c",
+        color: "#101d32"
+      }}
+    >
+      Processing
+    </button>
+
+    <button
+      disabled={processing !== null}
+      onClick={() => updateDeliveryStatus(application, "shipped")}
+      style={{
+        ...buttonStyle,
+        background: "#5ca7ed",
+        color: "#ffffff"
+      }}
+    >
+      Shipped
+    </button>
+
+    <button
+      disabled={processing !== null}
+      onClick={() => updateDeliveryStatus(application, "delivered")}
+      style={{
+        ...buttonStyle,
+        background: "#62c5a0",
+        color: "#10251e"
+      }}
+    >
+      Delivered
+    </button>
+  </div>
+)}
 
             {application.status === "pending" && (
               <div>
