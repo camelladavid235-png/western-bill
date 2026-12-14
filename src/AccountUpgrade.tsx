@@ -689,6 +689,9 @@ if (alreadyUpgraded) {
         <p style={{ color: "#23875b", fontWeight: 600 }}>{message}</p>
       )}
 
+{!alreadyUpgraded && (
+  <>
+
       <h3 style={{ marginTop: 25 }}>My Upgrade Applications</h3>
 
       {applications.length === 0 && (
@@ -820,6 +823,8 @@ if (alreadyUpgraded) {
       >
         Refresh Applications
       </button>
+        </>
+      )}
     </div>
   );
 }
