@@ -483,6 +483,8 @@ if (alreadyUpgraded) {
         </p>
       </div>
 
+      {!alreadyUpgraded && (
+
       <div style={card}>
         <h3>Choose Your Membership</h3>
 
@@ -638,10 +640,30 @@ if (alreadyUpgraded) {
           onClick={submitApplication}
         >
           {loading ? "Submitting..." : "Submit Application"}
-        </button>
+                </button>
       </div>
+      )}
+
+      {alreadyUpgraded && (
+        <div style={{
+          ...card,
+          border: "2px solid #d8b56c",
+          textAlign: "center"
+        }}>
+          <h3>Membership Already Upgraded</h3>
+          <p style={{ fontSize: 18, fontWeight: 700 }}>
+            {currentTier} MEMBER
+          </p>
+          <p>
+            Your account already has an upgraded membership.
+            You cannot submit another upgrade application.
+          </p>
+        </div>
+      )}
 
       {error && (
+
+      
         <p style={{ color: "#b42332", fontWeight: 600 }}>{error}</p>
       )}
 
