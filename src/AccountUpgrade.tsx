@@ -483,7 +483,8 @@ if (alreadyUpgraded) {
         </p>
       </div>
 
-      {!alreadyUpgraded && (
+            {!alreadyUpgraded && (
+        <>
 
       <div style={card}>
         <h3>Choose Your Membership</h3>
@@ -641,7 +642,8 @@ if (alreadyUpgraded) {
         >
           {loading ? "Submitting..." : "Submit Application"}
                 </button>
-      </div>
+            </div>
+        </>
       )}
 
       {alreadyUpgraded && (
