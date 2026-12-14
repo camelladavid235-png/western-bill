@@ -37,6 +37,10 @@ export default function App() {
   // PAGE NAVIGATION HISTORY
   const [page, setCurrentPage] = useState("Home");
   const [pageHistory, setPageHistory] = useState<string[]>([]);
+  const [cardBitcoinContext, setCardBitcoinContext] = useState<{
+  applicationId: string;
+  feeUsd: number;
+} | null>(null);
 
   const setPage = (nextPage: string) => {
     if (nextPage === "Home") {
@@ -524,11 +528,24 @@ async function loadData() {
   <Cards
     user={user}
     profile={profile}
+    exchangeRates={exchangeRates}
+    onPayBitcoin={(applicationId: string, feeUsd: number) => {
+      setCardBitcoinContext({ applicationId, feeUsd });
+      setPage("Bitcoin");
+    }}
   />
 )}
 {/* BITCOIN SERVICE FEE */}
-{page === "Bitcoin" && (
-  <Bitcoin country={profile?.country || "Nigeria"} />
+ {page === "Bitcoin" && (
+  <Bitcoin
+    country={profile?.country || "Nigeria"}
+    exchangeRates={exchangeRates}
+    cardPayment={cardBitcoinContext}
+    onCardPaymentComplete={() => {
+      setCardBitcoinContext(null);
+      setPage("Cards");
+    }}
+  />
 )}
 {/* ACCOUNT UPGRADE */}
 {page === "Account Upgrade" && (
