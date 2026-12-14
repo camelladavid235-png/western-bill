@@ -317,7 +317,7 @@ const tierLabel =
 
   const recentTransactions = transactions.slice(0, 5);
   return (
-    <div className="wb-dashboard">
+    <div className={`wb-dashboard wb-theme-${accountTier.toLowerCase()}`}>
       <style>{`
         .wb-dashboard {
           width: 100%;
