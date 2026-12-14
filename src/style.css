@@ -1,4 +1,4 @@
-
+ 
 /* =========================================
    WESTERN BILL — PREMIUM DESIGN SYSTEM
    Navy • Gold • Soft Blue
@@ -2834,6 +2834,25 @@ html[data-theme="dark"] select {
 /* Keep blue bottom navigation */
 html[data-theme="dark"] .bottom-nav {
   background: #286DA8 !important;
+}
+/* WESTERN BILL MEMBERSHIP CARD COLORS */
+
+.wb-dashboard .wb-account-card.wb-tier-gold {
+  background:
+    radial-gradient(circle at 90% 0%, rgba(255,255,255,.30), transparent 34%),
+    linear-gradient(125deg, #6f4d13, #b8892e 58%, #e0c16c) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255,255,255,.25) !important;
+  box-shadow: 0 13px 28px rgba(111,77,19,.25) !important;
+}
+
+.wb-dashboard .wb-account-card.wb-tier-platinum {
+  background:
+    radial-gradient(circle at 90% 0%, rgba(255,255,255,.45), transparent 34%),
+    linear-gradient(125deg, #46515f, #8996a4 58%, #d5dbe1) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255,255,255,.45) !important;
+  box-shadow: 0 13px 28px rgba(70,81,95,.25) !important;
 }
 
 
