@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { supabase } from "./supabase";
 import GiftCardAdmin from "./GiftCardAdmin";
 import CardManagement from "./CardManagement";
+import AccountUpgradeAdmin from "./AccountUpgradeAdmin";
 
 type Customer = {
   id: string;
