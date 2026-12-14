@@ -38,6 +38,8 @@ export default function AccountUpgradeAdmin() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [selectedTiers, setSelectedTiers] = useState<Record<string, string>>({});
+const [changingTier, setChangingTier] = useState("");
 
   async function loadApplications() {
     setLoading(true);
@@ -184,6 +186,41 @@ export default function AccountUpgradeAdmin() {
     setMessage("Application rejected.");
     await loadApplications();
   }
+    async function changeMembership(application: Application) {
+  const newTier = selectedTiers[application.id];
+
+  if (!newTier) {
+    setError("Please select a membership level.");
+    return;
+  }
+
+  const confirmed = window.confirm(
+    `Change this customer's membership to ${newTier}?`
+  );
+
+  if (!confirmed) return;
+
+  setChangingTier(application.id);
+  setError("");
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({ account_tier: newTier })
+    .eq("id", application.customer_id);
+
+  setChangingTier("");
+
+  if (error) {
+    setError(error.message);
+    return;
+  }
+
+  setMessage(`Customer membership changed to ${newTier}.`);
+  setSelectedTiers(old => ({
+    ...old,
+    [application.id]: ""
+  }));
+}
 
   const card: React.CSSProperties = {
     background: "linear-gradient(145deg,#142642,#0d192d)",
@@ -397,7 +434,44 @@ export default function AccountUpgradeAdmin() {
                   Reject Application
                 </button>
               </div>
-            )}
+                        )}
+
+            <hr style={{ borderColor: "#344967", margin: "18px 0" }} />
+
+            <h4 style={{ color: "#e4c47e" }}>
+              Manage Customer Membership
+            </h4>
+
+            <select
+              style={input}
+              value={selectedTiers[application.id] || ""}
+              onChange={event =>
+                setSelectedTiers(old => ({
+                  ...old,
+                  [application.id]: event.target.value
+                }))
+              }
+            >
+              <option value="">Choose membership level</option>
+              <option value="STANDARD">Standard</option>
+              <option value="GOLD">Gold</option>
+              <option value="PLATINUM">Platinum</option>
+            </select>
+
+            <button
+              style={{
+                ...button,
+                background: "#e1bd70",
+                color: "#101827",
+                width: "100%"
+              }}
+              disabled={changingTier === application.id}
+              onClick={() => changeMembership(application)}
+            >
+              {changingTier === application.id
+                ? "Updating..."
+                : "Change Membership"}
+            </button>
           </div>
         );
       })}
