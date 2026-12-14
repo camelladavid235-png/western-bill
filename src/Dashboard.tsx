@@ -408,12 +408,12 @@ const tierLabel =
         }
          .wb-account-card.wb-tier-gold {
   background: radial-gradient(circle at 90% 0%,rgba(255,255,255,.28),transparent 34%),
-    linear-gradient(125deg,#6f4d13,#b8892e 58%,#e0c16c);
+    linear-gradient(125deg,#6f4d13,#b8892e 58%,#e0c16c) !important;
 }
 
 .wb-account-card.wb-tier-platinum {
   background: radial-gradient(circle at 90% 0%,rgba(255,255,255,.38),transparent 34%),
-    linear-gradient(125deg,#4c5968,#8996a4 58%,#c5ccd3);
+    linear-gradient(125deg,#4c5968,#8996a4 58%,#c5ccd3) !important;
 }
         .wb-account-card:after {
           content: "";
