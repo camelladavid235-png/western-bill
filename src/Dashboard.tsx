@@ -246,6 +246,12 @@ export default function Dashboard({
   const name = profile?.full_name || user?.email || tr("customer");
   const customerCountry = country || profile?.country || "";
   const status = profile?.account_status || "Active";
+  const accountTier = String(profile?.account_tier || "STANDARD").toUpperCase();
+
+const tierLabel =
+  accountTier === "GOLD" ? "GOLD MEMBER" :
+  accountTier === "PLATINUM" ? "PLATINUM MEMBER" :
+  "STANDARD ACCOUNT";
 
   const flags: Record<string, string> = {
     Nigeria: "🇳🇬",
@@ -400,6 +406,15 @@ export default function Dashboard({
             linear-gradient(125deg,#0B2545,#123B6D 58%,#285987);
           box-shadow: 0 13px 28px rgba(11,37,69,.17);
         }
+         .wb-account-card.wb-tier-gold {
+  background: radial-gradient(circle at 90% 0%,rgba(255,255,255,.28),transparent 34%),
+    linear-gradient(125deg,#6f4d13,#b8892e 58%,#e0c16c);
+}
+
+.wb-account-card.wb-tier-platinum {
+  background: radial-gradient(circle at 90% 0%,rgba(255,255,255,.38),transparent 34%),
+    linear-gradient(125deg,#4c5968,#8996a4 58%,#c5ccd3);
+}
         .wb-account-card:after {
           content: "";
           position: absolute;
@@ -706,9 +721,12 @@ export default function Dashboard({
         <p>{tr("tagline")}</p>
       </div>
 
-      <div className="wb-account-card">
+      <div className={`wb-account-card wb-tier-${accountTier.toLowerCase()}`}>
         <div className="wb-card-top">
           <div className="wb-card-caption">{tr("availableBalance")}</div>
+<div style={{ fontSize: 11, fontWeight: 800, letterSpacing: 1.2, marginTop: 5 }}>
+  {tierLabel}
+</div>
           <div className="wb-card-chip" />
         </div>
 
