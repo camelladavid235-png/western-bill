@@ -3500,6 +3500,71 @@ html[data-theme="dark"] .wb-app-theme-platinum .wb-notifications-page h3,
 html[data-theme="dark"] .wb-app-theme-platinum .wb-notifications-page p {
   color: #edf2f7 !important;
 }
+/* WESTERN BILL — PREMIUM ACCOUNT UPGRADE CENTRE */
+
+.wb-account-upgrade-page {
+  max-width: 720px !important;
+  padding: 18px !important;
+  border-radius: 24px;
+}
+
+.wb-account-upgrade-page input,
+.wb-account-upgrade-page textarea {
+  border: 1px solid #c8b783 !important;
+  border-radius: 11px !important;
+  background: #fffefa !important;
+  color: #173451 !important;
+  padding: 14px !important;
+}
+
+.wb-account-upgrade-page input:focus,
+.wb-account-upgrade-page textarea:focus {
+  border-color: #b58a3c !important;
+  box-shadow: 0 0 0 3px rgba(181,138,60,.14);
+}
+
+.wb-account-upgrade-page button {
+  border-radius: 12px !important;
+  min-height: 46px;
+  letter-spacing: .2px;
+}
+
+.wb-account-upgrade-page button:active {
+  transform: translateY(1px);
+}
+
+.wb-app-theme-gold .wb-account-upgrade-page {
+  color: #76551f;
+}
+
+.wb-app-theme-gold .wb-account-upgrade-page button {
+  background: linear-gradient(120deg,#76551f,#bd913d,#d9bb72) !important;
+  color: #fff !important;
+  border-color: #bd913d !important;
+}
+
+.wb-app-theme-platinum .wb-account-upgrade-page {
+  color: #405873;
+}
+
+.wb-app-theme-platinum .wb-account-upgrade-page button {
+  background: linear-gradient(120deg,#526579,#8999aa,#b9c4d0) !important;
+  color: #fff !important;
+  border-color: #8999aa !important;
+}
+
+html[data-theme="dark"] .wb-account-upgrade-page input,
+html[data-theme="dark"] .wb-account-upgrade-page textarea {
+  background: #172638 !important;
+  color: #f1f4f8 !important;
+  border-color: #65778b !important;
+}
+
+@media (max-width: 520px) {
+  .wb-account-upgrade-page {
+    padding: 10px !important;
+  }
+}
 
 
 
