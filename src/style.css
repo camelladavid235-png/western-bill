@@ -2993,6 +2993,60 @@ html[data-theme="dark"] .bottom-nav {
   background: linear-gradient(120deg, #a77b2c, #e4c477) !important;
   color: #21180b !important;
 }
+/* SOFT PLATINUM — LIGHT MODE */
+html[data-theme="light"] .wb-dashboard.wb-theme-platinum {
+  background: linear-gradient(135deg, #cbd4df, #e1e6ed, #c2ccd8) !important;
+  color: #24364b !important;
+}
+
+html[data-theme="light"] .wb-dashboard.wb-theme-platinum .wb-summary-card,
+html[data-theme="light"] .wb-dashboard.wb-theme-platinum .wb-service,
+html[data-theme="light"] .wb-dashboard.wb-theme-platinum .wb-transaction-box,
+html[data-theme="light"] .wb-dashboard.wb-theme-platinum .wb-support-card {
+  background: linear-gradient(145deg, #e9edf2, #cbd4df) !important;
+  border: 1px solid #b5c1cf !important;
+  box-shadow: 0 7px 18px rgba(50,65,85,.15) !important;
+}
+
+/* PLATINUM — DARK MODE */
+html[data-theme="dark"] .wb-dashboard.wb-theme-platinum {
+  background: linear-gradient(145deg, #252e39, #343f4d, #202934) !important;
+  color: #edf2f7 !important;
+}
+
+html[data-theme="dark"] .wb-dashboard.wb-theme-platinum .wb-head,
+html[data-theme="dark"] .wb-dashboard.wb-theme-platinum .wb-welcome h2,
+html[data-theme="dark"] .wb-dashboard.wb-theme-platinum .wb-section-heading,
+html[data-theme="dark"] .wb-dashboard.wb-theme-platinum .wb-brand-name,
+html[data-theme="dark"] .wb-dashboard.wb-theme-platinum .wb-summary-label,
+html[data-theme="dark"] .wb-dashboard.wb-theme-platinum .wb-summary-value,
+html[data-theme="dark"] .wb-dashboard.wb-theme-platinum .wb-service-label,
+html[data-theme="dark"] .wb-dashboard.wb-theme-platinum .wb-transaction-title,
+html[data-theme="dark"] .wb-dashboard.wb-theme-platinum .wb-transaction-amount,
+html[data-theme="dark"] .wb-dashboard.wb-theme-platinum .wb-meta-value,
+html[data-theme="dark"] .wb-dashboard.wb-theme-platinum .wb-support-title,
+html[data-theme="dark"] .wb-dashboard.wb-theme-platinum .wb-support-text {
+  color: #f1f4f8 !important;
+}
+
+html[data-theme="dark"] .wb-dashboard.wb-theme-platinum .wb-summary-card,
+html[data-theme="dark"] .wb-dashboard.wb-theme-platinum .wb-service,
+html[data-theme="dark"] .wb-dashboard.wb-theme-platinum .wb-transaction-box,
+html[data-theme="dark"] .wb-dashboard.wb-theme-platinum .wb-support-card {
+  background: linear-gradient(145deg, #3b4654, #293441) !important;
+  border: 1px solid #68788a !important;
+  color: #f1f4f8 !important;
+  box-shadow: 0 8px 20px rgba(0,0,0,.25) !important;
+}
+
+html[data-theme="dark"] .wb-dashboard.wb-theme-platinum .wb-brand-sub,
+html[data-theme="dark"] .wb-dashboard.wb-theme-platinum .wb-welcome p,
+html[data-theme="dark"] .wb-dashboard.wb-theme-platinum .wb-eyebrow,
+html[data-theme="dark"] .wb-dashboard.wb-theme-platinum .wb-meta-label,
+html[data-theme="dark"] .wb-dashboard.wb-theme-platinum .wb-transaction-date,
+html[data-theme="dark"] .wb-dashboard.wb-theme-platinum .wb-section-note {
+  color: #c1ccd8 !important;
+}
 
 
 
