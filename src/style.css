@@ -3047,7 +3047,47 @@ html[data-theme="dark"] .wb-dashboard.wb-theme-platinum .wb-transaction-date,
 html[data-theme="dark"] .wb-dashboard.wb-theme-platinum .wb-section-note {
   color: #c1ccd8 !important;
 }
+/* MEMBERSHIP COLOURS FOR DASHBOARD ICONS AND SERVICE LABELS */
 
+/* STANDARD — BLUE */
+.wb-dashboard.wb-theme-standard .wb-service-icon,
+.wb-dashboard.wb-theme-standard .wb-summary-icon {
+  color: #2878bd !important;
+}
+
+.wb-dashboard.wb-theme-standard .wb-service-label {
+  color: #245b8c !important;
+}
+
+/* GOLD — METALLIC GOLD */
+.wb-dashboard.wb-theme-gold .wb-service-icon,
+.wb-dashboard.wb-theme-gold .wb-summary-icon {
+  color: #e5c477 !important;
+}
+
+.wb-dashboard.wb-theme-gold .wb-service-label {
+  color: #f0d99e !important;
+}
+
+/* PLATINUM — SILVER */
+.wb-dashboard.wb-theme-platinum .wb-service-icon,
+.wb-dashboard.wb-theme-platinum .wb-summary-icon {
+  color: #647d99 !important;
+}
+
+.wb-dashboard.wb-theme-platinum .wb-service-label {
+  color: #405873 !important;
+}
+
+/* PLATINUM DARK MODE */
+html[data-theme="dark"] .wb-dashboard.wb-theme-platinum .wb-service-icon,
+html[data-theme="dark"] .wb-dashboard.wb-theme-platinum .wb-summary-icon {
+  color: #d5dee8 !important;
+}
+
+html[data-theme="dark"] .wb-dashboard.wb-theme-platinum .wb-service-label {
+  color: #edf2f7 !important;
+}
 
 
 
