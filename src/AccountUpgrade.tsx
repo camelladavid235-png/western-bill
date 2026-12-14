@@ -463,7 +463,7 @@ if (alreadyUpgraded) {
   };
 
   return (
-    <div style={{
+    <div className="wb-account-upgrade-page" style={{
       maxWidth: 680,
       margin: "0 auto",
       padding: 16,
