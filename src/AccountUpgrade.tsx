@@ -252,6 +252,10 @@ const alreadyUpgraded = currentTier === "GOLD" || currentTier === "PLATINUM";
       setError("Please sign in again.");
       return;
     }
+if (alreadyUpgraded) {
+  setError("Your account already has an upgraded membership. You cannot request another upgrade.");
+  return;
+}
 
     if (
       !fullName.trim() ||
