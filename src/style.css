@@ -3254,6 +3254,87 @@ html[data-theme="dark"] .wb-app-theme-platinum textarea {
   color: #f1f4f8 !important;
   border-color: #65758a !important;
 }
+/* GIFT CARD — GOLD THEME */
+.wb-app-theme-gold .wb-redemption-page {
+  background: #f3ead8 !important;
+  color: #493719 !important;
+}
+
+.wb-app-theme-gold .wb-redemption-hero {
+  background: linear-gradient(125deg,#604719,#a87924 55%,#d6b66c) !important;
+  border-color: #d6b66c !important;
+}
+
+.wb-app-theme-gold .wb-redemption-card,
+.wb-app-theme-gold .wb-redemption-item {
+  background: linear-gradient(145deg,#fffaf0,#eee1c5) !important;
+  border-color: #d2b36d !important;
+}
+
+.wb-app-theme-gold .wb-redemption-card h3,
+.wb-app-theme-gold .wb-redemption-item strong {
+  color: #76551f !important;
+}
+
+.wb-app-theme-gold .wb-redemption-submit {
+  background: linear-gradient(120deg,#76551f,#bd913d,#d9bb72) !important;
+}
+
+.wb-app-theme-gold .wb-redemption-back {
+  color: #76551f !important;
+}
+
+/* GIFT CARD — PLATINUM THEME */
+.wb-app-theme-platinum .wb-redemption-page {
+  background: #d5dde7 !important;
+  color: #24364b !important;
+}
+
+.wb-app-theme-platinum .wb-redemption-hero {
+  background: linear-gradient(125deg,#46515f,#8996a4 55%,#c5ccd3) !important;
+  border-color: #c5ccd3 !important;
+}
+
+.wb-app-theme-platinum .wb-redemption-card,
+.wb-app-theme-platinum .wb-redemption-item {
+  background: linear-gradient(145deg,#e9edf2,#cbd4df) !important;
+  border-color: #aebbc9 !important;
+}
+
+.wb-app-theme-platinum .wb-redemption-card h3,
+.wb-app-theme-platinum .wb-redemption-item strong {
+  color: #405873 !important;
+}
+
+.wb-app-theme-platinum .wb-redemption-submit {
+  background: linear-gradient(120deg,#526579,#8999aa,#b9c4d0) !important;
+}
+
+.wb-app-theme-platinum .wb-redemption-back {
+  color: #405873 !important;
+}
+
+/* DARK MODE */
+html[data-theme="dark"] .wb-app-theme-gold .wb-redemption-page,
+html[data-theme="dark"] .wb-app-theme-platinum .wb-redemption-page {
+  background: #252e39 !important;
+  color: #edf2f7 !important;
+}
+
+html[data-theme="dark"] .wb-app-theme-gold .wb-redemption-card,
+html[data-theme="dark"] .wb-app-theme-gold .wb-redemption-item,
+html[data-theme="dark"] .wb-app-theme-platinum .wb-redemption-card,
+html[data-theme="dark"] .wb-app-theme-platinum .wb-redemption-item {
+  background: #343f4d !important;
+  border-color: #68788a !important;
+}
+
+html[data-theme="dark"] .wb-app-theme-gold .wb-redemption-card h3,
+html[data-theme="dark"] .wb-app-theme-gold .wb-redemption-item strong,
+html[data-theme="dark"] .wb-app-theme-platinum .wb-redemption-card h3,
+html[data-theme="dark"] .wb-app-theme-platinum .wb-redemption-item strong {
+  color: #edf2f7 !important;
+}
 
 
 
