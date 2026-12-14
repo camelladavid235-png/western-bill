@@ -3442,6 +3442,64 @@ html[data-theme="dark"] .wb-app-theme-platinum .wb-bitcoin-page input {
   color: #fff !important;
   border-color: #68788a !important;
 }
+/* NOTIFICATIONS — GOLD THEME */
+.wb-app-theme-gold .wb-notifications-page {
+  background: #f3ead8 !important;
+  color: #493719 !important;
+}
+
+.wb-app-theme-gold .wb-notifications-page > div {
+  background: linear-gradient(145deg,#fffaf0,#eee1c5) !important;
+  border-color: #d2b36d !important;
+  color: #493719 !important;
+}
+
+.wb-app-theme-gold .wb-notifications-page h2,
+.wb-app-theme-gold .wb-notifications-page h3,
+.wb-app-theme-gold .wb-notifications-page p {
+  color: #76551f !important;
+}
+
+/* NOTIFICATIONS — PLATINUM THEME */
+.wb-app-theme-platinum .wb-notifications-page {
+  background: #d5dde7 !important;
+  color: #24364b !important;
+}
+
+.wb-app-theme-platinum .wb-notifications-page > div {
+  background: linear-gradient(145deg,#e9edf2,#cbd4df) !important;
+  border-color: #aebbc9 !important;
+  color: #24364b !important;
+}
+
+.wb-app-theme-platinum .wb-notifications-page h2,
+.wb-app-theme-platinum .wb-notifications-page h3,
+.wb-app-theme-platinum .wb-notifications-page p {
+  color: #405873 !important;
+}
+
+/* NOTIFICATIONS — DARK MODE */
+html[data-theme="dark"] .wb-app-theme-gold .wb-notifications-page,
+html[data-theme="dark"] .wb-app-theme-platinum .wb-notifications-page {
+  background: #252e39 !important;
+  color: #edf2f7 !important;
+}
+
+html[data-theme="dark"] .wb-app-theme-gold .wb-notifications-page > div,
+html[data-theme="dark"] .wb-app-theme-platinum .wb-notifications-page > div {
+  background: #343f4d !important;
+  border-color: #68788a !important;
+  color: #edf2f7 !important;
+}
+
+html[data-theme="dark"] .wb-app-theme-gold .wb-notifications-page h2,
+html[data-theme="dark"] .wb-app-theme-gold .wb-notifications-page h3,
+html[data-theme="dark"] .wb-app-theme-gold .wb-notifications-page p,
+html[data-theme="dark"] .wb-app-theme-platinum .wb-notifications-page h2,
+html[data-theme="dark"] .wb-app-theme-platinum .wb-notifications-page h3,
+html[data-theme="dark"] .wb-app-theme-platinum .wb-notifications-page p {
+  color: #edf2f7 !important;
+}
 
 
 
