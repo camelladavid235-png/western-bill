@@ -45,6 +45,8 @@ export default function AccountUpgrade({
   const drawing = useRef(false);
 
   const [tier, setTier] = useState("GOLD");
+const currentTier = String(profile?.account_tier || "STANDARD").toUpperCase();
+const alreadyUpgraded = currentTier === "GOLD" || currentTier === "PLATINUM";
   const [fullName, setFullName] = useState(profile?.full_name || "");
   const [email, setEmail] = useState(user?.email || "");
   const [phone, setPhone] = useState("");
