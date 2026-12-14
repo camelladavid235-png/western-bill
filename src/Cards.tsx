@@ -69,7 +69,12 @@ const designs: Record<
   }
 };
 
-export default function Cards({ user, profile }: Props) {
+export default function Cards({
+  user,
+  profile,
+  exchangeRates,
+  onPayBitcoin
+}: Props) {
   const [applications, setApplications] = useState<Application[]>([]);
   const [cards, setCards] = useState<Card[]>([]);
   const [bitcoinPayments, setBitcoinPayments] = useState<BitcoinPayment[]>([]);
@@ -497,6 +502,14 @@ export default function Cards({ user, profile }: Props) {
         </div>
       );
     }
+if (item.payment_status === "awaiting_verification") {
+  return (
+    <div style={noticeStyle}>
+      <strong>Bitcoin Payment Submitted</strong>
+      <p>Your Bitcoin transaction is awaiting admin verification.</p>
+    </div>
+  );
+}
 
     if (item.payment_status === "payment_rejected") {
       return (
@@ -591,7 +604,7 @@ export default function Cards({ user, profile }: Props) {
         <p style={{ color: "#9b6a20" }}>{words.locked}</p>
       )}
 
-      <p>{words.fee}: {formatCurrency(virtualFee, profile?.country, null)}</p>
+      <p>{words.fee}: {formatCurrency(virtualFee, profile?.country, exchangeRates)}</p>
 
       <button
         disabled={
@@ -623,7 +636,7 @@ export default function Cards({ user, profile }: Props) {
         <p style={{ color: "#9b6a20" }}>{words.locked}</p>
       )}
 
-      <p>{words.fee}: {formatCurrency(physicalFee, profile?.country, null)}</p>
+      <p>{words.fee}: {formatCurrency(physicalFee, profile?.country, exchangeRates)}</p>
 
       <h3>{words.design}</h3>
 
