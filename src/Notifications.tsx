@@ -130,7 +130,7 @@ export default function Notifications({
   };
 
   return (
-    <div style={{
+    <div className="wb-notifications-page" style={{
       maxWidth: "850px",
       margin: "auto",
       padding: "20px 14px 100px"
