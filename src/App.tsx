@@ -239,7 +239,12 @@ async function loadData() {
       .order("created_at", { ascending: false })
   ]);
 
-  setProfile(profileResult.data || null);
+  if (profileResult.data) {
+  console.log("WESTERN BILL ACCOUNT TIER:", profileResult.data.account_tier);
+  setProfile(profileResult.data);
+} else {
+  setProfile(null);
+}
   setTransactions(transactionResult.data || []);
   setExternalRequests(requestResult.data || []);
   setNotifications(notificationResult.data || []);
