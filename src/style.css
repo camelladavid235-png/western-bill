@@ -3088,6 +3088,172 @@ html[data-theme="dark"] .wb-dashboard.wb-theme-platinum .wb-summary-icon {
 html[data-theme="dark"] .wb-dashboard.wb-theme-platinum .wb-service-label {
   color: #edf2f7 !important;
 }
+/* WESTERN BILL — FULL CUSTOMER APP MEMBERSHIP THEMES */
+
+/* GOLD MEMBERSHIP */
+.wb-app-theme-gold {
+  background: #f3ead8 !important;
+  color: #493719 !important;
+}
+
+.wb-app-theme-gold .app-header,
+.wb-app-theme-gold .wb-hero,
+.wb-app-theme-gold .settings-heading,
+.wb-app-theme-gold .history-content .section-title-row {
+  background: linear-gradient(125deg,#604719,#a87924 55%,#d6b66c) !important;
+}
+
+.wb-app-theme-gold .main-content {
+  background: #f3ead8 !important;
+}
+
+.wb-app-theme-gold .wb-card,
+.wb-app-theme-gold .security-card,
+.wb-app-theme-gold .settings-item,
+.wb-app-theme-gold .receipt-card {
+  background: linear-gradient(145deg,#fffaf0,#eee1c5) !important;
+  border-color: #d2b36d !important;
+}
+
+.wb-app-theme-gold .wb-card-title strong,
+.wb-app-theme-gold .wb-transfer label,
+.wb-app-theme-gold .security-page h2,
+.wb-app-theme-gold .security-card h3,
+.wb-app-theme-gold .settings-item strong,
+.wb-app-theme-gold .history-content h3 {
+  color: #76551f !important;
+}
+
+.wb-app-theme-gold .wb-primary,
+.wb-app-theme-gold .wb-submit,
+.wb-app-theme-gold .primary-button {
+  background: linear-gradient(120deg,#76551f,#bd913d,#d9bb72) !important;
+  border-color: #e4c77e !important;
+  color: #fff !important;
+}
+
+.wb-app-theme-gold .wb-step,
+.wb-app-theme-gold .wb-methods button.active {
+  background: linear-gradient(145deg,#fff2cf,#e9d29b) !important;
+  color: #76551f !important;
+  border-color: #c9a24f !important;
+}
+
+/* PLATINUM MEMBERSHIP */
+.wb-app-theme-platinum {
+  background: linear-gradient(135deg,#cbd4df,#e1e6ed,#c2ccd8) !important;
+  color: #24364b !important;
+}
+
+.wb-app-theme-platinum .app-header,
+.wb-app-theme-platinum .wb-hero,
+.wb-app-theme-platinum .settings-heading,
+.wb-app-theme-platinum .history-content .section-title-row {
+  background: linear-gradient(125deg,#46515f,#8996a4 55%,#c5ccd3) !important;
+}
+
+.wb-app-theme-platinum .main-content {
+  background: #d5dde7 !important;
+}
+
+.wb-app-theme-platinum .wb-card,
+.wb-app-theme-platinum .security-card,
+.wb-app-theme-platinum .settings-item,
+.wb-app-theme-platinum .receipt-card {
+  background: linear-gradient(145deg,#e9edf2,#cbd4df) !important;
+  border-color: #aebbc9 !important;
+}
+
+.wb-app-theme-platinum .wb-card-title strong,
+.wb-app-theme-platinum .wb-transfer label,
+.wb-app-theme-platinum .security-page h2,
+.wb-app-theme-platinum .security-card h3,
+.wb-app-theme-platinum .settings-item strong,
+.wb-app-theme-platinum .history-content h3 {
+  color: #405873 !important;
+}
+
+.wb-app-theme-platinum .wb-primary,
+.wb-app-theme-platinum .wb-submit,
+.wb-app-theme-platinum .primary-button {
+  background: linear-gradient(120deg,#526579,#8999aa,#b9c4d0) !important;
+  border-color: #dce3eb !important;
+  color: #fff !important;
+}
+
+.wb-app-theme-platinum .wb-step,
+.wb-app-theme-platinum .wb-methods button.active {
+  background: linear-gradient(145deg,#e9edf2,#c5ced9) !important;
+  color: #405873 !important;
+  border-color: #9eacbc !important;
+}
+
+/* DARK MODE — GOLD */
+html[data-theme="dark"] .wb-app-theme-gold,
+html[data-theme="dark"] .wb-app-theme-gold .main-content {
+  background: linear-gradient(145deg,#292317,#3b3020,#292317) !important;
+  color: #f5e8c8 !important;
+}
+
+html[data-theme="dark"] .wb-app-theme-gold .wb-card,
+html[data-theme="dark"] .wb-app-theme-gold .security-card,
+html[data-theme="dark"] .wb-app-theme-gold .settings-item,
+html[data-theme="dark"] .wb-app-theme-gold .receipt-card {
+  background: linear-gradient(145deg,#403522,#30291e) !important;
+  border-color: #806b42 !important;
+}
+
+html[data-theme="dark"] .wb-app-theme-gold .wb-card-title strong,
+html[data-theme="dark"] .wb-app-theme-gold .wb-transfer label,
+html[data-theme="dark"] .wb-app-theme-gold .security-page h2,
+html[data-theme="dark"] .wb-app-theme-gold .security-card h3,
+html[data-theme="dark"] .wb-app-theme-gold .settings-item strong {
+  color: #f0d99e !important;
+}
+
+/* DARK MODE — PLATINUM */
+html[data-theme="dark"] .wb-app-theme-platinum,
+html[data-theme="dark"] .wb-app-theme-platinum .main-content {
+  background: linear-gradient(145deg,#252e39,#343f4d,#202934) !important;
+  color: #edf2f7 !important;
+}
+
+html[data-theme="dark"] .wb-app-theme-platinum .wb-card,
+html[data-theme="dark"] .wb-app-theme-platinum .security-card,
+html[data-theme="dark"] .wb-app-theme-platinum .settings-item,
+html[data-theme="dark"] .wb-app-theme-platinum .receipt-card {
+  background: linear-gradient(145deg,#3b4654,#293441) !important;
+  border-color: #68788a !important;
+}
+
+html[data-theme="dark"] .wb-app-theme-platinum .wb-card-title strong,
+html[data-theme="dark"] .wb-app-theme-platinum .wb-transfer label,
+html[data-theme="dark"] .wb-app-theme-platinum .security-page h2,
+html[data-theme="dark"] .wb-app-theme-platinum .security-card h3,
+html[data-theme="dark"] .wb-app-theme-platinum .settings-item strong {
+  color: #edf2f7 !important;
+}
+
+/* KEEP FORM FIELDS READABLE */
+.wb-app-theme-gold input,
+.wb-app-theme-gold select,
+.wb-app-theme-gold textarea,
+.wb-app-theme-platinum input,
+.wb-app-theme-platinum select,
+.wb-app-theme-platinum textarea {
+  color: #24364b !important;
+}
+
+html[data-theme="dark"] .wb-app-theme-gold input,
+html[data-theme="dark"] .wb-app-theme-gold select,
+html[data-theme="dark"] .wb-app-theme-gold textarea,
+html[data-theme="dark"] .wb-app-theme-platinum input,
+html[data-theme="dark"] .wb-app-theme-platinum select,
+html[data-theme="dark"] .wb-app-theme-platinum textarea {
+  background: #172638 !important;
+  color: #f1f4f8 !important;
+  border-color: #65758a !important;
+}
 
 
 
