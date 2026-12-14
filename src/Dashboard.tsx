@@ -723,12 +723,20 @@ const tierLabel =
 
       <div className={`wb-account-card wb-tier-${accountTier.toLowerCase()}`}>
         <div className="wb-card-top">
-          <div className="wb-card-caption">{tr("availableBalance")}</div>
-<div style={{ fontSize: 11, fontWeight: 800, letterSpacing: 1.2, marginTop: 5 }}>
-  {tierLabel}
+  <div>
+    <div className="wb-card-caption">{tr("availableBalance")}</div>
+    <div style={{
+      fontSize: 11,
+      fontWeight: 800,
+      letterSpacing: 1.5,
+      marginTop: 7,
+      color: "#ffffff"
+    }}>
+      {tierLabel}
+    </div>
+  </div>
+  <div className="wb-card-chip" />
 </div>
-          <div className="wb-card-chip" />
-        </div>
 
         <div className="wb-balance-line">
           <div className="wb-balance-value">
