@@ -35,7 +35,6 @@ export default function AccountUpgradeAdmin() {
   const [payments, setPayments] = useState<Payment[]>([]);
   const [fees, setFees] = useState<Record<string, string>>({});
   const [currencies, setCurrencies] = useState<Record<string, string>>({});
-  const [notes, setNotes] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
