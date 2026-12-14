@@ -1,10 +1,16 @@
 
 import { useState } from "react";
 import { supabase } from "./supabase";
-import { countryCurrencies } from "./currency";
+import { countryCurrencies, formatCurrency } from "./currency";
 
 type Props = {
   country?: string;
+  exchangeRates?: Record<string, number> | null;
+  cardPayment?: {
+    applicationId: string;
+    feeUsd: number;
+  } | null;
+  onCardPaymentComplete?: () => void;
 };
 
 const receivingAddress =
@@ -32,7 +38,12 @@ const rampCountries = [
   "USA", "Argentina", "Uruguay"
 ];
 
-export default function Bitcoin({ country = "Nigeria" }: Props) {
+export default function Bitcoin({
+  country = "Nigeria",
+  exchangeRates = null,
+  cardPayment = null,
+  onCardPaymentComplete
+}: Props) {
   const [feeAmount, setFeeAmount] = useState("");
   const [txid, setTxid] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -54,63 +65,106 @@ export default function Bitcoin({ country = "Nigeria" }: Props) {
   }
 
   async function submitPayment() {
-    setMessage("");
+  setMessage("");
 
-    const amount = Number(feeAmount);
-    const transactionId = txid.trim().toLowerCase();
+  const amount = Number(feeAmount);
+  const transactionId = txid.trim().toLowerCase();
 
-    if (!Number.isFinite(amount) || amount <= 0) {
-      setMessage("Enter a valid service fee amount.");
+  if (!cardPayment && (!Number.isFinite(amount) || amount <= 0)) {
+    setMessage("Enter a valid service fee amount.");
+    return;
+  }
+
+  if (!/^[a-f0-9]{64}$/.test(transactionId)) {
+    setMessage("Enter a valid 64-character Bitcoin transaction ID.");
+    return;
+  }
+
+  setSubmitting(true);
+
+  try {
+    const { data: userData, error: userError } =
+      await supabase.auth.getUser();
+
+    if (userError || !userData.user) {
+      setMessage("Please sign in again before submitting.");
       return;
     }
 
-    if (!/^[a-f0-9]{64}$/.test(transactionId)) {
-      setMessage("Enter a valid 64-character Bitcoin transaction ID.");
-      return;
-    }
+    if (cardPayment) {
+      const { error: paymentError } = await supabase
+        .from("card_bitcoin_payments")
+        .insert({
+          application_id: cardPayment.applicationId,
+          customer_id: userData.user.id,
+          fee_amount_usd: cardPayment.feeUsd,
+          currency,
+          bitcoin_txid: transactionId,
+          status: "pending"
+        });
 
-    setSubmitting(true);
-
-    try {
-      const { data: userData, error: userError } =
-        await supabase.auth.getUser();
-
-      if (userError || !userData.user) {
-        setMessage("Please sign in again before submitting.");
+      if (paymentError) {
+        setMessage(
+          paymentError.code === "23505"
+            ? "A Bitcoin payment has already been submitted for this application."
+            : paymentError.message
+        );
         return;
       }
 
-      const { error } = await supabase
-        .from("bitcoin_payment_requests")
-        .insert({
-          customer_id: userData.user.id,
-          fee_amount: amount,
-          currency,
-          bitcoin_txid: transactionId,
-          status: "PENDING"
-        });
+      const { error: applicationError } = await supabase
+        .from("card_applications")
+        .update({
+          payment_method: "bitcoin",
+          payment_status: "awaiting_verification"
+        })
+        .eq("id", cardPayment.applicationId)
+        .eq("customer_id", userData.user.id);
 
-      if (error) {
-        if (error.code === "23505") {
-          setMessage("This transaction ID has already been submitted.");
-        } else {
-          setMessage(error.message);
-        }
+      if (applicationError) {
+        setMessage(applicationError.message);
         return;
       }
 
       setSubmitted(true);
-      setFeeAmount("");
       setTxid("");
-      setMessage(
-        "Your Bitcoin payment request has been submitted. It is now PENDING verification."
-      );
-    } catch {
-      setMessage("Unable to submit your request. Please try again.");
-    } finally {
-      setSubmitting(false);
+      setMessage("Bitcoin payment submitted. Awaiting verification.");
+
+      onCardPaymentComplete?.();
+      return;
     }
+
+    const { error } = await supabase
+      .from("bitcoin_payment_requests")
+      .insert({
+        customer_id: userData.user.id,
+        fee_amount: amount,
+        currency,
+        bitcoin_txid: transactionId,
+        status: "PENDING"
+      });
+
+    if (error) {
+      setMessage(
+        error.code === "23505"
+          ? "This transaction ID has already been submitted."
+          : error.message
+      );
+      return;
+    }
+
+    setSubmitted(true);
+    setFeeAmount("");
+    setTxid("");
+    setMessage(
+      "Your Bitcoin payment request has been submitted. It is now PENDING verification."
+    );
+  } catch {
+    setMessage("Unable to submit your request. Please try again.");
+  } finally {
+    setSubmitting(false);
   }
+}
 
   const linkStyle = {
     display: "block",
