@@ -2856,42 +2856,50 @@ html[data-theme="dark"] .bottom-nav {
 }
 /* WESTERN BILL FULL PREMIUM MEMBERSHIP THEMES */
 
-/* PLATINUM DASHBOARD */
+/* BRIGHT METALLIC PLATINUM DASHBOARD */
+
 .wb-dashboard.wb-theme-platinum {
-  background: linear-gradient(145deg, #111820, #26313d, #111820) !important;
-  color: #f1f4f7 !important;
-  border-radius: 18px;
+  background: linear-gradient(135deg, #d9e0e9, #f0f3f7, #c4ceda) !important;
+  color: #17283d !important;
+  border: 1px solid #b7c4d3 !important;
+  border-radius: 20px;
   padding: 16px !important;
+}
+
+.wb-dashboard.wb-theme-platinum .wb-account-card {
+  background:
+    radial-gradient(circle at 85% 10%, rgba(255,255,255,.95), transparent 38%),
+    linear-gradient(125deg, #8d9baa, #e8edf3 48%, #aebbc9) !important;
+  color: #14243a !important;
+  border: 1px solid #ffffff !important;
+  box-shadow: 0 12px 28px rgba(75,91,111,.25) !important;
 }
 
 .wb-dashboard.wb-theme-platinum .wb-head,
 .wb-dashboard.wb-theme-platinum .wb-welcome,
 .wb-dashboard.wb-theme-platinum .wb-section-heading,
 .wb-dashboard.wb-theme-platinum .wb-welcome h2,
-.wb-dashboard.wb-theme-platinum .wb-section-note {
-  color: #e8edf2 !important;
-}
-
 .wb-dashboard.wb-theme-platinum .wb-brand-name {
-  color: #f1f4f7 !important;
+  color: #17283d !important;
 }
 
 .wb-dashboard.wb-theme-platinum .wb-brand-sub,
 .wb-dashboard.wb-theme-platinum .wb-welcome p,
 .wb-dashboard.wb-theme-platinum .wb-eyebrow,
 .wb-dashboard.wb-theme-platinum .wb-meta-label,
-.wb-dashboard.wb-theme-platinum .wb-transaction-date {
-  color: #aeb9c5 !important;
+.wb-dashboard.wb-theme-platinum .wb-transaction-date,
+.wb-dashboard.wb-theme-platinum .wb-section-note {
+  color: #536579 !important;
 }
 
 .wb-dashboard.wb-theme-platinum .wb-summary-card,
 .wb-dashboard.wb-theme-platinum .wb-service,
 .wb-dashboard.wb-theme-platinum .wb-transaction-box,
 .wb-dashboard.wb-theme-platinum .wb-support-card {
-  background: linear-gradient(145deg, #283441, #1a242e) !important;
-  border: 1px solid rgba(205, 216, 228, .28) !important;
-  color: #f1f4f7 !important;
-  box-shadow: 0 8px 22px rgba(0,0,0,.22) !important;
+  background: linear-gradient(145deg, #f7f9fc, #d5dee8) !important;
+  border: 1px solid #ffffff !important;
+  color: #17283d !important;
+  box-shadow: 0 8px 22px rgba(70,88,110,.18) !important;
 }
 
 .wb-dashboard.wb-theme-platinum .wb-summary-label,
@@ -2902,26 +2910,27 @@ html[data-theme="dark"] .bottom-nav {
 .wb-dashboard.wb-theme-platinum .wb-meta-value,
 .wb-dashboard.wb-theme-platinum .wb-support-title,
 .wb-dashboard.wb-theme-platinum .wb-support-text {
-  color: #f1f4f7 !important;
+  color: #17283d !important;
 }
 
 .wb-dashboard.wb-theme-platinum .wb-summary-icon,
-.wb-dashboard.wb-theme-platinum .wb-service-icon {
-  color: #d5dde6 !important;
-}
-
-.wb-dashboard.wb-theme-platinum .wb-view-all,
-.wb-dashboard.wb-theme-platinum .wb-head-button {
-  color: #e0e6ed !important;
+.wb-dashboard.wb-theme-platinum .wb-service-icon,
+.wb-dashboard.wb-theme-platinum .wb-view-all {
+  color: #647d99 !important;
 }
 
 .wb-dashboard.wb-theme-platinum .wb-transaction {
-  border-color: rgba(205,216,228,.18) !important;
+  border-color: #bdc9d6 !important;
+}
+
+.wb-dashboard.wb-theme-platinum .wb-head-button {
+  color: #263d56 !important;
 }
 
 .wb-dashboard.wb-theme-platinum .wb-support-button {
-  background: linear-gradient(120deg, #aeb9c5, #e0e6ed) !important;
-  color: #17212b !important;
+  background: linear-gradient(120deg, #8394a8, #e8edf3) !important;
+  color: #17283d !important;
+  border: 1px solid #ffffff !important;
 }
 
 /* GOLD DASHBOARD */
