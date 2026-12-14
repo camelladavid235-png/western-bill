@@ -917,6 +917,7 @@ async function reviewBitcoinPayment(
     { name: "Customers", icon: "👥", color: "#5ca7ed" },
     { name: "Transfers", icon: "💸", color: "#62c5a0" },
     { name: "Bitcoin Payments", icon: "₿", color: "#f2a900" },
+     { name: "Account Upgrades", icon: "⭐", color: "#e4c47e" },
     { name: "Transactions", icon: "🧾", color: "#b49af0" },
     { name: "Credit Receipts", icon: "🧾", color: "#e4c47e" },
     { name: "Activity Log", icon: "📋", color: "#e4a16d" },
@@ -2022,6 +2023,11 @@ async function reviewBitcoinPayment(
           <GiftCardAdmin />
         </section>
       )}
+{activeSection === "Account Upgrades" && (
+  <section>
+    <AccountUpgradeAdmin />
+  </section>
+)}
 {activeSection === "Card Management" && (
   <section>
     <h2 style={sectionTitle}>Card Management</h2>
