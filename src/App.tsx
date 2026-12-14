@@ -396,7 +396,7 @@ async function loadData() {
   // CUSTOMER APP
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell wb-app-theme-${String(profile?.account_tier || "STANDARD").toLowerCase()}`}>
 
       <header className="app-header">
         <div>
