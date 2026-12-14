@@ -6,6 +6,8 @@ import { formatCurrency } from "./currency";
 type Props = {
   user: any;
   profile: any;
+  exchangeRates: Record<string, number> | null;
+  onPayBitcoin: (applicationId: string, feeUsd: number) => void;
 };
 
 type Application = {
@@ -259,35 +261,10 @@ export default function Cards({ user, profile }: Props) {
     setLoading(false);
   }
 
-  async function payWithBitcoin(application: Application) {
-    setLoading(true);
-    setMessage("");
-
-    const { data: existing } = await supabase
-      .from("card_bitcoin_payments")
-      .select("id")
-      .eq("application_id", application.id)
-      .maybeSingle();
-
-    if (existing) {
-      setMessage("Your Bitcoin payment request already exists. Continue to the Bitcoin page to submit your TXID.");
-    } else {
-      const { error } = await supabase
-        .from("card_bitcoin_payments")
-        .insert({
-          application_id: application.id,
-          customer_id: user.id,
-          fee_amount_usd: application.fee_amount_usd,
-          currency: profile?.country || "USD",
-          status: "pending"
-        });
-
-      if (error) {
-        setMessage(error.message);
-        setLoading(false);
-        return;
-      }
-    }
+  function payWithBitcoin(application: Application) {
+  setMessage("");
+  onPayBitcoin(application.id, application.fee_amount_usd);
+}
 
     setLoading(false);
     window.dispatchEvent(
