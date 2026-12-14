@@ -2854,6 +2854,136 @@ html[data-theme="dark"] .bottom-nav {
   border: 1px solid rgba(255,255,255,.45) !important;
   box-shadow: 0 13px 28px rgba(70,81,95,.25) !important;
 }
+/* WESTERN BILL FULL PREMIUM MEMBERSHIP THEMES */
+
+/* PLATINUM DASHBOARD */
+.wb-dashboard.wb-theme-platinum {
+  background: linear-gradient(145deg, #111820, #26313d, #111820) !important;
+  color: #f1f4f7 !important;
+  border-radius: 18px;
+  padding: 16px !important;
+}
+
+.wb-dashboard.wb-theme-platinum .wb-head,
+.wb-dashboard.wb-theme-platinum .wb-welcome,
+.wb-dashboard.wb-theme-platinum .wb-section-heading,
+.wb-dashboard.wb-theme-platinum .wb-welcome h2,
+.wb-dashboard.wb-theme-platinum .wb-section-note {
+  color: #e8edf2 !important;
+}
+
+.wb-dashboard.wb-theme-platinum .wb-brand-name {
+  color: #f1f4f7 !important;
+}
+
+.wb-dashboard.wb-theme-platinum .wb-brand-sub,
+.wb-dashboard.wb-theme-platinum .wb-welcome p,
+.wb-dashboard.wb-theme-platinum .wb-eyebrow,
+.wb-dashboard.wb-theme-platinum .wb-meta-label,
+.wb-dashboard.wb-theme-platinum .wb-transaction-date {
+  color: #aeb9c5 !important;
+}
+
+.wb-dashboard.wb-theme-platinum .wb-summary-card,
+.wb-dashboard.wb-theme-platinum .wb-service,
+.wb-dashboard.wb-theme-platinum .wb-transaction-box,
+.wb-dashboard.wb-theme-platinum .wb-support-card {
+  background: linear-gradient(145deg, #283441, #1a242e) !important;
+  border: 1px solid rgba(205, 216, 228, .28) !important;
+  color: #f1f4f7 !important;
+  box-shadow: 0 8px 22px rgba(0,0,0,.22) !important;
+}
+
+.wb-dashboard.wb-theme-platinum .wb-summary-label,
+.wb-dashboard.wb-theme-platinum .wb-summary-value,
+.wb-dashboard.wb-theme-platinum .wb-service-label,
+.wb-dashboard.wb-theme-platinum .wb-transaction-title,
+.wb-dashboard.wb-theme-platinum .wb-transaction-amount,
+.wb-dashboard.wb-theme-platinum .wb-meta-value,
+.wb-dashboard.wb-theme-platinum .wb-support-title,
+.wb-dashboard.wb-theme-platinum .wb-support-text {
+  color: #f1f4f7 !important;
+}
+
+.wb-dashboard.wb-theme-platinum .wb-summary-icon,
+.wb-dashboard.wb-theme-platinum .wb-service-icon {
+  color: #d5dde6 !important;
+}
+
+.wb-dashboard.wb-theme-platinum .wb-view-all,
+.wb-dashboard.wb-theme-platinum .wb-head-button {
+  color: #e0e6ed !important;
+}
+
+.wb-dashboard.wb-theme-platinum .wb-transaction {
+  border-color: rgba(205,216,228,.18) !important;
+}
+
+.wb-dashboard.wb-theme-platinum .wb-support-button {
+  background: linear-gradient(120deg, #aeb9c5, #e0e6ed) !important;
+  color: #17212b !important;
+}
+
+/* GOLD DASHBOARD */
+.wb-dashboard.wb-theme-gold {
+  background: linear-gradient(145deg, #17130d, #302719, #17130d) !important;
+  color: #fff6df !important;
+  border-radius: 18px;
+  padding: 16px !important;
+}
+
+.wb-dashboard.wb-theme-gold .wb-head,
+.wb-dashboard.wb-theme-gold .wb-welcome,
+.wb-dashboard.wb-theme-gold .wb-section-heading,
+.wb-dashboard.wb-theme-gold .wb-welcome h2 {
+  color: #fff0c2 !important;
+}
+
+.wb-dashboard.wb-theme-gold .wb-brand-name,
+.wb-dashboard.wb-theme-gold .wb-summary-label,
+.wb-dashboard.wb-theme-gold .wb-summary-value,
+.wb-dashboard.wb-theme-gold .wb-service-label,
+.wb-dashboard.wb-theme-gold .wb-transaction-title,
+.wb-dashboard.wb-theme-gold .wb-transaction-amount,
+.wb-dashboard.wb-theme-gold .wb-meta-value,
+.wb-dashboard.wb-theme-gold .wb-support-title,
+.wb-dashboard.wb-theme-gold .wb-support-text {
+  color: #fff4d6 !important;
+}
+
+.wb-dashboard.wb-theme-gold .wb-brand-sub,
+.wb-dashboard.wb-theme-gold .wb-welcome p,
+.wb-dashboard.wb-theme-gold .wb-eyebrow,
+.wb-dashboard.wb-theme-gold .wb-meta-label,
+.wb-dashboard.wb-theme-gold .wb-transaction-date,
+.wb-dashboard.wb-theme-gold .wb-section-note {
+  color: #d6bd88 !important;
+}
+
+.wb-dashboard.wb-theme-gold .wb-summary-card,
+.wb-dashboard.wb-theme-gold .wb-service,
+.wb-dashboard.wb-theme-gold .wb-transaction-box,
+.wb-dashboard.wb-theme-gold .wb-support-card {
+  background: linear-gradient(145deg, #382d1b, #211b12) !important;
+  border: 1px solid rgba(211,174,99,.35) !important;
+  color: #fff4d6 !important;
+  box-shadow: 0 8px 22px rgba(0,0,0,.25) !important;
+}
+
+.wb-dashboard.wb-theme-gold .wb-summary-icon,
+.wb-dashboard.wb-theme-gold .wb-service-icon,
+.wb-dashboard.wb-theme-gold .wb-view-all {
+  color: #e5c477 !important;
+}
+
+.wb-dashboard.wb-theme-gold .wb-transaction {
+  border-color: rgba(211,174,99,.2) !important;
+}
+
+.wb-dashboard.wb-theme-gold .wb-support-button {
+  background: linear-gradient(120deg, #a77b2c, #e4c477) !important;
+  color: #21180b !important;
+}
 
 
 
