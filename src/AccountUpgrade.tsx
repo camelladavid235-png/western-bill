@@ -646,19 +646,35 @@ if (alreadyUpgraded) {
         </>
       )}
 
-      {alreadyUpgraded && (
+            {alreadyUpgraded && (
         <div style={{
-          ...card,
-          border: "2px solid #d8b56c",
-          textAlign: "center"
+          background: currentTier === "PLATINUM"
+            ? "linear-gradient(135deg,#343b48,#77818f,#d4d9df)"
+            : "linear-gradient(135deg,#62420f,#b88932,#e6ca83)",
+          color: "#fff",
+          borderRadius: 20,
+          padding: 28,
+          textAlign: "center",
+          boxShadow: "0 12px 28px rgba(0,0,0,0.18)",
+          marginBottom: 22
         }}>
-          <h3>Membership Already Upgraded</h3>
-          <p style={{ fontSize: 18, fontWeight: 700 }}>
+          <div style={{ fontSize: 38 }}>
+            {currentTier === "PLATINUM" ? "💎" : "👑"}
+          </div>
+          <h2 style={{ letterSpacing: 2 }}>WESTERN BILL</h2>
+          <h1 style={{ fontSize: 27, letterSpacing: 2 }}>
             {currentTier} MEMBER
+          </h1>
+          <p style={{ fontWeight: 600 }}>
+            PREMIUM PERSONAL BANKING
           </p>
-          <p>
-            Your account already has an upgraded membership.
-            You cannot submit another upgrade application.
+          <p style={{
+            border: "1px solid rgba(255,255,255,0.5)",
+            borderRadius: 30,
+            padding: 10,
+            display: "inline-block"
+          }}>
+            ✓ ACTIVE MEMBERSHIP
           </p>
         </div>
       )}
