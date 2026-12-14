@@ -525,6 +525,14 @@ async function loadData() {
 {page === "Bitcoin" && (
   <Bitcoin country={profile?.country || "Nigeria"} />
 )}
+{/* ACCOUNT UPGRADE */}
+{page === "Account Upgrade" && (
+  <AccountUpgrade
+    user={user}
+    profile={profile}
+    country={profile?.country || "Nigeria"}
+  />
+)}
 
         {/* SETTINGS */}
 
