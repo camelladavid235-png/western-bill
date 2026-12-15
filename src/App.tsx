@@ -548,15 +548,20 @@ async function loadData() {
         {/* TRANSACTION HISTORY */}
 
         {page === "Transactions" && (
-          <History
-            transactions={transactions}
-            externalRequests={externalRequests}
-            language={language}
-            country={profile?.country}
-            exchangeRates={exchangeRates}
-            onNavigate={setPage}
-          />
-        )}
+  <History
+    transactions={transactions}
+    externalRequests={externalRequests}
+    giftCardRequests={giftCardRequests}
+    bitcoinRequests={bitcoinRequests}
+    cardApplications={cardApplications}
+    cardBitcoinPayments={cardBitcoinPayments}
+    upgradePayments={upgradePayments}
+    language={language}
+    country={profile?.country}
+    exchangeRates={exchangeRates}
+    onNavigate={setPage}
+  />
+)}
 
         {/* SUPPORT */}
 
