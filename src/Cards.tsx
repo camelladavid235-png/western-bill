@@ -266,21 +266,9 @@ export default function Cards({
     setLoading(false);
   }
 
-  function payWithBitcoin(application: Application) {
-  setMessage("");
-  onPayBitcoin(application.id, application.fee_amount_usd);
-}
-
-    setLoading(false);
-    window.dispatchEvent(
-      new CustomEvent("western-bill-card-bitcoin", {
-        detail: {
-          applicationId: application.id,
-          feeAmountUSD: application.fee_amount_usd
-        }
-      })
-    );
-    setMessage("Open the Bitcoin page from the next step to complete payment.");
+    function payWithBitcoin(application: Application) {
+    setMessage("");
+    onPayBitcoin(application.id, application.fee_amount_usd);
   }
 
   const translations: Record<string, Record<string, string>> = {
