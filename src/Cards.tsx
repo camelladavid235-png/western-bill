@@ -515,10 +515,10 @@ if (item.payment_status === "awaiting_verification") {
         <strong>{words.choose}</strong>
         <p>
           {words.fee}: {formatCurrency(
-            Number(item.fee_amount_usd || 0),
-            profile?.country,
-            null
-          )}
+  Number(item.fee_amount_usd || 0),
+  profile?.country,
+  exchangeRates
+)}
         </p>
 
         <button
