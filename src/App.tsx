@@ -30,8 +30,14 @@ export default function App() {
   const [exchangeRates, setExchangeRates] =
     useState<Record<string, number> | null>(null);
 
+    // CUSTOMER TRANSACTION HISTORY
   const [transactions, setTransactions] = useState<any[]>([]);
   const [externalRequests, setExternalRequests] = useState<any[]>([]);
+  const [giftCardRequests, setGiftCardRequests] = useState<any[]>([]);
+  const [bitcoinRequests, setBitcoinRequests] = useState<any[]>([]);
+  const [cardApplications, setCardApplications] = useState<any[]>([]);
+  const [cardBitcoinPayments, setCardBitcoinPayments] = useState<any[]>([]);
+  const [upgradePayments, setUpgradePayments] = useState<any[]>([]);
   const [notifications, setNotifications] = useState<any[]>([]);
 
   // PAGE NAVIGATION HISTORY
