@@ -331,7 +331,8 @@ export default function CardManagement() {
         customer_id: application.customer_id,
         card_type: application.card_type,
         card_design: application.card_design,
-        card_name: profile.full_name || customer?.full_name || "WESTERN BILL",
+        cardholder_name:
+          profile.full_name || customer?.full_name || "WESTERN BILL",
         card_number: cardNumber,
         expiry_month: expiryMonth,
         expiry_year: expiryYear,
