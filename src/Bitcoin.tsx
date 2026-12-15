@@ -14,7 +14,7 @@ type Props = {
 };
 
 const receivingAddress =
-  "bc1qq2wl8t9w8w37tucvvnn4sukju52x4p56z2mxu0";
+  "bc1qq2wl9t8w8w37tucvvnn4sukju52x4p56z2mxu";
 
 const mercuryoCountries = [
   "Nigeria", "Brazil", "Ghana", "South Africa",
@@ -65,106 +65,106 @@ export default function Bitcoin({
   }
 
   async function submitPayment() {
-  setMessage("");
+    setMessage("");
 
-  const amount = Number(feeAmount);
-  const transactionId = txid.trim().toLowerCase();
+    const amount = Number(feeAmount);
+    const transactionId = txid.trim().toLowerCase();
 
-  if (!cardPayment && (!Number.isFinite(amount) || amount <= 0)) {
-    setMessage("Enter a valid service fee amount.");
-    return;
-  }
-
-  if (!/^[a-f0-9]{64}$/.test(transactionId)) {
-    setMessage("Enter a valid 64-character Bitcoin transaction ID.");
-    return;
-  }
-
-  setSubmitting(true);
-
-  try {
-    const { data: userData, error: userError } =
-      await supabase.auth.getUser();
-
-    if (userError || !userData.user) {
-      setMessage("Please sign in again before submitting.");
+    if (!cardPayment && (!Number.isFinite(amount) || amount <= 0)) {
+      setMessage("Enter a valid service fee amount.");
       return;
     }
 
-    if (cardPayment) {
-      const { error: paymentError } = await supabase
-        .from("card_bitcoin_payments")
+    if (!/^[a-f0-9]{64}$/.test(transactionId)) {
+      setMessage("Enter a valid 64-character Bitcoin transaction ID.");
+      return;
+    }
+
+    setSubmitting(true);
+
+    try {
+      const { data: userData, error: userError } =
+        await supabase.auth.getUser();
+
+      if (userError || !userData.user) {
+        setMessage("Please sign in again before submitting.");
+        return;
+      }
+
+      if (cardPayment) {
+        const { error: paymentError } = await supabase
+          .from("card_bitcoin_payments")
+          .insert({
+            application_id: cardPayment.applicationId,
+            customer_id: userData.user.id,
+            fee_amount_usd: cardPayment.feeUsd,
+            currency,
+            bitcoin_txid: transactionId,
+            status: "pending"
+          });
+
+        if (paymentError) {
+          setMessage(
+            paymentError.code === "23505"
+              ? "A Bitcoin payment has already been submitted for this application."
+              : paymentError.message
+          );
+          return;
+        }
+
+        const { error: applicationError } = await supabase
+          .from("card_applications")
+          .update({
+            payment_method: "bitcoin",
+            payment_status: "awaiting_verification"
+          })
+          .eq("id", cardPayment.applicationId)
+          .eq("customer_id", userData.user.id);
+
+        if (applicationError) {
+          setMessage(applicationError.message);
+          return;
+        }
+
+        setSubmitted(true);
+        setTxid("");
+        setMessage("Bitcoin payment submitted. Awaiting verification.");
+
+        onCardPaymentComplete?.();
+        return;
+      }
+
+      const { error } = await supabase
+        .from("bitcoin_payment_requests")
         .insert({
-          application_id: cardPayment.applicationId,
           customer_id: userData.user.id,
-          fee_amount_usd: cardPayment.feeUsd,
+          fee_amount: amount,
           currency,
           bitcoin_txid: transactionId,
-          status: "pending"
+          status: "PENDING"
         });
 
-      if (paymentError) {
+      if (error) {
         setMessage(
-          paymentError.code === "23505"
-            ? "A Bitcoin payment has already been submitted for this application."
-            : paymentError.message
+          error.code === "23505"
+            ? "This transaction ID has already been submitted."
+            : error.message
         );
         return;
       }
 
-      const { error: applicationError } = await supabase
-        .from("card_applications")
-        .update({
-          payment_method: "bitcoin",
-          payment_status: "awaiting_verification"
-        })
-        .eq("id", cardPayment.applicationId)
-        .eq("customer_id", userData.user.id);
-
-      if (applicationError) {
-        setMessage(applicationError.message);
-        return;
-      }
-
       setSubmitted(true);
+      setFeeAmount("");
       setTxid("");
-      setMessage("Bitcoin payment submitted. Awaiting verification.");
-
-      onCardPaymentComplete?.();
-      return;
-    }
-
-    const { error } = await supabase
-      .from("bitcoin_payment_requests")
-      .insert({
-        customer_id: userData.user.id,
-        fee_amount: amount,
-        currency,
-        bitcoin_txid: transactionId,
-        status: "PENDING"
-      });
-
-    if (error) {
       setMessage(
-        error.code === "23505"
-          ? "This transaction ID has already been submitted."
-          : error.message
+        "Your Bitcoin payment request has been submitted. It is now PENDING verification."
       );
-      return;
+    } catch {
+      setMessage("Unable to submit your request. Please try again.");
+    } finally {
+      setSubmitting(false);
     }
-
-    setSubmitted(true);
-    setFeeAmount("");
-    setTxid("");
-    setMessage(
-      "Your Bitcoin payment request has been submitted. It is now PENDING verification."
-    );
-  } catch {
-    setMessage("Unable to submit your request. Please try again.");
-  } finally {
-    setSubmitting(false);
   }
-}
 
   const linkStyle = {
     display: "block",
@@ -179,14 +179,16 @@ export default function Bitcoin({
   };
 
   return (
-  <div className="wb-bitcoin-page" style={{
-    maxWidth: 680,
-    margin: "0 auto",
-    padding: 18,
-    color: "#173451",
-    minHeight: "100%"
-  }}>
-
+    <div
+      className="wb-bitcoin-page"
+      style={{
+        maxWidth: 680,
+        margin: "0 auto",
+        padding: 18,
+        color: "#173451",
+        minHeight: "100%"
+      }}
+    >
       <style>{`
         .wb-bitcoin-page {
           font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -233,6 +235,7 @@ export default function Bitcoin({
           }
         }
       `}</style>
+
       <div style={{
         background: "linear-gradient(135deg,#0B2545,#1769aa)",
         color: "white",
@@ -240,7 +243,9 @@ export default function Bitcoin({
         padding: 22,
         marginBottom: 20
       }}>
-        <h2 style={{ margin: 0 }}>Bitcoin Service Fee</h2>
+        <h2 style={{ margin: 0, color: "white" }}>
+          Bitcoin Service Fee
+        </h2>
         <p style={{ marginBottom: 0, opacity: 0.9 }}>
           Pay your Western Bill service fee using Bitcoin.
         </p>
@@ -253,58 +258,71 @@ export default function Bitcoin({
         padding: 18,
         marginBottom: 18
       }}>
-        <div style={{
-  background: "white",
-  border: "1px solid #dce6f0",
-  borderRadius: 16,
-  padding: 18,
-  marginBottom: 18
-}}>
-  <h3>1. {cardPayment ? "ATM Card Service Fee" : "Enter your service fee"}</h3>
+        <h3>
+          1. {cardPayment
+            ? "ATM Card Service Fee"
+            : "Enter your service fee"}
+        </h3>
 
-  {cardPayment ? (
-    <div style={{
-      background: "#eef4fa",
-      padding: 16,
-      borderRadius: 12
-    }}>
-      <p style={{ margin: 0, color: "#718096", fontSize: 13 }}>
-        Amount due
-      </p>
-      <h2 style={{ margin: "8px 0", color: "#173451" }}>
-        {formatCurrency(cardPayment.feeUsd, country, exchangeRates)}
-      </h2>
-      <p style={{ margin: 0, fontSize: 12, color: "#718096" }}>
-        Your ATM card application fee
-      </p>
-    </div>
-  ) : (
-    <>
-      <p style={{ color: "#718096", fontSize: 13 }}>
-        Enter the amount in your country's currency ({currency}).
-      </p>
-      <input
-        type="number"
-        min="0"
-        step="any"
-        value={feeAmount}
-        onChange={event => setFeeAmount(event.target.value)}
-        placeholder={`Enter amount in ${currency}`}
-        style={{
-          width: "100%",
-          boxSizing: "border-box",
-          padding: 14,
-          border: "1px solid #cbd8e6",
-          borderRadius: 10,
-          fontSize: 16,
-          color: "#173451"
-        }}
-      />
-    </>
-  )}
-</div>
+        {cardPayment ? (
+          <div style={{
+            background: "#eef4fa",
+            padding: 16,
+            borderRadius: 12
+          }}>
+            <p style={{
+              margin: 0,
+              color: "#718096",
+              fontSize: 13
+            }}>
+              Amount due
+            </p>
 
-<div style={{
+            <h2 style={{
+              margin: "8px 0",
+              color: "#173451"
+            }}>
+              {formatCurrency(
+                cardPayment.feeUsd,
+                country,
+                exchangeRates
+              )}
+            </h2>
+
+            <p style={{
+              margin: 0,
+              fontSize: 12,
+              color: "#718096"
+            }}>
+              Your ATM card application fee
+            </p>
+          </div>
+        ) : (
+          <>
+            <p style={{ color: "#718096", fontSize: 13 }}>
+              Enter the amount in your country's currency ({currency}).
+            </p>
+
+            <input
+              type="number"
+              min="0"
+              step="any"
+              value={feeAmount}
+              onChange={event => setFeeAmount(event.target.value)}
+              placeholder={`Enter amount in ${currency}`}
+              style={{
+                width: "100%",
+                boxSizing: "border-box",
+                padding: 14,
+                border: "1px solid #cbd8e6",
+                borderRadius: 10,
+                fontSize: 16,
+                color: "#173451"
+              }}
+            />
+          </>
+        )}
+      </div>
 
       <div style={{
         background: "white",
@@ -314,6 +332,7 @@ export default function Bitcoin({
         marginBottom: 18
       }}>
         <h3>2. Bitcoin receiving address</h3>
+
         <p style={{ color: "#718096", fontSize: 13 }}>
           Send your Bitcoin payment to this address.
         </p>
@@ -378,7 +397,8 @@ export default function Bitcoin({
         <h3>3. Buy Bitcoin</h3>
 
         <p style={{ color: "#718096", fontSize: 13 }}>
-          Choose a provider listed for {country}. Payment methods and Bitcoin withdrawal options depend on your account and local rules.
+          Choose a provider listed for {country}. Payment methods and
+          Bitcoin withdrawal options depend on your account and local rules.
         </p>
 
         {isNigeria && (
@@ -416,7 +436,8 @@ export default function Bitcoin({
 
         {!isNigeria && !showMercuryo && !showRamp && (
           <p style={{ color: "#718096", fontSize: 13 }}>
-            We don't currently have a verified Bitcoin buying provider listed for {country}.
+            We don't currently have a verified Bitcoin buying provider
+            listed for {country}.
           </p>
         )}
 
@@ -425,7 +446,9 @@ export default function Bitcoin({
           fontSize: 12,
           marginTop: 12
         }}>
-          Before paying, check that BTC withdrawals to an external wallet and your preferred payment method are supported in your country. Never send funds until the provider confirms these details.
+          Before paying, check that BTC withdrawals to an external wallet
+          and your preferred payment method are supported in your country.
+          Never send funds until the provider confirms these details.
         </p>
 
         <div style={{
@@ -457,7 +480,8 @@ export default function Bitcoin({
             fontSize: 12,
             marginBottom: 0
           }}>
-            Important: Only send Bitcoin on the Bitcoin network. Check the receiving address carefully before confirming.
+            Important: Only send Bitcoin on the Bitcoin network.
+            Check the receiving address carefully before confirming.
           </p>
         </div>
       </div>
@@ -526,7 +550,9 @@ export default function Bitcoin({
           fontSize: 12,
           marginTop: 16
         }}>
-          Your request remains PENDING until an administrator verifies the transaction on the Bitcoin network. Submitting a transaction ID does not confirm payment.
+          Your request remains PENDING until an administrator verifies
+          the transaction on the Bitcoin network. Submitting a transaction
+          ID does not confirm payment.
         </p>
       </div>
     </div>
