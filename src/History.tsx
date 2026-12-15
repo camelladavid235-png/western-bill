@@ -6,6 +6,11 @@ import { formatCurrency } from "./currency";
 type Props = {
   transactions: any[];
   externalRequests: any[];
+  giftCardRequests: any[];
+  bitcoinRequests: any[];
+  cardApplications: any[];
+  cardBitcoinPayments: any[];
+  upgradePayments: any[];
   language: string;
   country?: string;
   exchangeRates: Record<string, number> | null;
@@ -15,6 +20,11 @@ type Props = {
 export default function History({
   transactions,
   externalRequests,
+  giftCardRequests,
+  bitcoinRequests,
+  cardApplications,
+  cardBitcoinPayments,
+  upgradePayments,
   language,
   country,
   exchangeRates,
