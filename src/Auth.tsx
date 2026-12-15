@@ -439,9 +439,8 @@ export default function Auth() {
           </div>
 
           <p className="auth-disclaimer">
-            Western Bill is a demonstration app. No real-money
-            banking or transfers are provided.
-          </p>
+  Your account, your transactions, your financial experience.
+</p>
         </section>
 
       </div>
