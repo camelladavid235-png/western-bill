@@ -480,21 +480,31 @@ export default function Cards({
     if (item.status !== "pending") return null;
 
     if (item.payment_status === "paid") {
-      return (
-        <div style={noticeStyle}>
-          <strong>{words.paid}</strong>
-          <p>
-            {words.transaction}: {item.payment_transaction_id || "—"}
-          </p>
-          <p>Your application is awaiting approval.</p>
-        </div>
-      );
-    }
+  return (
+    <div style={noticeStyle}>
+      <strong>{words.paid}</strong>
+      {item.payment_method === "bitcoin" && bitcoinPayment?.bitcoin_txid ? (
+        <p style={{ overflowWrap: "anywhere" }}>
+          Bitcoin TXID: {bitcoinPayment.bitcoin_txid}
+        </p>
+      ) : (
+        <p>
+          {words.transaction}: {item.payment_transaction_id || "—"}
+        </p>
+      )}
+      <p>Your application is awaiting approval.</p>
+    </div>
+  );
+}
+
 if (item.payment_status === "awaiting_verification") {
   return (
     <div style={noticeStyle}>
       <strong>Bitcoin Payment Submitted</strong>
       <p>Your Bitcoin transaction is awaiting admin verification.</p>
+      <p style={{ overflowWrap: "anywhere" }}>
+        Bitcoin TXID: {bitcoinPayment?.bitcoin_txid || "—"}
+      </p>
     </div>
   );
 }
