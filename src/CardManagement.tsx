@@ -443,7 +443,12 @@ export default function CardManagement() {
   }
 
   return (
-    <div style={{ padding: 20, maxWidth: 1100, margin: "0 auto" }}>
+    <div style={{
+  padding: 20,
+  maxWidth: 1100,
+  margin: "0 auto",
+  color: "#0f172a"
+}}>
       <h2>ATM Card Management</h2>
       <p style={{ color: "#64748b" }}>
         Manage card fees, customer access, applications and Bitcoin payments.
