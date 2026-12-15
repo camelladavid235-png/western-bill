@@ -89,9 +89,9 @@ export default function AdminApp() {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [requests, setRequests] = useState<Request[]>([]);
   const [bitcoinPayments, setBitcoinPayments] = useState<BitcoinPayment[]>([]);
-const [bitcoinConfirmations, setBitcoinConfirmations] = useState<
-  Record<string, string>
->({});
+  const [bitcoinConfirmations, setBitcoinConfirmations] = useState<
+    Record<string, string>
+  >({});
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [activities, setActivities] = useState<any[]>([]);
   const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -119,8 +119,8 @@ const [bitcoinConfirmations, setBitcoinConfirmations] = useState<
   const [statusFilter, setStatusFilter] = useState("All");
   const [selectedCustomer, setSelectedCustomer] =
     useState<Customer | null>(null);
-   const [selectedReceipt, setSelectedReceipt] =
-  useState<Transaction | null>(null);
+  const [selectedReceipt, setSelectedReceipt] =
+    useState<Transaction | null>(null);
   const [messageSubject, setMessageSubject] = useState("");
   const [messageBody, setMessageBody] = useState("");
   const [sendingMessage, setSendingMessage] = useState(false);
@@ -216,7 +216,6 @@ const [bitcoinConfirmations, setBitcoinConfirmations] = useState<
 
     if (data) setTransactions(data as Transaction[]);
   }
-
 
   async function loadActivities() {
     const { data } = await supabase
@@ -508,6 +507,7 @@ const [bitcoinConfirmations, setBitcoinConfirmations] = useState<
     await refreshAll();
     setLoading(false);
   }
+
   async function changeStatus(customer: Customer) {
     const nextStatus =
       customer.account_status === "active" ? "suspended" : "active";
@@ -535,7 +535,6 @@ const [bitcoinConfirmations, setBitcoinConfirmations] = useState<
     setMessage("Customer account status updated.");
     loadCustomers();
   }
-
   async function creditCustomer(customer: Customer) {
     const amount = Number(credits[customer.id]);
 
@@ -557,23 +556,26 @@ const [bitcoinConfirmations, setBitcoinConfirmations] = useState<
     }
 
     const { data: receiptData, error: receiptError } = await supabase
-  .from("transactions")
-  .insert({
-    user_id: customer.id,
-    transaction_type: "credit",
-    amount,
-    description: "Credited"
-  })
-  .select("*")
-  .single();
+      .from("transactions")
+      .insert({
+        user_id: customer.id,
+        transaction_type: "credit",
+        amount,
+        description: "Credited"
+      })
+      .select("*")
+      .single();
 
-if (receiptError) {
-  setError("Balance updated, but receipt creation failed: " + receiptError.message);
-  await loadCustomers();
-  return;
-}
+    if (receiptError) {
+      setError(
+        "Balance updated, but receipt creation failed: " +
+        receiptError.message
+      );
+      await loadCustomers();
+      return;
+    }
 
-setSelectedReceipt(receiptData as Transaction);
+    setSelectedReceipt(receiptData as Transaction);
 
     await notifyCustomer(
       customer.id,
@@ -673,27 +675,28 @@ setSelectedReceipt(receiptData as Transaction);
     setMessage(`Transfer request ${status.toLowerCase()}.`);
     loadRequests();
   }
-async function reviewBitcoinPayment(
-  payment: BitcoinPayment,
-  status: string
-) {
-  const { error } = await supabase
-    .from("bitcoin_payment_requests")
-    .update({ status })
-    .eq("id", payment.id);
 
-  if (error) {
-    setError(error.message);
-    return;
+  async function reviewBitcoinPayment(
+    payment: BitcoinPayment,
+    status: string
+  ) {
+    const { error } = await supabase
+      .from("bitcoin_payment_requests")
+      .update({ status })
+      .eq("id", payment.id);
+
+    if (error) {
+      setError(error.message);
+      return;
+    }
+
+    await recordActivity(
+      `${status} Bitcoin payment request ${payment.id}`
+    );
+
+    setMessage(`Bitcoin payment request ${status.toLowerCase()}.`);
+    await loadBitcoinPayments();
   }
-
-  await recordActivity(
-    `${status} Bitcoin payment request ${payment.id}`
-  );
-
-  setMessage(`Bitcoin payment request ${status.toLowerCase()}.`);
-  await loadBitcoinPayments();
-}
 
   async function logout() {
     await supabase.auth.signOut();
@@ -843,7 +846,6 @@ async function reviewBitcoinPayment(
     }).format(Number(value || 0));
   }
 
-  
   if (!admin) {
     return (
       <div style={{
@@ -917,7 +919,7 @@ async function reviewBitcoinPayment(
     { name: "Customers", icon: "👥", color: "#5ca7ed" },
     { name: "Transfers", icon: "💸", color: "#62c5a0" },
     { name: "Bitcoin Payments", icon: "₿", color: "#f2a900" },
-     { name: "Account Upgrades", icon: "⭐", color: "#e4c47e" },
+    { name: "Account Upgrades", icon: "⭐", color: "#e4c47e" },
     { name: "Transactions", icon: "🧾", color: "#b49af0" },
     { name: "Credit Receipts", icon: "🧾", color: "#e4c47e" },
     { name: "Activity Log", icon: "📋", color: "#e4a16d" },
@@ -925,10 +927,9 @@ async function reviewBitcoinPayment(
     { name: "Messages", icon: "✉️", color: "#69b8d8" },
     { name: "Support Inbox", icon: "🎧", color: "#65c7b4" },
     { name: "Gift Card Redemptions", icon: "🎁", color: "#e79bba" },
-     { name: "Card Management", icon: "💳", color: "#d8b56c" },
+    { name: "Card Management", icon: "💳", color: "#d8b56c" },
     { name: "Settings", icon: "⚙️", color: "#a9b9d3" }
   ];
-
   return (
     <div style={{
       minHeight: "100vh",
@@ -1023,7 +1024,6 @@ async function reviewBitcoinPayment(
         </div>
       )}
 
-      
       {activeSection === "Home" && (
         <section>
           <div style={{
@@ -1212,7 +1212,6 @@ async function reviewBitcoinPayment(
           </div>
         </section>
       )}
-
 
       {activeSection === "Overview" && (
         <section>
@@ -1520,73 +1519,71 @@ async function reviewBitcoinPayment(
 
           {bitcoinPayments.length === 0 ? (
             <div style={cardStyle}>No Bitcoin payment requests found.</div>
-          
-) : bitcoinPayments.map(payment => (
-  <div
-    key={payment.id}
-    style={{ ...cardStyle, marginBottom: "14px" }}
-  >
-    <h3>Bitcoin Service Fee</h3>
+          ) : bitcoinPayments.map(payment => (
+            <div
+              key={payment.id}
+              style={{ ...cardStyle, marginBottom: "14px" }}
+            >
+              <h3>Bitcoin Service Fee</h3>
 
-    <p style={mutedText}>
-      Customer: {customerById(payment.customer_id)?.email || payment.customer_id}
-    </p>
+              <p style={mutedText}>
+                Customer: {customerById(payment.customer_id)?.email || payment.customer_id}
+              </p>
 
-    <p>
-      Fee: <strong>{payment.currency} {payment.fee_amount}</strong>
-    </p>
+              <p>
+                Fee: <strong>{payment.currency} {payment.fee_amount}</strong>
+              </p>
 
-    <p style={{ overflowWrap: "anywhere" }}>
-      Transaction ID: {payment.bitcoin_txid}
-    </p>
-       
-       <p style={mutedText}>
-  Bitcoin confirmations:{" "}
-  <strong>
-    {bitcoinConfirmations[payment.id] || "Checking..."}
-  </strong>
-</p>
+              <p style={{ overflowWrap: "anywhere" }}>
+                Transaction ID: {payment.bitcoin_txid}
+              </p>
 
-    <a
-      href={`https://mempool.space/tx/${encodeURIComponent(payment.bitcoin_txid)}`}
-      target="_blank"
-      rel="noopener noreferrer"
-      style={{
-        display: "inline-block",
-        marginBottom: 14,
-        color: "#1769aa",
-        fontWeight: 700,
-        textDecoration: "underline"
-      }}
-    >
-      View on Bitcoin Explorer
-    </a>
+              <p style={mutedText}>
+                Bitcoin confirmations:{" "}
+                <strong>
+                  {bitcoinConfirmations[payment.id] || "Checking..."}
+                </strong>
+              </p>
 
-    <p>Status: <strong>{payment.status}</strong></p>
-    <p style={mutedText}>{formatDate(payment.created_at)}</p>
+              <a
+                href={`https://mempool.space/tx/${encodeURIComponent(payment.bitcoin_txid)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  display: "inline-block",
+                  marginBottom: 14,
+                  color: "#1769aa",
+                  fontWeight: 700,
+                  textDecoration: "underline"
+                }}
+              >
+                View on Bitcoin Explorer
+              </a>
 
-    {payment.status?.toUpperCase() === "PENDING" && (
-      <div>
-        <button
-          style={primaryButton}
-          onClick={() => reviewBitcoinPayment(payment, "APPROVED")}
-        >
-          Approve
-        </button>
+              <p>Status: <strong>{payment.status}</strong></p>
+              <p style={mutedText}>{formatDate(payment.created_at)}</p>
 
-        <button
-          style={dangerButton}
-          onClick={() => reviewBitcoinPayment(payment, "REJECTED")}
-        >
-          Reject
-        </button>
-      </div>
-    )}
-  </div>
-))}
+              {payment.status?.toUpperCase() === "PENDING" && (
+                <div>
+                  <button
+                    style={primaryButton}
+                    onClick={() => reviewBitcoinPayment(payment, "APPROVED")}
+                  >
+                    Approve
+                  </button>
+
+                  <button
+                    style={dangerButton}
+                    onClick={() => reviewBitcoinPayment(payment, "REJECTED")}
+                  >
+                    Reject
+                  </button>
+                </div>
+              )}
+            </div>
+          ))}
         </section>
       )}
-
 
       {activeSection === "Transactions" && (
         <section>
@@ -1626,15 +1623,16 @@ async function reviewBitcoinPayment(
               <span style={mutedText}>
                 {formatDate(transaction.created_at)}
               </span>
-{transaction.transaction_type === "credit" &&
-  transaction.description === "Credited" && (
-    <button
-      style={{ ...goldButton, marginTop: "12px" }}
-      onClick={() => setSelectedReceipt(transaction)}
-    >
-      View Receipt
-    </button>
-  )}
+
+              {transaction.transaction_type === "credit" &&
+                transaction.description === "Credited" && (
+                  <button
+                    style={{ ...goldButton, marginTop: "12px" }}
+                    onClick={() => setSelectedReceipt(transaction)}
+                  >
+                    View Receipt
+                  </button>
+                )}
             </div>
           ))}
         </section>
@@ -1757,7 +1755,6 @@ async function reviewBitcoinPayment(
           ))}
         </section>
       )}
-
       {activeSection === "Messages" && (
         <section>
           <h2 style={sectionTitle}>Send Customer Message</h2>
@@ -2023,17 +2020,19 @@ async function reviewBitcoinPayment(
           <GiftCardAdmin />
         </section>
       )}
-{activeSection === "Account Upgrades" && (
-  <section>
-    <AccountUpgradeAdmin />
-  </section>
-)}
-{activeSection === "Card Management" && (
-  <section>
-    <h2 style={sectionTitle}>Card Management</h2>
-    <CardManagement />
-  </section>
-)}
+
+      {activeSection === "Account Upgrades" && (
+        <section>
+          <AccountUpgradeAdmin />
+        </section>
+      )}
+
+      {activeSection === "Card Management" && (
+        <section>
+          <h2 style={sectionTitle}>Card Management</h2>
+          <CardManagement />
+        </section>
+      )}
 
       {activeSection === "Settings" && (
         <section>
@@ -2102,7 +2101,7 @@ async function reviewBitcoinPayment(
             </button>
           </div>
         </section>
-            )}
+      )}
 
       {selectedReceipt && (
         <div style={{
@@ -2190,3 +2189,4 @@ async function reviewBitcoinPayment(
     </div>
   );
 }
+    
