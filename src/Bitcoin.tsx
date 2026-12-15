@@ -253,29 +253,58 @@ export default function Bitcoin({
         padding: 18,
         marginBottom: 18
       }}>
-        <h3>1. Enter your service fee</h3>
-        <p style={{ color: "#718096", fontSize: 13 }}>
-          Enter the amount in your country's currency ({currency}).
-        </p>
+        <div style={{
+  background: "white",
+  border: "1px solid #dce6f0",
+  borderRadius: 16,
+  padding: 18,
+  marginBottom: 18
+}}>
+  <h3>1. {cardPayment ? "ATM Card Service Fee" : "Enter your service fee"}</h3>
 
-        <input
-          type="number"
-          min="0"
-          step="any"
-          value={feeAmount}
-          onChange={event => setFeeAmount(event.target.value)}
-          placeholder={`Enter amount in ${currency}`}
-          style={{
-            width: "100%",
-            boxSizing: "border-box",
-            padding: 14,
-            border: "1px solid #cbd8e6",
-            borderRadius: 10,
-            fontSize: 16,
-            color: "#173451"
-          }}
-        />
-      </div>
+  {cardPayment ? (
+    <div style={{
+      background: "#eef4fa",
+      padding: 16,
+      borderRadius: 12
+    }}>
+      <p style={{ margin: 0, color: "#718096", fontSize: 13 }}>
+        Amount due
+      </p>
+      <h2 style={{ margin: "8px 0", color: "#173451" }}>
+        {formatCurrency(cardPayment.feeUsd, country, exchangeRates)}
+      </h2>
+      <p style={{ margin: 0, fontSize: 12, color: "#718096" }}>
+        Your ATM card application fee
+      </p>
+    </div>
+  ) : (
+    <>
+      <p style={{ color: "#718096", fontSize: 13 }}>
+        Enter the amount in your country's currency ({currency}).
+      </p>
+      <input
+        type="number"
+        min="0"
+        step="any"
+        value={feeAmount}
+        onChange={event => setFeeAmount(event.target.value)}
+        placeholder={`Enter amount in ${currency}`}
+        style={{
+          width: "100%",
+          boxSizing: "border-box",
+          padding: 14,
+          border: "1px solid #cbd8e6",
+          borderRadius: 10,
+          fontSize: 16,
+          color: "#173451"
+        }}
+      />
+    </>
+  )}
+</div>
+
+<div style={{
 
       <div style={{
         background: "white",
