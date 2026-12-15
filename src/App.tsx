@@ -222,6 +222,11 @@ async function loadData() {
     profileResult,
     transactionResult,
     requestResult,
+    giftCardResult,
+    bitcoinResult,
+    cardApplicationResult,
+    cardBitcoinResult,
+    upgradePaymentResult,
     notificationResult
   ] = await Promise.all([
     supabase
@@ -243,6 +248,36 @@ async function loadData() {
       .order("created_at", { ascending: false }),
 
     supabase
+      .from("redemption_requests")
+      .select("*")
+      .eq("customer_id", user.id)
+      .order("created_at", { ascending: false }),
+
+    supabase
+      .from("bitcoin_payment_requests")
+      .select("*")
+      .eq("customer_id", user.id)
+      .order("created_at", { ascending: false }),
+
+    supabase
+      .from("card_applications")
+      .select("*")
+      .eq("customer_id", user.id)
+      .order("created_at", { ascending: false }),
+
+    supabase
+      .from("card_bitcoin_payments")
+      .select("*")
+      .eq("customer_id", user.id)
+      .order("created_at", { ascending: false }),
+
+    supabase
+      .from("account_upgrade_payments")
+      .select("*")
+      .eq("customer_id", user.id)
+      .order("created_at", { ascending: false }),
+
+    supabase
       .from("customer_notifications")
       .select("*")
       .eq("customer_id", user.id)
@@ -250,14 +285,43 @@ async function loadData() {
   ]);
 
   if (profileResult.data) {
-  console.log("WESTERN BILL ACCOUNT TIER:", profileResult.data.account_tier);
-  setProfile(profileResult.data);
-} else {
-  setProfile(null);
-}
+    console.log(
+      "WESTERN BILL ACCOUNT TIER:",
+      profileResult.data.account_tier
+    );
+    setProfile(profileResult.data);
+  } else {
+    setProfile(null);
+  }
+
   setTransactions(transactionResult.data || []);
   setExternalRequests(requestResult.data || []);
+  setGiftCardRequests(giftCardResult.data || []);
+  setBitcoinRequests(bitcoinResult.data || []);
+  setCardApplications(cardApplicationResult.data || []);
+  setCardBitcoinPayments(cardBitcoinResult.data || []);
+  setUpgradePayments(upgradePaymentResult.data || []);
   setNotifications(notificationResult.data || []);
+
+  if (giftCardResult.error) {
+    console.error("Gift card history:", giftCardResult.error);
+  }
+
+  if (bitcoinResult.error) {
+    console.error("Bitcoin history:", bitcoinResult.error);
+  }
+
+  if (cardApplicationResult.error) {
+    console.error("Card history:", cardApplicationResult.error);
+  }
+
+  if (cardBitcoinResult.error) {
+    console.error("Card Bitcoin history:", cardBitcoinResult.error);
+  }
+
+  if (upgradePaymentResult.error) {
+    console.error("Upgrade payment history:", upgradePaymentResult.error);
+  }
 }
 
 
@@ -324,12 +388,17 @@ async function loadData() {
   useEffect(() => {
     if (user) {
       loadData();
-    } else {
-      setProfile(null);
-      setTransactions([]);
-      setExternalRequests([]);
-      setNotifications([]);
-    }
+   } else {
+  setProfile(null);
+  setTransactions([]);
+  setExternalRequests([]);
+  setGiftCardRequests([]);
+  setBitcoinRequests([]);
+  setCardApplications([]);
+  setCardBitcoinPayments([]);
+  setUpgradePayments([]);
+  setNotifications([]);
+}
   }, [user]);
 
   // PASSWORD RECOVERY
