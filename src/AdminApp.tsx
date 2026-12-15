@@ -773,66 +773,76 @@ export default function AdminApp() {
     ...weeklyActivity.map(item => item.count)
   );
 
-  const cardStyle: CSSProperties = {
-    background: "linear-gradient(145deg, #142642, #0d192d)",
-    border: "1px solid #344967",
-    borderRadius: "17px",
-    padding: "20px",
+    const cardStyle: CSSProperties = {
+    background: "linear-gradient(145deg, #172d4b 0%, #0b172a 100%)",
+    border: "1px solid rgba(212, 175, 105, 0.24)",
+    borderRadius: "20px",
+    padding: "22px",
     color: "#ffffff",
-    boxShadow: "0 8px 24px rgba(0,0,0,0.18)"
+    boxShadow: "0 12px 32px rgba(0,0,0,0.25)",
+    transition: "all 0.25s ease"
   };
 
   const buttonStyle: CSSProperties = {
-    border: "1px solid #344967",
-    borderRadius: "10px",
-    padding: "10px 14px",
-    background: "#1b2d49",
+    border: "1px solid rgba(212, 175, 105, 0.25)",
+    borderRadius: "12px",
+    padding: "11px 16px",
+    background: "linear-gradient(145deg, #203958, #142641)",
     color: "#ffffff",
     cursor: "pointer",
-    margin: "4px"
+    margin: "4px",
+    fontWeight: 600,
+    transition: "all 0.2s ease",
+    boxShadow: "0 4px 12px rgba(0,0,0,0.15)"
   };
 
   const inputStyle: CSSProperties = {
     width: "100%",
     boxSizing: "border-box",
-    padding: "12px",
-    borderRadius: "9px",
-    border: "1px solid #354967",
-    background: "#0c192d",
+    padding: "13px 14px",
+    borderRadius: "11px",
+    border: "1px solid #354c6c",
+    background: "#0a1729",
     color: "#ffffff",
-    outline: "none"
+    outline: "none",
+    fontSize: "14px"
   };
 
   const primaryButton: CSSProperties = {
     ...buttonStyle,
-    background: "linear-gradient(120deg, #1768d5, #124b9b)",
-    border: "1px solid #2878dc"
+    background: "linear-gradient(120deg, #2478df, #124b9b)",
+    border: "1px solid #3989e8",
+    boxShadow: "0 6px 18px rgba(23,104,213,0.22)"
   };
 
   const goldButton: CSSProperties = {
     ...buttonStyle,
-    background: "linear-gradient(120deg, #e1bd70, #b88b39)",
-    border: "1px solid #e1bd70",
-    color: "#101827",
-    fontWeight: 700
+    background: "linear-gradient(120deg, #f0d28d, #c09242)",
+    border: "1px solid #f0d28d",
+    color: "#142238",
+    fontWeight: 800,
+    boxShadow: "0 6px 18px rgba(216,181,108,0.18)"
   };
 
   const dangerButton: CSSProperties = {
     ...buttonStyle,
-    background: "#8f2937",
-    border: "1px solid #8f2937"
+    background: "linear-gradient(120deg, #a93646, #762331)",
+    border: "1px solid #c24b5b",
+    color: "#ffffff"
   };
 
   const mutedText: CSSProperties = {
-    color: "#9eafc8",
-    fontSize: "13px"
+    color: "#a9bad1",
+    fontSize: "13px",
+    lineHeight: 1.6
   };
 
   const sectionTitle: CSSProperties = {
-    color: "#ffffff",
-    fontSize: "22px",
-    fontWeight: 700,
-    marginBottom: "18px"
+    color: "#f0d28d",
+    fontSize: "23px",
+    fontWeight: 800,
+    letterSpacing: "0.2px",
+    marginBottom: "20px"
   };
 
   function formatDate(value: string) {
@@ -938,24 +948,32 @@ export default function AdminApp() {
       color: "#ffffff",
       fontFamily: "Arial, sans-serif"
     }}>
+      
       <header style={{
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
-        gap: "12px",
+        gap: "14px",
         flexWrap: "wrap",
-        padding: "14px 4px 20px",
-        borderBottom: "1px solid #344967",
-        marginBottom: "22px"
+        padding: "17px 18px",
+        border: "1px solid rgba(226,190,117,0.28)",
+        borderRadius: "18px",
+        background: "linear-gradient(120deg, #1b3453, #0d1b2e)",
+        marginBottom: "24px",
+        boxShadow: "0 8px 24px rgba(0,0,0,0.22)"
       }}>
         <div style={{
           display: "flex",
           alignItems: "center",
-          gap: "12px"
+          gap: "13px"
         }}>
           {activeSection !== "Home" && (
             <button
-              style={goldButton}
+              style={{
+                ...goldButton,
+                padding: "10px 14px",
+                borderRadius: "11px"
+              }}
               onClick={() => {
                 setActiveSection("Home");
                 setSelectedSupportTicket(null);
@@ -966,16 +984,37 @@ export default function AdminApp() {
             </button>
           )}
 
+          <div style={{
+            width: "43px",
+            height: "43px",
+            borderRadius: "13px",
+            display: "grid",
+            placeItems: "center",
+            background: "linear-gradient(135deg, #f0d28d, #b88739)",
+            color: "#142238",
+            fontSize: "22px",
+            fontWeight: 900,
+            boxShadow: "0 4px 12px rgba(216,181,108,0.2)"
+          }}>
+            W
+          </div>
+
           <div>
             <h2 style={{
               margin: 0,
-              color: "#e4c47e",
-              letterSpacing: "1px",
-              fontSize: "19px"
+              color: "#f0d28d",
+              letterSpacing: "1.2px",
+              fontSize: "18px",
+              fontWeight: 900
             }}>
               WESTERN BILL
             </h2>
-            <p style={{ ...mutedText, margin: "5px 0 0" }}>
+
+            <p style={{
+              ...mutedText,
+              margin: "5px 0 0",
+              fontSize: "11px"
+            }}>
               {activeSection === "Home"
                 ? "Administrator Dashboard"
                 : activeSection}
@@ -983,7 +1022,15 @@ export default function AdminApp() {
           </div>
         </div>
 
-        <button style={dangerButton} onClick={logout}>
+        <button
+          style={{
+            ...dangerButton,
+            padding: "11px 17px",
+            borderRadius: "11px",
+            fontWeight: 700
+          }}
+          onClick={logout}
+        >
           Sign Out
         </button>
       </header>
@@ -1024,72 +1071,100 @@ export default function AdminApp() {
         </div>
       )}
 
+      
       {activeSection === "Home" && (
         <section>
+          {/* PREMIUM WELCOME BANNER */}
           <div style={{
             ...cardStyle,
-            padding: "25px 22px",
-            marginBottom: "22px",
-            border: "1px solid #80683d",
-            background: "linear-gradient(120deg, #203858, #101b2e 75%)",
+            padding: "28px 24px",
+            marginBottom: "24px",
+            border: "1px solid rgba(226,190,117,0.5)",
+            background: `
+              radial-gradient(circle at 90% 10%, rgba(218,177,101,0.22), transparent 35%),
+              linear-gradient(125deg, #203d61 0%, #142943 55%, #0b1729 100%)
+            `,
             position: "relative",
-            overflow: "hidden"
+            overflow: "hidden",
+            minHeight: "175px"
           }}>
-            <p style={{
-              color: "#e4c47e",
-              fontSize: "11px",
-              letterSpacing: "2px",
-              fontWeight: 700,
-              margin: "0 0 12px"
-            }}>
-              WESTERN BILL · ADMINISTRATION
-            </p>
-
-            <h2 style={{
-              fontSize: "25px",
-              margin: "0 0 9px",
-              color: "#ffffff"
-            }}>
-              Welcome, Administrator
-            </h2>
-
-            <p style={{
-              color: "#b7c5d9",
-              fontSize: "13px",
-              margin: 0,
-              lineHeight: 1.6
-            }}>
-              Manage your banking platform from one secure dashboard.
-            </p>
-
             <div style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "9px",
-              marginTop: "20px"
-            }}>
-              <span style={{
-                background: "#d8b56c",
-                color: "#142238",
-                borderRadius: "20px",
-                padding: "7px 12px",
+              position: "absolute",
+              right: "-35px",
+              top: "-55px",
+              width: "190px",
+              height: "190px",
+              borderRadius: "50%",
+              border: "1px solid rgba(226,190,117,0.18)",
+              boxShadow: "0 0 0 22px rgba(226,190,117,0.035), 0 0 0 45px rgba(226,190,117,0.025)"
+            }} />
+
+            <div style={{ position: "relative", zIndex: 1 }}>
+              <p style={{
+                color: "#e8c982",
                 fontSize: "11px",
-                fontWeight: 700
+                letterSpacing: "2.5px",
+                fontWeight: 800,
+                margin: "0 0 14px"
               }}>
-                ADMIN PORTAL
-              </span>
-              <span style={{
-                border: "1px solid #657994",
-                color: "#d5dfed",
-                borderRadius: "20px",
-                padding: "7px 12px",
-                fontSize: "11px"
+                WESTERN BILL · ADMINISTRATION
+              </p>
+
+              <h2 style={{
+                fontSize: "27px",
+                fontWeight: 800,
+                margin: "0 0 10px",
+                color: "#ffffff"
               }}>
-                Secure Management
-              </span>
+                Welcome, Administrator
+              </h2>
+
+              <p style={{
+                color: "#bdcce0",
+                fontSize: "13px",
+                margin: 0,
+                lineHeight: 1.7,
+                maxWidth: "420px"
+              }}>
+                Your central command centre for managing customers,
+                payments and banking services.
+              </p>
+
+              <div style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: "10px",
+                marginTop: "22px"
+              }}>
+                <span style={{
+                  background: "linear-gradient(120deg, #f0d28d, #c09242)",
+                  color: "#142238",
+                  borderRadius: "30px",
+                  padding: "8px 14px",
+                  fontSize: "10px",
+                  fontWeight: 900,
+                  letterSpacing: "1px"
+                }}>
+                  ADMIN PORTAL
+                </span>
+
+                <span style={{
+                  background: "rgba(255,255,255,0.06)",
+                  border: "1px solid rgba(255,255,255,0.2)",
+                  color: "#dce7f5",
+                  borderRadius: "30px",
+                  padding: "8px 14px",
+                  fontSize: "10px",
+                  fontWeight: 700
+                }}>
+                  <span style={{ color: "#62d6a2" }}>●</span>
+                  {" "}Management Centre
+                </span>
+              </div>
             </div>
           </div>
 
+          {/* DASHBOARD STATISTICS */}
           <div style={{
             display: "grid",
             gridTemplateColumns: "repeat(auto-fit,minmax(140px,1fr))",
@@ -1098,46 +1173,61 @@ export default function AdminApp() {
           }}>
             <div style={{
               ...cardStyle,
-              padding: "17px",
+              padding: "19px",
               borderTop: "3px solid #d8b56c"
             }}>
               <p style={mutedText}>Total Customers</p>
-              <h2 style={{ color: "#e4c47e", margin: "8px 0 0" }}>
+              <h2 style={{
+                color: "#e4c47e",
+                margin: "8px 0 0",
+                fontSize: "27px"
+              }}>
                 {customers.length}
               </h2>
             </div>
 
             <div style={{
               ...cardStyle,
-              padding: "17px",
+              padding: "19px",
               borderTop: "3px solid #62c5a0"
             }}>
               <p style={mutedText}>Pending Transfers</p>
-              <h2 style={{ color: "#62c5a0", margin: "8px 0 0" }}>
+              <h2 style={{
+                color: "#62c5a0",
+                margin: "8px 0 0",
+                fontSize: "27px"
+              }}>
                 {pending}
               </h2>
             </div>
 
             <div style={{
               ...cardStyle,
-              padding: "17px",
+              padding: "19px",
               borderTop: "3px solid #69b8d8"
             }}>
               <p style={mutedText}>Support Tickets</p>
-              <h2 style={{ color: "#69b8d8", margin: "8px 0 0" }}>
+              <h2 style={{
+                color: "#69b8d8",
+                margin: "8px 0 0",
+                fontSize: "27px"
+              }}>
                 {supportTickets.length}
               </h2>
             </div>
           </div>
 
+          {/* MANAGEMENT CENTRE */}
           <div style={{ marginBottom: "15px" }}>
             <h3 style={{
               color: "#ffffff",
-              fontSize: "17px",
+              fontSize: "19px",
+              fontWeight: 800,
               margin: "0 0 6px"
             }}>
               Management Centre
             </h3>
+
             <p style={{ ...mutedText, margin: 0 }}>
               Select a service to open its management page.
             </p>
@@ -1161,8 +1251,8 @@ export default function AdminApp() {
                   minHeight: "135px",
                   padding: "17px 12px",
                   borderRadius: "17px",
-                  border: "1px solid #354967",
-                  background: "linear-gradient(145deg, #192d49, #0c192c)",
+                  border: "1px solid rgba(212,175,105,0.25)",
+                  background: "linear-gradient(145deg, #1c3453, #0c192c)",
                   color: "#ffffff",
                   cursor: "pointer",
                   display: "flex",
@@ -1171,7 +1261,8 @@ export default function AdminApp() {
                   justifyContent: "space-between",
                   gap: "13px",
                   textAlign: "left",
-                  boxShadow: "0 7px 19px rgba(0,0,0,0.2)"
+                  boxShadow: "0 9px 22px rgba(0,0,0,0.22)",
+                  transition: "all 0.2s ease"
                 }}
               >
                 <span style={{
@@ -1200,6 +1291,7 @@ export default function AdminApp() {
                   }}>
                     {item.name}
                   </strong>
+
                   <span style={{
                     color: "#d8b56c",
                     fontSize: "18px"
@@ -1213,105 +1305,299 @@ export default function AdminApp() {
         </section>
       )}
 
+
+    
       {activeSection === "Overview" && (
         <section>
-          <h2 style={sectionTitle}>Dashboard Overview</h2>
+          <div style={{
+            ...cardStyle,
+            padding: "22px",
+            marginBottom: "20px",
+            background: "linear-gradient(125deg, #203d61, #101b2e)",
+            border: "1px solid rgba(226,190,117,0.4)"
+          }}>
+            <p style={{
+              color: "#e8c982",
+              fontSize: "10px",
+              fontWeight: 800,
+              letterSpacing: "2px",
+              margin: "0 0 9px"
+            }}>
+              WESTERN BILL · PERFORMANCE
+            </p>
+            <h2 style={{
+              color: "#ffffff",
+              fontSize: "25px",
+              margin: "0 0 7px"
+            }}>
+              Dashboard Overview
+            </h2>
+            <p style={{ ...mutedText, margin: 0 }}>
+              Monitor customer accounts, transactions and transfer activity.
+            </p>
+          </div>
 
+          {/* KEY STATISTICS */}
           <div style={{
             display: "grid",
             gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))",
-            gap: "12px",
-            marginBottom: "18px"
+            gap: "13px",
+            marginBottom: "20px"
           }}>
-            <div style={cardStyle}>
+            <div style={{
+              ...cardStyle,
+              padding: "19px",
+              borderTop: "3px solid #d8b56c"
+            }}>
               <p style={mutedText}>Total Customers</p>
-              <h2>{customers.length}</h2>
+              <h2 style={{
+                color: "#e4c47e",
+                fontSize: "27px",
+                margin: "10px 0 0"
+              }}>
+                {customers.length}
+              </h2>
+              <p style={{ ...mutedText, marginBottom: 0 }}>
+                Registered accounts
+              </p>
             </div>
-            <div style={cardStyle}>
+
+            <div style={{
+              ...cardStyle,
+              padding: "19px",
+              borderTop: "3px solid #69b8d8"
+            }}>
               <p style={mutedText}>Total Demo Balances</p>
-              <h2>{formatAmount(totalBalance)}</h2>
+              <h2 style={{
+                color: "#69b8d8",
+                fontSize: "23px",
+                margin: "10px 0 0",
+                overflowWrap: "anywhere"
+              }}>
+                {formatAmount(totalBalance)}
+              </h2>
+              <p style={{ ...mutedText, marginBottom: 0 }}>
+                Combined customer balances
+              </p>
             </div>
-            <div style={cardStyle}>
+
+            <div style={{
+              ...cardStyle,
+              padding: "19px",
+              borderTop: "3px solid #e4c47e"
+            }}>
               <p style={mutedText}>Pending Transfers</p>
-              <h2>{pending}</h2>
+              <h2 style={{
+                color: "#e4c47e",
+                fontSize: "27px",
+                margin: "10px 0 0"
+              }}>
+                {pending}
+              </h2>
+              <p style={{ ...mutedText, marginBottom: 0 }}>
+                Awaiting processing
+              </p>
             </div>
-            <div style={cardStyle}>
+
+            <div style={{
+              ...cardStyle,
+              padding: "19px",
+              borderTop: "3px solid #a994e8"
+            }}>
               <p style={mutedText}>Total Transactions</p>
-              <h2>{transactions.length}</h2>
+              <h2 style={{
+                color: "#bba9f2",
+                fontSize: "27px",
+                margin: "10px 0 0"
+              }}>
+                {transactions.length}
+              </h2>
+              <p style={{ ...mutedText, marginBottom: 0 }}>
+                Recorded transactions
+              </p>
             </div>
           </div>
 
-          <div style={cardStyle}>
-            <h3>Transfer Summary</h3>
+          {/* TRANSFER SUMMARY */}
+          <div style={{
+            ...cardStyle,
+            padding: "21px",
+            marginBottom: "17px"
+          }}>
+            <h3 style={{
+              color: "#e8c982",
+              margin: "0 0 20px",
+              fontSize: "17px"
+            }}>
+              Transfer Summary
+            </h3>
+
             <div style={{
               display: "grid",
-              gridTemplateColumns: "repeat(3,1fr)",
+              gridTemplateColumns: "repeat(3,minmax(0,1fr))",
               gap: "10px"
             }}>
-              <div>
+              <div style={{
+                background: "rgba(228,196,126,0.09)",
+                border: "1px solid rgba(228,196,126,0.22)",
+                borderRadius: "13px",
+                padding: "13px 9px"
+              }}>
                 <p style={mutedText}>Pending</p>
-                <h2 style={{ color: "#e4c47e" }}>{pending}</h2>
+                <h2 style={{
+                  color: "#e4c47e",
+                  margin: "8px 0 0",
+                  fontSize: "25px"
+                }}>
+                  {pending}
+                </h2>
               </div>
-              <div>
+
+              <div style={{
+                background: "rgba(97,214,160,0.08)",
+                border: "1px solid rgba(97,214,160,0.2)",
+                borderRadius: "13px",
+                padding: "13px 9px"
+              }}>
                 <p style={mutedText}>Approved</p>
-                <h2 style={{ color: "#61d6a0" }}>{approved}</h2>
+                <h2 style={{
+                  color: "#61d6a0",
+                  margin: "8px 0 0",
+                  fontSize: "25px"
+                }}>
+                  {approved}
+                </h2>
               </div>
-              <div>
+
+              <div style={{
+                background: "rgba(255,135,147,0.08)",
+                border: "1px solid rgba(255,135,147,0.2)",
+                borderRadius: "13px",
+                padding: "13px 9px"
+              }}>
                 <p style={mutedText}>Rejected</p>
-                <h2 style={{ color: "#ff8793" }}>{rejected}</h2>
+                <h2 style={{
+                  color: "#ff8793",
+                  margin: "8px 0 0",
+                  fontSize: "25px"
+                }}>
+                  {rejected}
+                </h2>
               </div>
             </div>
           </div>
 
-          <div style={{ ...cardStyle, marginTop: "16px" }}>
-            <h3>Weekly Transaction Activity</h3>
+          {/* WEEKLY ACTIVITY */}
+          <div style={{
+            ...cardStyle,
+            padding: "21px",
+            marginBottom: "17px"
+          }}>
+            <h3 style={{
+              color: "#e8c982",
+              margin: "0 0 7px",
+              fontSize: "17px"
+            }}>
+              Weekly Transaction Activity
+            </h3>
+
+            <p style={mutedText}>
+              Transaction activity recorded throughout the week.
+            </p>
+
             {weeklyActivity.map(item => (
               <div key={item.day} style={{
                 display: "grid",
                 gridTemplateColumns: "42px 1fr 30px",
                 gap: "10px",
                 alignItems: "center",
-                margin: "12px 0"
+                margin: "15px 0"
               }}>
                 <span style={mutedText}>{item.day}</span>
+
                 <div style={{
-                  height: "9px",
+                  height: "10px",
                   borderRadius: "10px",
                   background: "#263957",
                   overflow: "hidden"
                 }}>
                   <div style={{
                     height: "100%",
-                    width: `${(item.count / maxWeeklyActivity) * 100}%`,
-                    background: "linear-gradient(90deg,#b88b39,#e4c47e)",
-                    borderRadius: "10px"
+                    width: `${maxWeeklyActivity > 0
+                      ? (item.count / maxWeeklyActivity) * 100
+                      : 0}%`,
+                    background: "linear-gradient(90deg,#b88b39,#f0d28d)",
+                    borderRadius: "10px",
+                    transition: "width 0.4s ease"
                   }} />
                 </div>
-                <strong>{item.count}</strong>
+
+                <strong style={{
+                  color: "#e8c982",
+                  textAlign: "right"
+                }}>
+                  {item.count}
+                </strong>
               </div>
             ))}
           </div>
 
-          <div style={{ ...cardStyle, marginTop: "16px" }}>
-            <h3>Recent Transactions</h3>
+          {/* RECENT TRANSACTIONS */}
+          <div style={{
+            ...cardStyle,
+            padding: "21px"
+          }}>
+            <h3 style={{
+              color: "#e8c982",
+              margin: "0 0 17px",
+              fontSize: "17px"
+            }}>
+              Recent Transactions
+            </h3>
+
             {recentTransactions.length === 0 ? (
               <p style={mutedText}>No transactions yet.</p>
             ) : recentTransactions.map(transaction => (
               <div key={transaction.id} style={{
-                padding: "12px 0",
+                padding: "14px 0",
                 borderBottom: "1px solid #344967"
               }}>
-                <strong>{transaction.description || transaction.transaction_type}</strong>
-                <p style={mutedText}>
+                <div style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "flex-start",
+                  gap: "10px",
+                  flexWrap: "wrap"
+                }}>
+                  <strong style={{
+                    color: "#ffffff",
+                    fontSize: "14px"
+                  }}>
+                    {transaction.description || transaction.transaction_type}
+                  </strong>
+
+                  <strong style={{
+                    color: "#e8c982",
+                    fontSize: "14px"
+                  }}>
+                    {formatAmount(Number(transaction.amount))}
+                  </strong>
+                </div>
+
+                <p style={{ ...mutedText, margin: "7px 0 3px" }}>
                   {customerById(transaction.user_id)?.email || transaction.user_id}
                 </p>
-                <strong>{formatAmount(Number(transaction.amount))}</strong>
-                <p style={mutedText}>{formatDate(transaction.created_at)}</p>
+
+                <p style={{ ...mutedText, margin: 0 }}>
+                  {formatDate(transaction.created_at)}
+                </p>
               </div>
             ))}
           </div>
         </section>
       )}
+
+
 
       {activeSection === "Customers" && (
         <section>
