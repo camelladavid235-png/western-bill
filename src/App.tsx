@@ -668,10 +668,11 @@ async function loadData() {
 {/* ACCOUNT UPGRADE */}
 {page === "Account Upgrade" && (
   <AccountUpgrade
-    user={user}
-    profile={profile}
-    country={profile?.country || "Nigeria"}
-  />
+  user={user}
+  profile={profile}
+  country={profile?.country || "Nigeria"}
+  language={language}
+/>
 )}
 
         {/* SETTINGS */}
