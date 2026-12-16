@@ -1,18 +1,22 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "./supabase";
+import { t } from "./translations";
 
 type Props = {
   profile: any;
+  language?: string;
   onNavigate: (page: string) => void;
   onRefresh?: () => void;
 };
 
 export default function RequestMoney({
   profile,
+  language = "English",
   onNavigate,
   onRefresh
 }: Props) {
+  const tr = (key: string) => t(language, key);
   const [accountNumber, setAccountNumber] = useState("");
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
