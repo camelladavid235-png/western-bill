@@ -319,6 +319,7 @@ const tierLabel =
     { icon: "bitcoin", label: "Buy Bitcoin", page: "Bitcoin" },
     { icon: "card", label: "Account Upgrade", page: "Account Upgrade" },
     { icon: "history", label: tr("transactions"), page: "Transactions" },
+     { icon: "bank", label: "Bank Statements", page: "Statements" },
     { icon: "gift", label: tr("giftCard"), page: "Redemption" },
     { icon: "card", label: tr("cardCentre"), page: "Cards" },
     { icon: "bell", label: tr("notifications"), page: "Notifications" },
