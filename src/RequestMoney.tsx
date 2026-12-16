@@ -240,28 +240,72 @@ export default function RequestMoney({
           {formatDate(request.created_at)}
         </small>
 
-        {isIncoming && request.status === "pending" && (
-          <button
-            onClick={() => payRequest(request.id)}
-            disabled={payingId === request.id}
-            style={{
-              width: "100%",
-              marginTop: "14px",
-              padding: "13px",
-              border: "none",
-              borderRadius: "10px",
-              background: "#d6b45c",
-              color: "#102137",
-              fontWeight: 800,
-              cursor: "pointer"
-            }}
-          >
-            {payingId === request.id ? "Processing..." : "Pay Now"}
-          </button>
+        
+        {request.status === "pending" && (
+          <div style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "9px",
+            marginTop: "14px"
+          }}>
+            {isIncoming ? (
+              <>
+                <button
+                  onClick={() => payRequest(request.id)}
+                  disabled={payingId === request.id}
+                  style={{
+                    width: "100%",
+                    padding: "13px",
+                    border: "none",
+                    borderRadius: "10px",
+                    background: "#d6b45c",
+                    color: "#102137",
+                    fontWeight: 800,
+                    cursor: "pointer"
+                  }}
+                >
+                  {payingId === request.id ? "Processing..." : "Pay Now"}
+                </button>
+
+                <button
+                  onClick={() => manageRequest(request.id, "decline")}
+                  disabled={payingId === request.id}
+                  style={{
+                    width: "100%",
+                    padding: "12px",
+                    border: "1px solid #dc5555",
+                    borderRadius: "10px",
+                    background: "#fff0f0",
+                    color: "#b42323",
+                    fontWeight: 800,
+                    cursor: "pointer"
+                  }}
+                >
+                  Decline Request
+                </button>
+              </>
+            ) : (
+              <button
+                onClick={() => manageRequest(request.id, "cancel")}
+                disabled={payingId === request.id}
+                style={{
+                  width: "100%",
+                  padding: "12px",
+                  border: "1px solid #dc5555",
+                  borderRadius: "10px",
+                  background: "#fff0f0",
+                  color: "#b42323",
+                  fontWeight: 800,
+                  cursor: "pointer"
+                }}
+              >
+                Cancel Request
+              </button>
+            )}
+          </div>
         )}
-      </div>
-    );
-  }
+
+            
 
   return (
     <div style={{
