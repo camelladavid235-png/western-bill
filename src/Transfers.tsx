@@ -6,6 +6,7 @@ import { t } from "./translations";
 
 type Props = {
   user: any;
+  externalRequests: any[];
   page: string;
   language?: string;
   onNavigate: (page: string) => void;
@@ -323,6 +324,7 @@ type ReceiptData = {
 
 export default function Transfers({
   user,
+  externalRequests,
   onNavigate,
   onRefresh,
   country = "Nigeria",
