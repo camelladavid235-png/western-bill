@@ -256,6 +256,7 @@ export default function QRPayments({
     }
   }
 
+
   async function createPaymentCard(): Promise<Blob> {
     if (!qrImage) {
       throw new Error("Your QR code is not ready yet.");
@@ -266,7 +267,10 @@ export default function QRPayments({
     canvas.height = 1100;
 
     const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("Unable to create payment card.");
+
+    if (!ctx) {
+      throw new Error("Unable to create payment card.");
+    }
 
     // Premium navy background
     ctx.fillStyle = "#071426";
@@ -277,7 +281,7 @@ export default function QRPayments({
     ctx.lineWidth = 8;
     ctx.strokeRect(35, 35, 830, 1030);
 
-    // Brand
+    // Western Bill branding
     ctx.fillStyle = "#d6b45c";
     ctx.font = "bold 48px Arial";
     ctx.textAlign = "center";
@@ -290,17 +294,24 @@ export default function QRPayments({
     // Customer name
     ctx.fillStyle = "#d6b45c";
     ctx.font = "bold 38px Arial";
-    ctx.fillText(profile?.full_name || "Western Bill Customer", 450, 295);
+    ctx.fillText(
+      profile?.full_name || "Western Bill Customer",
+      450,
+      295
+    );
 
-    // QR code
+    // Load QR image
     const qr = new Image();
     qr.src = qrImage;
 
     await new Promise<void>((resolve, reject) => {
       qr.onload = () => resolve();
-      qr.onerror = () => reject(new Error("Unable to load QR code."));
+      qr.onerror = () => reject(
+        new Error("Unable to load QR code.")
+      );
     });
 
+    // White QR background
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(270, 345, 360, 360);
     ctx.drawImage(qr, 290, 365, 320, 320);
@@ -316,12 +327,21 @@ export default function QRPayments({
 
     ctx.fillStyle = "#aebed1";
     ctx.font = "23px Arial";
-    ctx.fillText("Scan to pay this Western Bill account", 450, 945);
+    ctx.fillText(
+      "Scan to pay this Western Bill account",
+      450,
+      945
+    );
 
     return new Promise<Blob>((resolve, reject) => {
       canvas.toBlob((blob) => {
-        if (blob) resolve(blob);
-        else reject(new Error("Unable to generate payment card."));
+        if (blob) {
+          resolve(blob);
+        } else {
+          reject(
+            new Error("Unable to generate payment card.")
+          );
+        }
       }, "image/png");
     });
   }
@@ -336,101 +356,18 @@ export default function QRPayments({
       link.download = "Western-Bill-Payment-QR.png";
       link.click();
 
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (err: any) {
-      setError(err.message || "Unable to download payment card.");
-    }
-  }
-
-  async function createPaymentCard(): Promise<Blob> {
-    if (!qrImage) {
-      throw new Error("Your QR code is not ready yet.");
-    }
-
-    const canvas = document.createElement("canvas");
-    canvas.width = 900;
-    canvas.height = 1100;
-
-    const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("Unable to create payment card.");
-
-    // Premium navy background
-    ctx.fillStyle = "#071426";
-    ctx.fillRect(0, 0, 900, 1100);
-
-    // Gold border
-    ctx.strokeStyle = "#d6b45c";
-    ctx.lineWidth = 8;
-    ctx.strokeRect(35, 35, 830, 1030);
-
-    // Brand
-    ctx.fillStyle = "#d6b45c";
-    ctx.font = "bold 48px Arial";
-    ctx.textAlign = "center";
-    ctx.fillText("WESTERN BILL", 450, 135);
-
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "32px Arial";
-    ctx.fillText("MY PAYMENT QR", 450, 205);
-
-    // Customer name
-    ctx.fillStyle = "#d6b45c";
-    ctx.font = "bold 38px Arial";
-    ctx.fillText(profile?.full_name || "Western Bill Customer", 450, 295);
-
-    // QR code
-    const qr = new Image();
-    qr.src = qrImage;
-
-    await new Promise<void>((resolve, reject) => {
-      qr.onload = () => resolve();
-      qr.onerror = () => reject(new Error("Unable to load QR code."));
-    });
-
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(270, 345, 360, 360);
-    ctx.drawImage(qr, 290, 365, 320, 320);
-
-    // Account number
-    ctx.fillStyle = "#aebed1";
-    ctx.font = "26px Arial";
-    ctx.fillText("ACCOUNT NUMBER", 450, 790);
-
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 36px Arial";
-    ctx.fillText(accountNumber, 450, 850);
-
-    ctx.fillStyle = "#aebed1";
-    ctx.font = "23px Arial";
-    ctx.fillText("Scan to pay this Western Bill account", 450, 945);
-
-    return new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob((blob) => {
-        if (blob) resolve(blob);
-        else reject(new Error("Unable to generate payment card."));
-      }, "image/png");
-    });
-  }
-
-  async function downloadPaymentCard() {
-    try {
-      const blob = await createPaymentCard();
-      const url = URL.createObjectURL(blob);
-
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "Western-Bill-Payment-QR.png";
-      link.click();
-
-      URL.revokeObjectURL(url);
-    } catch (err: any) {
-      setError(err.message || "Unable to download payment card.");
+      setError(
+        err.message || "Unable to download payment card."
+      );
     }
   }
 
   async function sharePaymentCard() {
     try {
       const blob = await createPaymentCard();
+
       const file = new File(
         [blob],
         "Western-Bill-Payment-QR.png",
@@ -442,7 +379,9 @@ export default function QRPayments({
         !navigator.canShare ||
         !navigator.canShare({ files: [file] })
       ) {
-        setError("Image sharing is not supported on this device. Please download your QR card instead.");
+        setError(
+          "Image sharing is not supported on this device. Please download your QR card instead."
+        );
         return;
       }
 
@@ -453,11 +392,12 @@ export default function QRPayments({
       });
     } catch (err: any) {
       if (err.name !== "AbortError") {
-        setError(err.message || "Unable to share payment card.");
+        setError(
+          err.message || "Unable to share payment card."
+        );
       }
     }
   }
-
 
   return (
     <div style={{
