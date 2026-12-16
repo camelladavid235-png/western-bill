@@ -5,6 +5,7 @@ import { countryCurrencies, formatCurrency } from "./currency";
 
 type Props = {
   country?: string;
+  language?: string;
   exchangeRates?: Record<string, number> | null;
   cardPayment?: {
     applicationId: string;
@@ -38,12 +39,203 @@ const rampCountries = [
   "USA", "Argentina", "Uruguay"
 ];
 
+const translations: Record<string, Record<string, string>> = {
+  English: {
+    title: "Bitcoin Service Fee",
+    subtitle: "Pay your Western Bill service fee using Bitcoin.",
+    cardFee: "ATM Card Service Fee",
+    enterFee: "Enter your service fee",
+    amountDue: "Amount due",
+    cardApplicationFee: "Your ATM card application fee",
+    enterAmount: "Enter the amount in your country's currency",
+    step1: "1. ",
+    step2: "2. Bitcoin receiving address",
+    step3: "3. Buy Bitcoin",
+    step4: "4. Submit your Bitcoin transaction",
+    sendAddress: "Send your Bitcoin payment to this address.",
+    copyAddress: "Copy Bitcoin Address",
+    copied: "Bitcoin address copied.",
+    copyManually: "Please copy the address manually.",
+    providerIntro: "Choose a provider listed for",
+    providerNote: "Payment methods and Bitcoin withdrawal options depend on your account and local rules.",
+    nexodius: "Continue to Nexodius",
+    mercuryo: "Continue to Mercuryo",
+    ramp: "Continue to Ramp Network",
+    noProvider: "We don't currently have a verified Bitcoin buying provider listed for",
+    providerWarning: "Before paying, check that BTC withdrawals to an external wallet and your preferred payment method are supported in your country. Never send funds until the provider confirms these details.",
+    instructions: "Payment Instructions",
+    instruction1: "Open one of the listed Bitcoin providers.",
+    instruction2: "Choose Bitcoin (BTC) and enter the amount you want to purchase.",
+    instruction3: "Choose your available payment method.",
+    instruction4: "Paste the Western Bill Bitcoin receiving address.",
+    instruction5: "Confirm the address and Bitcoin network before sending.",
+    instruction6: "After payment, return here and submit your transaction ID.",
+    important: "Important: Only send Bitcoin on the Bitcoin network. Check the receiving address carefully before confirming.",
+    submitTitle: "Submit your Bitcoin transaction",
+    submitIntro: "After sending Bitcoin, enter its transaction ID below.",
+    txPlaceholder: "Paste your 64-character transaction ID",
+    submitting: "Submitting...",
+    submit: "Submit Payment",
+    pending: "Your request remains PENDING until an administrator verifies the transaction on the Bitcoin network. Submitting a transaction ID does not confirm payment.",
+    validFee: "Enter a valid service fee amount.",
+    validTx: "Enter a valid 64-character Bitcoin transaction ID.",
+    signIn: "Please sign in again before submitting.",
+    cardDuplicate: "A Bitcoin payment has already been submitted for this application.",
+    paymentDuplicate: "This transaction ID has already been submitted.",
+    cardSubmitted: "Bitcoin payment submitted. Awaiting verification.",
+    paymentSubmitted: "Your Bitcoin payment request has been submitted. It is now PENDING verification.",
+    submitError: "Unable to submit your request. Please try again."
+  },
+  Portuguese: {
+    title: "Taxa de Serviço Bitcoin",
+    subtitle: "Pague sua taxa de serviço Western Bill usando Bitcoin.",
+    cardFee: "Taxa de Serviço do Cartão ATM",
+    enterFee: "Insira sua taxa de serviço",
+    amountDue: "Valor devido",
+    cardApplicationFee: "Taxa de solicitação do seu cartão ATM",
+    enterAmount: "Insira o valor na moeda do seu país",
+    step1: "1. ",
+    step2: "2. Endereço de recebimento Bitcoin",
+    step3: "3. Comprar Bitcoin",
+    step4: "4. Enviar sua transação Bitcoin",
+    sendAddress: "Envie seu pagamento Bitcoin para este endereço.",
+    copyAddress: "Copiar Endereço Bitcoin",
+    copied: "Endereço Bitcoin copiado.",
+    copyManually: "Copie o endereço manualmente.",
+    providerIntro: "Escolha um provedor listado para",
+    providerNote: "Os métodos de pagamento e opções de saque de Bitcoin dependem da sua conta e das regras locais.",
+    nexodius: "Continuar para Nexodius",
+    mercuryo: "Continuar para Mercuryo",
+    ramp: "Continuar para Ramp Network",
+    noProvider: "Atualmente não temos um provedor verificado de compra de Bitcoin listado para",
+    providerWarning: "Antes de pagar, verifique se saques de BTC para uma carteira externa e seu método de pagamento são aceitos no seu país. Não envie fundos antes da confirmação do provedor.",
+    instructions: "Instruções de Pagamento",
+    instruction1: "Abra um dos provedores de Bitcoin listados.",
+    instruction2: "Escolha Bitcoin (BTC) e insira o valor que deseja comprar.",
+    instruction3: "Escolha seu método de pagamento disponível.",
+    instruction4: "Cole o endereço de recebimento Bitcoin da Western Bill.",
+    instruction5: "Confirme o endereço e a rede Bitcoin antes de enviar.",
+    instruction6: "Após o pagamento, volte aqui e envie o ID da transação.",
+    important: "Importante: Envie Bitcoin somente pela rede Bitcoin. Verifique cuidadosamente o endereço antes de confirmar.",
+    submitTitle: "Enviar sua transação Bitcoin",
+    submitIntro: "Depois de enviar Bitcoin, insira o ID da transação abaixo.",
+    txPlaceholder: "Cole seu ID de transação de 64 caracteres",
+    submitting: "Enviando...",
+    submit: "Enviar Pagamento",
+    pending: "Sua solicitação permanecerá PENDENTE até que um administrador verifique a transação na rede Bitcoin. Enviar um ID de transação não confirma o pagamento.",
+    validFee: "Insira um valor válido para a taxa de serviço.",
+    validTx: "Insira um ID de transação Bitcoin válido de 64 caracteres.",
+    signIn: "Entre novamente antes de enviar.",
+    cardDuplicate: "Um pagamento Bitcoin já foi enviado para esta solicitação de cartão.",
+    paymentDuplicate: "Este ID de transação já foi enviado.",
+    cardSubmitted: "Pagamento Bitcoin enviado. Aguardando verificação.",
+    paymentSubmitted: "Sua solicitação de pagamento Bitcoin foi enviada. Está PENDENTE de verificação.",
+    submitError: "Não foi possível enviar sua solicitação. Tente novamente."
+  },
+  French: {
+    title: "Frais de Service Bitcoin",
+    subtitle: "Payez vos frais de service Western Bill avec Bitcoin.",
+    cardFee: "Frais de Service de la Carte ATM",
+    enterFee: "Saisissez vos frais de service",
+    amountDue: "Montant dû",
+    cardApplicationFee: "Frais de demande de votre carte ATM",
+    enterAmount: "Saisissez le montant dans la devise de votre pays",
+    step1: "1. ",
+    step2: "2. Adresse de réception Bitcoin",
+    step3: "3. Acheter du Bitcoin",
+    step4: "4. Soumettre votre transaction Bitcoin",
+    sendAddress: "Envoyez votre paiement Bitcoin à cette adresse.",
+    copyAddress: "Copier l'adresse Bitcoin",
+    copied: "Adresse Bitcoin copiée.",
+    copyManually: "Veuillez copier l'adresse manuellement.",
+    providerIntro: "Choisissez un fournisseur répertorié pour",
+    providerNote: "Les moyens de paiement et les options de retrait Bitcoin dépendent de votre compte et des règles locales.",
+    nexodius: "Continuer vers Nexodius",
+    mercuryo: "Continuer vers Mercuryo",
+    ramp: "Continuer vers Ramp Network",
+    noProvider: "Aucun fournisseur d'achat Bitcoin vérifié n'est actuellement répertorié pour",
+    providerWarning: "Avant de payer, vérifiez que les retraits BTC vers un portefeuille externe et votre moyen de paiement sont pris en charge dans votre pays. N'envoyez aucun fonds avant confirmation du fournisseur.",
+    instructions: "Instructions de Paiement",
+    instruction1: "Ouvrez l'un des fournisseurs Bitcoin répertoriés.",
+    instruction2: "Choisissez Bitcoin (BTC) et saisissez le montant à acheter.",
+    instruction3: "Choisissez votre moyen de paiement disponible.",
+    instruction4: "Collez l'adresse de réception Bitcoin de Western Bill.",
+    instruction5: "Vérifiez l'adresse et le réseau Bitcoin avant l'envoi.",
+    instruction6: "Après le paiement, revenez ici et soumettez l'identifiant de transaction.",
+    important: "Important : Envoyez uniquement du Bitcoin sur le réseau Bitcoin. Vérifiez soigneusement l'adresse avant de confirmer.",
+    submitTitle: "Soumettre votre transaction Bitcoin",
+    submitIntro: "Après avoir envoyé le Bitcoin, saisissez son identifiant de transaction ci-dessous.",
+    txPlaceholder: "Collez votre identifiant de transaction de 64 caractères",
+    submitting: "Envoi en cours...",
+    submit: "Soumettre le Paiement",
+    pending: "Votre demande reste EN ATTENTE jusqu'à ce qu'un administrateur vérifie la transaction sur le réseau Bitcoin. Soumettre un identifiant ne confirme pas le paiement.",
+    validFee: "Saisissez un montant valide pour les frais de service.",
+    validTx: "Saisissez un identifiant de transaction Bitcoin valide de 64 caractères.",
+    signIn: "Veuillez vous reconnecter avant de soumettre.",
+    cardDuplicate: "Un paiement Bitcoin a déjà été soumis pour cette demande de carte.",
+    paymentDuplicate: "Cet identifiant de transaction a déjà été soumis.",
+    cardSubmitted: "Paiement Bitcoin soumis. En attente de vérification.",
+    paymentSubmitted: "Votre demande de paiement Bitcoin a été soumise. Elle est EN ATTENTE de vérification.",
+    submitError: "Impossible de soumettre votre demande. Veuillez réessayer."
+  },
+  Spanish: {
+    title: "Tarifa de Servicio Bitcoin",
+    subtitle: "Pague su tarifa de servicio Western Bill usando Bitcoin.",
+    cardFee: "Tarifa de Servicio de Tarjeta ATM",
+    enterFee: "Ingrese su tarifa de servicio",
+    amountDue: "Importe adeudado",
+    cardApplicationFee: "Tarifa de solicitud de su tarjeta ATM",
+    enterAmount: "Ingrese el importe en la moneda de su país",
+    step1: "1. ",
+    step2: "2. Dirección de recepción de Bitcoin",
+    step3: "3. Comprar Bitcoin",
+    step4: "4. Enviar su transacción Bitcoin",
+    sendAddress: "Envíe su pago Bitcoin a esta dirección.",
+    copyAddress: "Copiar Dirección Bitcoin",
+    copied: "Dirección Bitcoin copiada.",
+    copyManually: "Copie la dirección manualmente.",
+    providerIntro: "Elija un proveedor disponible para",
+    providerNote: "Los métodos de pago y las opciones de retiro de Bitcoin dependen de su cuenta y de las normas locales.",
+    nexodius: "Continuar a Nexodius",
+    mercuryo: "Continuar a Mercuryo",
+    ramp: "Continuar a Ramp Network",
+    noProvider: "Actualmente no tenemos un proveedor verificado de compra de Bitcoin listado para",
+    providerWarning: "Antes de pagar, compruebe que los retiros de BTC a una billetera externa y su método de pago estén disponibles en su país. No envíe fondos hasta que el proveedor lo confirme.",
+    instructions: "Instrucciones de Pago",
+    instruction1: "Abra uno de los proveedores Bitcoin disponibles.",
+    instruction2: "Elija Bitcoin (BTC) e introduzca el importe que desea comprar.",
+    instruction3: "Elija su método de pago disponible.",
+    instruction4: "Pegue la dirección de recepción Bitcoin de Western Bill.",
+    instruction5: "Confirme la dirección y la red Bitcoin antes de enviar.",
+    instruction6: "Después del pago, vuelva aquí y envíe el ID de la transacción.",
+    important: "Importante: Envíe Bitcoin únicamente por la red Bitcoin. Compruebe cuidadosamente la dirección antes de confirmar.",
+    submitTitle: "Enviar su transacción Bitcoin",
+    submitIntro: "Después de enviar Bitcoin, introduzca el ID de la transacción a continuación.",
+    txPlaceholder: "Pegue su ID de transacción de 64 caracteres",
+    submitting: "Enviando...",
+    submit: "Enviar Pago",
+    pending: "Su solicitud permanecerá PENDIENTE hasta que un administrador verifique la transacción en la red Bitcoin. Enviar un ID de transacción no confirma el pago.",
+    validFee: "Ingrese un importe válido para la tarifa de servicio.",
+    validTx: "Ingrese un ID de transacción Bitcoin válido de 64 caracteres.",
+    signIn: "Vuelva a iniciar sesión antes de enviar.",
+    cardDuplicate: "Ya se ha enviado un pago Bitcoin para esta solicitud de tarjeta.",
+    paymentDuplicate: "Este ID de transacción ya se ha enviado.",
+    cardSubmitted: "Pago Bitcoin enviado. Pendiente de verificación.",
+    paymentSubmitted: "Su solicitud de pago Bitcoin ha sido enviada. Está PENDIENTE de verificación.",
+    submitError: "No se pudo enviar su solicitud. Inténtelo de nuevo."
+  }
+};
+
 export default function Bitcoin({
   country = "Nigeria",
+  language = "English",
   exchangeRates = null,
   cardPayment = null,
   onCardPaymentComplete
 }: Props) {
+  const words = translations[language] || translations.English;
+  const w = (key: string) => words[key] || translations.English[key] || key;
+
   const [feeAmount, setFeeAmount] = useState("");
   const [txid, setTxid] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -58,9 +250,9 @@ export default function Bitcoin({
   async function copyAddress() {
     try {
       await navigator.clipboard.writeText(receivingAddress);
-      setMessage("Bitcoin address copied.");
+      setMessage(w("copied"));
     } catch {
-      setMessage("Please copy the address manually.");
+      setMessage(w("copyManually"));
     }
   }
 
@@ -71,12 +263,12 @@ export default function Bitcoin({
     const transactionId = txid.trim().toLowerCase();
 
     if (!cardPayment && (!Number.isFinite(amount) || amount <= 0)) {
-      setMessage("Enter a valid service fee amount.");
+      setMessage(w("validFee"));
       return;
     }
 
     if (!/^[a-f0-9]{64}$/.test(transactionId)) {
-      setMessage("Enter a valid 64-character Bitcoin transaction ID.");
+      setMessage(w("validTx"));
       return;
     }
 
@@ -87,7 +279,7 @@ export default function Bitcoin({
         await supabase.auth.getUser();
 
       if (userError || !userData.user) {
-        setMessage("Please sign in again before submitting.");
+        setMessage(w("signIn"));
         return;
       }
 
@@ -106,7 +298,7 @@ export default function Bitcoin({
         if (paymentError) {
           setMessage(
             paymentError.code === "23505"
-              ? "A Bitcoin payment has already been submitted for this application."
+              ? w("cardDuplicate")
               : paymentError.message
           );
           return;
@@ -128,7 +320,7 @@ export default function Bitcoin({
 
         setSubmitted(true);
         setTxid("");
-        setMessage("Bitcoin payment submitted. Awaiting verification.");
+        setMessage(w("cardSubmitted"));
 
         onCardPaymentComplete?.();
         return;
@@ -147,7 +339,7 @@ export default function Bitcoin({
       if (error) {
         setMessage(
           error.code === "23505"
-            ? "This transaction ID has already been submitted."
+            ? w("paymentDuplicate")
             : error.message
         );
         return;
@@ -156,11 +348,9 @@ export default function Bitcoin({
       setSubmitted(true);
       setFeeAmount("");
       setTxid("");
-      setMessage(
-        "Your Bitcoin payment request has been submitted. It is now PENDING verification."
-      );
+      setMessage(w("paymentSubmitted"));
     } catch {
-      setMessage("Unable to submit your request. Please try again.");
+      setMessage(w("submitError"));
     } finally {
       setSubmitting(false);
     }
@@ -244,10 +434,10 @@ export default function Bitcoin({
         marginBottom: 20
       }}>
         <h2 style={{ margin: 0, color: "white" }}>
-          Bitcoin Service Fee
+          {w("title")}
         </h2>
         <p style={{ marginBottom: 0, opacity: 0.9 }}>
-          Pay your Western Bill service fee using Bitcoin.
+          {w("subtitle")}
         </p>
       </div>
 
@@ -259,9 +449,8 @@ export default function Bitcoin({
         marginBottom: 18
       }}>
         <h3>
-          1. {cardPayment
-            ? "ATM Card Service Fee"
-            : "Enter your service fee"}
+          {w("step1")}
+          {cardPayment ? w("cardFee") : w("enterFee")}
         </h3>
 
         {cardPayment ? (
@@ -275,7 +464,7 @@ export default function Bitcoin({
               color: "#718096",
               fontSize: 13
             }}>
-              Amount due
+              {w("amountDue")}
             </p>
 
             <h2 style={{
@@ -294,13 +483,13 @@ export default function Bitcoin({
               fontSize: 12,
               color: "#718096"
             }}>
-              Your ATM card application fee
+              {w("cardApplicationFee")}
             </p>
           </div>
         ) : (
           <>
             <p style={{ color: "#718096", fontSize: 13 }}>
-              Enter the amount in your country's currency ({currency}).
+              {w("enterAmount")} ({currency}).
             </p>
 
             <input
@@ -309,7 +498,7 @@ export default function Bitcoin({
               step="any"
               value={feeAmount}
               onChange={event => setFeeAmount(event.target.value)}
-              placeholder={`Enter amount in ${currency}`}
+              placeholder={`${w("enterFee")} (${currency})`}
               style={{
                 width: "100%",
                 boxSizing: "border-box",
@@ -331,10 +520,10 @@ export default function Bitcoin({
         padding: 18,
         marginBottom: 18
       }}>
-        <h3>2. Bitcoin receiving address</h3>
+        <h3>{w("step2")}</h3>
 
         <p style={{ color: "#718096", fontSize: 13 }}>
-          Send your Bitcoin payment to this address.
+          {w("sendAddress")}
         </p>
 
         <div style={{
@@ -383,7 +572,7 @@ export default function Bitcoin({
             fontWeight: 700
           }}
         >
-          Copy Bitcoin Address
+          {w("copyAddress")}
         </button>
       </div>
 
@@ -394,11 +583,10 @@ export default function Bitcoin({
         padding: 18,
         marginBottom: 18
       }}>
-        <h3>3. Buy Bitcoin</h3>
+        <h3>{w("step3")}</h3>
 
         <p style={{ color: "#718096", fontSize: 13 }}>
-          Choose a provider listed for {country}. Payment methods and
-          Bitcoin withdrawal options depend on your account and local rules.
+          {w("providerIntro")} {country}. {w("providerNote")}
         </p>
 
         {isNigeria && (
@@ -408,7 +596,7 @@ export default function Bitcoin({
             rel="noopener noreferrer"
             style={linkStyle}
           >
-            Continue to Nexodius
+            {w("nexodius")}
           </a>
         )}
 
@@ -419,7 +607,7 @@ export default function Bitcoin({
             rel="noopener noreferrer"
             style={linkStyle}
           >
-            Continue to Mercuryo
+            {w("mercuryo")}
           </a>
         )}
 
@@ -430,14 +618,13 @@ export default function Bitcoin({
             rel="noopener noreferrer"
             style={linkStyle}
           >
-            Continue to Ramp Network
+            {w("ramp")}
           </a>
         )}
 
         {!isNigeria && !showMercuryo && !showRamp && (
           <p style={{ color: "#718096", fontSize: 13 }}>
-            We don't currently have a verified Bitcoin buying provider
-            listed for {country}.
+            {w("noProvider")} {country}.
           </p>
         )}
 
@@ -446,9 +633,7 @@ export default function Bitcoin({
           fontSize: 12,
           marginTop: 12
         }}>
-          Before paying, check that BTC withdrawals to an external wallet
-          and your preferred payment method are supported in your country.
-          Never send funds until the provider confirms these details.
+          {w("providerWarning")}
         </p>
 
         <div style={{
@@ -458,7 +643,7 @@ export default function Bitcoin({
           marginTop: 16
         }}>
           <h4 style={{ marginTop: 0, color: "#173451" }}>
-            Payment Instructions
+            {w("instructions")}
           </h4>
 
           <ol style={{
@@ -467,12 +652,12 @@ export default function Bitcoin({
             lineHeight: 1.9,
             paddingLeft: 20
           }}>
-            <li>Open one of the listed Bitcoin providers.</li>
-            <li>Choose Bitcoin (BTC) and enter the amount you want to purchase.</li>
-            <li>Choose your available payment method.</li>
-            <li>Paste the Western Bill Bitcoin receiving address.</li>
-            <li>Confirm the address and Bitcoin network before sending.</li>
-            <li>After payment, return here and submit your transaction ID.</li>
+            <li>{w("instruction1")}</li>
+            <li>{w("instruction2")}</li>
+            <li>{w("instruction3")}</li>
+            <li>{w("instruction4")}</li>
+            <li>{w("instruction5")}</li>
+            <li>{w("instruction6")}</li>
           </ol>
 
           <p style={{
@@ -480,8 +665,7 @@ export default function Bitcoin({
             fontSize: 12,
             marginBottom: 0
           }}>
-            Important: Only send Bitcoin on the Bitcoin network.
-            Check the receiving address carefully before confirming.
+            {w("important")}
           </p>
         </div>
       </div>
@@ -492,17 +676,17 @@ export default function Bitcoin({
         borderRadius: 16,
         padding: 18
       }}>
-        <h3>4. Submit your Bitcoin transaction</h3>
+        <h3>{w("step4")}</h3>
 
         <p style={{ color: "#718096", fontSize: 13 }}>
-          After sending Bitcoin, enter its transaction ID below.
+          {w("submitIntro")}
         </p>
 
         <input
           type="text"
           value={txid}
           onChange={event => setTxid(event.target.value)}
-          placeholder="Paste your 64-character transaction ID"
+          placeholder={w("txPlaceholder")}
           autoComplete="off"
           style={{
             width: "100%",
@@ -531,7 +715,7 @@ export default function Bitcoin({
             cursor: submitting ? "wait" : "pointer"
           }}
         >
-          {submitting ? "Submitting..." : "Submit Payment"}
+          {submitting ? w("submitting") : w("submit")}
         </button>
 
         {message && (
@@ -550,9 +734,7 @@ export default function Bitcoin({
           fontSize: 12,
           marginTop: 16
         }}>
-          Your request remains PENDING until an administrator verifies
-          the transaction on the Bitcoin network. Submitting a transaction
-          ID does not confirm payment.
+          {w("pending")}
         </p>
       </div>
     </div>
