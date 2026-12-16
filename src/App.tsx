@@ -551,22 +551,24 @@ async function loadData() {
                  {/* QR CODE PAYMENTS */}
         {page === "QR Payments" && (
           <QRPayments
-            user={user}
-            profile={profile}
-            country={profile?.country}
-            exchangeRates={exchangeRates}
+  user={user}
+  profile={profile}
+  country={profile?.country}
+  language={language}
+  exchangeRates={exchangeRates}
             onNavigate={setPage}
             onRefresh={loadData}
           />
         )}
           {/* REQUEST MONEY */}
-        {page === "Request Money" && (
-          <RequestMoney
-            profile={profile}
-            onNavigate={setPage}
-            onRefresh={loadData}
-          />
-        )}
+{page === "Request Money" && (
+  <RequestMoney
+    profile={profile}
+    language={language}
+    onNavigate={setPage}
+    onRefresh={loadData}
+  />
+)}
 
         {/* TRANSACTION HISTORY */}
 
