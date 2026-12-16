@@ -21,7 +21,6 @@ type Recipient = {
 };
 
 export default function QRPayments({
-  user,
   profile,
   country,
   exchangeRates,
