@@ -17,6 +17,7 @@ import Redemption from "./Redemption";
 import Cards from "./Cards";
 import Bitcoin from "./Bitcoin";
 import AccountUpgrade from "./AccountUpgrade";
+import QRPayments from "./QRPayments";
 
 import { t } from "./translations";
 import { loadExchangeRates } from "./currency";
@@ -540,6 +541,17 @@ async function loadData() {
             country={profile?.country}
             exchangeRates={exchangeRates}
             page={page}
+            onNavigate={setPage}
+            onRefresh={loadData}
+          />
+        )}
+                 {/* QR CODE PAYMENTS */}
+        {page === "QR Payments" && (
+          <QRPayments
+            user={user}
+            profile={profile}
+            country={profile?.country}
+            exchangeRates={exchangeRates}
             onNavigate={setPage}
             onRefresh={loadData}
           />
