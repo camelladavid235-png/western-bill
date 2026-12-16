@@ -542,6 +542,7 @@ async function loadData() {
             language={language}
             country={profile?.country}
             exchangeRates={exchangeRates}
+            externalRequests={externalRequests}
             page={page}
             onNavigate={setPage}
             onRefresh={loadData}
