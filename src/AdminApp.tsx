@@ -1866,6 +1866,102 @@ async function saveTransferTracking(request: Request) {
               <p>Description: {request.description}</p>
               <p>Status: <strong>{request.status}</strong></p>
               <p style={mutedText}>{formatDate(request.created_at)}</p>
+                
+                
+<div style={{
+  marginTop: "18px",
+  padding: "14px",
+  borderRadius: "12px",
+  background: "rgba(255,255,255,0.04)",
+  border: "1px solid rgba(255,255,255,0.12)"
+}}>
+  <h3>International Payment Tracking</h3>
+
+  <label style={mutedText}>Processing Stage</label>
+  <select
+    style={{ ...inputStyle, marginTop: "6px" }}
+    value={trackingStages[request.id] ?? request.tracking_stage ?? "Request Received"}
+    onChange={event =>
+      setTrackingStages(old => ({
+        ...old,
+        [request.id]: event.target.value
+      }))
+    }
+  >
+    <option>Request Received</option>
+    <option>Under Review</option>
+    <option>Processing</option>
+    <option>Payment Sent</option>
+    <option>Completed</option>
+    <option>On Hold</option>
+    <option>Failed</option>
+  </select>
+
+  <label style={mutedText}>Customer Update</label>
+  <textarea
+    style={{ ...inputStyle, marginTop: "6px", minHeight: "75px" }}
+    placeholder="Write an update for the customer"
+    value={trackingNotes[request.id] ?? request.tracking_note ?? ""}
+    onChange={event =>
+      setTrackingNotes(old => ({
+        ...old,
+        [request.id]: event.target.value
+      }))
+    }
+  />
+
+  <label style={mutedText}>Transfer Fee</label>
+  <input
+    style={{ ...inputStyle, marginTop: "6px" }}
+    type="number"
+    min="0"
+    placeholder="Fee amount"
+    value={trackingFees[request.id] ?? String(request.fee_amount ?? 0)}
+    onChange={event =>
+      setTrackingFees(old => ({
+        ...old,
+        [request.id]: event.target.value
+      }))
+    }
+  />
+
+  <label style={mutedText}>Exchange Rate</label>
+  <input
+    style={{ ...inputStyle, marginTop: "6px" }}
+    type="number"
+    min="0"
+    step="any"
+    placeholder="Exchange rate"
+    value={trackingRates[request.id] ?? String(request.exchange_rate ?? "")}
+    onChange={event =>
+      setTrackingRates(old => ({
+        ...old,
+        [request.id]: event.target.value
+      }))
+    }
+  />
+
+  <label style={mutedText}>Estimated Delivery</label>
+  <input
+    style={{ ...inputStyle, marginTop: "6px" }}
+    type="date"
+    value={trackingDates[request.id] ?? request.estimated_delivery ?? ""}
+    onChange={event =>
+      setTrackingDates(old => ({
+        ...old,
+        [request.id]: event.target.value
+      }))
+    }
+  />
+
+  <button
+    style={{ ...primaryButton, marginTop: "14px" }}
+    onClick={() => saveTransferTracking(request)}
+  >
+    Save Tracking Update
+  </button>
+</div>
+
 
               {request.status?.toLowerCase() === "pending" && (
                 <div>
