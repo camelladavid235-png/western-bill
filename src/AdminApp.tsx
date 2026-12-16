@@ -689,6 +689,85 @@ const [trackingDates, setTrackingDates] = useState<Record<string, string>>({});
     loadRequests();
   }
 
+async function saveTransferTracking(request: Request) {
+  const stage =
+    trackingStages[request.id] ||
+    request.tracking_stage ||
+    "Request Received";
+
+  const note =
+    trackingNotes[request.id] ??
+    request.tracking_note ??
+    "";
+
+  const feeValue =
+    trackingFees[request.id] ??
+    String(request.fee_amount ?? 0);
+
+  const rateValue =
+    trackingRates[request.id] ??
+    String(request.exchange_rate ?? "");
+
+  const deliveryDate =
+    trackingDates[request.id] ??
+    request.estimated_delivery ??
+    "";
+
+  const fee = Number(feeValue);
+  const rate = rateValue.trim() === ""
+    ? null
+    : Number(rateValue);
+
+  if (!Number.isFinite(fee) || fee < 0) {
+    setError("Enter a valid transfer fee.");
+    return;
+  }
+
+  if (rate !== null && (!Number.isFinite(rate) || rate <= 0)) {
+    setError("Enter a valid exchange rate.");
+    return;
+  }
+
+  const history = Array.isArray(request.tracking_history)
+    ? request.tracking_history
+    : [];
+
+  const updatedHistory = [
+    ...history,
+    {
+      stage,
+      note,
+      date: new Date().toISOString()
+    }
+  ];
+
+  const { error } = await supabase
+    .from("external_transfer_requests")
+    .update({
+      tracking_stage: stage,
+      tracking_note: note,
+      tracking_history: updatedHistory,
+      fee_amount: fee,
+      exchange_rate: rate,
+      estimated_delivery: deliveryDate || null,
+      updated_at: new Date().toISOString()
+    })
+    .eq("id", request.id);
+
+  if (error) {
+    setError(error.message);
+    return;
+  }
+
+  await recordActivity(
+    `Updated international transfer tracking ${request.id} to ${stage}`
+  );
+
+  setMessage("Transfer tracking updated successfully.");
+  await loadRequests();
+}
+
+
   async function reviewBitcoinPayment(
     payment: BitcoinPayment,
     status: string
