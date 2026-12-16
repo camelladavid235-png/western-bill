@@ -17,6 +17,165 @@ export default function RequestMoney({
   onRefresh
 }: Props) {
   const tr = (key: string) => t(language, key);
+
+  const words: Record<string, Record<string, string>> = {
+    English: {
+      intro: "Request payments from other Western Bill customers.",
+      create: "Create a Request",
+      customerAccount: "Customer Account Number",
+      accountPlaceholder: "Enter Western Bill account number",
+      amountPlaceholder: "Enter amount in USD",
+      descriptionPlaceholder: "What is this payment for?",
+      sending: "Sending Request...",
+      sendMoney: "Send Money Request",
+      loading: "Loading requests...",
+      noIncoming: "No incoming requests yet.",
+      noOutgoing: "You haven't sent any requests yet.",
+      refreshing: "Refreshing...",
+      refresh: "Refresh Requests",
+      incomingTitle: "Payment requested from you",
+      outgoingTitle: "You requested",
+      processing: "Processing...",
+      payNow: "Pay Now",
+      decline: "Decline Request",
+      cancel: "Cancel Request",
+      pending: "Pending",
+      paid: "Paid",
+      declined: "Declined",
+      cancelled: "Cancelled",
+      validDetails: "Enter a valid account number and amount.",
+      profileMissing: "Your account profile could not be loaded.",
+      accountNotFound: "Western Bill account was not found.",
+      selfRequest: "You cannot request money from yourself.",
+      inactive: "This customer account is not active.",
+      requestSuccess: "Money request sent successfully.",
+      paymentSuccess: "Payment completed successfully.",
+      declineSuccess: "Payment request declined.",
+      cancelSuccess: "Payment request cancelled.",
+      loadError: "Unable to load money requests.",
+      sendError: "Unable to send money request.",
+      paymentError: "Unable to complete payment.",
+      updateError: "Unable to update request."
+    },
+    Portuguese: {
+      intro: "Solicite pagamentos a outros clientes Western Bill.",
+      create: "Criar solicitação",
+      customerAccount: "Número da conta do cliente",
+      accountPlaceholder: "Digite o número da conta Western Bill",
+      amountPlaceholder: "Digite o valor em USD",
+      descriptionPlaceholder: "Para que serve este pagamento?",
+      sending: "Enviando solicitação...",
+      sendMoney: "Solicitar dinheiro",
+      loading: "Carregando solicitações...",
+      noIncoming: "Ainda não há solicitações recebidas.",
+      noOutgoing: "Você ainda não enviou solicitações.",
+      refreshing: "Atualizando...",
+      refresh: "Atualizar solicitações",
+      incomingTitle: "Pagamento solicitado a você",
+      outgoingTitle: "Você solicitou",
+      processing: "Processando...",
+      payNow: "Pagar agora",
+      decline: "Recusar solicitação",
+      cancel: "Cancelar solicitação",
+      pending: "Pendente",
+      paid: "Pago",
+      declined: "Recusado",
+      cancelled: "Cancelado",
+      validDetails: "Digite um número de conta e um valor válidos.",
+      profileMissing: "Não foi possível carregar o perfil da sua conta.",
+      accountNotFound: "A conta Western Bill não foi encontrada.",
+      selfRequest: "Você não pode solicitar dinheiro a si mesmo.",
+      inactive: "Esta conta de cliente não está ativa.",
+      requestSuccess: "Solicitação de dinheiro enviada com sucesso.",
+      paymentSuccess: "Pagamento concluído com sucesso.",
+      declineSuccess: "Solicitação de pagamento recusada.",
+      cancelSuccess: "Solicitação de pagamento cancelada.",
+      loadError: "Não foi possível carregar as solicitações.",
+      sendError: "Não foi possível enviar a solicitação.",
+      paymentError: "Não foi possível concluir o pagamento.",
+      updateError: "Não foi possível atualizar a solicitação."
+    },
+    French: {
+      intro: "Demandez des paiements à d'autres clients Western Bill.",
+      create: "Créer une demande",
+      customerAccount: "Numéro de compte du client",
+      accountPlaceholder: "Saisissez le numéro de compte Western Bill",
+      amountPlaceholder: "Saisissez le montant en USD",
+      descriptionPlaceholder: "À quoi correspond ce paiement ?",
+      sending: "Envoi de la demande...",
+      sendMoney: "Demander de l'argent",
+      loading: "Chargement des demandes...",
+      noIncoming: "Aucune demande reçue pour le moment.",
+      noOutgoing: "Vous n'avez encore envoyé aucune demande.",
+      refreshing: "Actualisation...",
+      refresh: "Actualiser les demandes",
+      incomingTitle: "Paiement demandé à votre attention",
+      outgoingTitle: "Vous avez demandé",
+      processing: "Traitement...",
+      payNow: "Payer maintenant",
+      decline: "Refuser la demande",
+      cancel: "Annuler la demande",
+      pending: "En attente",
+      paid: "Payée",
+      declined: "Refusée",
+      cancelled: "Annulée",
+      validDetails: "Saisissez un numéro de compte et un montant valides.",
+      profileMissing: "Impossible de charger le profil de votre compte.",
+      accountNotFound: "Compte Western Bill introuvable.",
+      selfRequest: "Vous ne pouvez pas vous demander de l'argent à vous-même.",
+      inactive: "Ce compte client n'est pas actif.",
+      requestSuccess: "Demande d'argent envoyée avec succès.",
+      paymentSuccess: "Paiement effectué avec succès.",
+      declineSuccess: "Demande de paiement refusée.",
+      cancelSuccess: "Demande de paiement annulée.",
+      loadError: "Impossible de charger les demandes.",
+      sendError: "Impossible d'envoyer la demande.",
+      paymentError: "Impossible d'effectuer le paiement.",
+      updateError: "Impossible de mettre à jour la demande."
+    },
+    Spanish: {
+      intro: "Solicita pagos a otros clientes de Western Bill.",
+      create: "Crear solicitud",
+      customerAccount: "Número de cuenta del cliente",
+      accountPlaceholder: "Introduce el número de cuenta de Western Bill",
+      amountPlaceholder: "Introduce el importe en USD",
+      descriptionPlaceholder: "¿Para qué es este pago?",
+      sending: "Enviando solicitud...",
+      sendMoney: "Solicitar dinero",
+      loading: "Cargando solicitudes...",
+      noIncoming: "Todavía no hay solicitudes recibidas.",
+      noOutgoing: "Todavía no has enviado solicitudes.",
+      refreshing: "Actualizando...",
+      refresh: "Actualizar solicitudes",
+      incomingTitle: "Te han solicitado un pago",
+      outgoingTitle: "Has solicitado",
+      processing: "Procesando...",
+      payNow: "Pagar ahora",
+      decline: "Rechazar solicitud",
+      cancel: "Cancelar solicitud",
+      pending: "Pendiente",
+      paid: "Pagada",
+      declined: "Rechazada",
+      cancelled: "Cancelada",
+      validDetails: "Introduce un número de cuenta y un importe válidos.",
+      profileMissing: "No se pudo cargar el perfil de tu cuenta.",
+      accountNotFound: "No se encontró la cuenta de Western Bill.",
+      selfRequest: "No puedes solicitar dinero a ti mismo.",
+      inactive: "Esta cuenta de cliente no está activa.",
+      requestSuccess: "Solicitud de dinero enviada correctamente.",
+      paymentSuccess: "Pago completado correctamente.",
+      declineSuccess: "Solicitud de pago rechazada.",
+      cancelSuccess: "Solicitud de pago cancelada.",
+      loadError: "No se pudieron cargar las solicitudes.",
+      sendError: "No se pudo enviar la solicitud.",
+      paymentError: "No se pudo completar el pago.",
+      updateError: "No se pudo actualizar la solicitud."
+    }
+  };
+
+  const w = (key: string) =>
+    words[language]?.[key] || words.English[key] || key;
+
   const [accountNumber, setAccountNumber] = useState("");
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
@@ -53,8 +212,8 @@ export default function RequestMoney({
 
       setIncoming(incomingResult.data || []);
       setOutgoing(outgoingResult.data || []);
-    } catch (err: any) {
-      setError(err.message || "Unable to load money requests.");
+    } catch {
+      setError(w("loadError"));
     } finally {
       setLoading(false);
     }
@@ -72,12 +231,12 @@ export default function RequestMoney({
     const targetAccount = accountNumber.trim();
 
     if (!targetAccount || !requestAmount || requestAmount <= 0) {
-      setError("Enter a valid account number and amount.");
+      setError(w("validDetails"));
       return;
     }
 
     if (!profile?.id) {
-      setError("Your account profile could not be loaded.");
+      setError(w("profileMissing"));
       return;
     }
 
@@ -92,17 +251,9 @@ export default function RequestMoney({
 
       if (lookupError) throw lookupError;
 
-      if (!recipient) {
-        throw new Error("Western Bill account was not found.");
-      }
-
-      if (recipient.id === profile.id) {
-        throw new Error("You cannot request money from yourself.");
-      }
-
-      if (recipient.account_status !== "active") {
-        throw new Error("This customer account is not active.");
-      }
+      if (!recipient) throw new Error(w("accountNotFound"));
+      if (recipient.id === profile.id) throw new Error(w("selfRequest"));
+      if (recipient.account_status !== "active") throw new Error(w("inactive"));
 
       const { error: insertError } = await supabase
         .from("money_requests")
@@ -118,7 +269,7 @@ export default function RequestMoney({
 
       if (insertError) throw insertError;
 
-      setSuccess("Money request sent successfully.");
+      setSuccess(w("requestSuccess"));
       setAccountNumber("");
       setAmount("");
       setDescription("");
@@ -126,7 +277,7 @@ export default function RequestMoney({
       await loadRequests();
       onRefresh?.();
     } catch (err: any) {
-      setError(err.message || "Unable to send money request.");
+      setError(err.message || w("sendError"));
     } finally {
       setSending(false);
     }
@@ -145,12 +296,12 @@ export default function RequestMoney({
 
       if (paymentError) throw paymentError;
 
-      setSuccess("Payment completed successfully.");
+      setSuccess(w("paymentSuccess"));
 
       await loadRequests();
       onRefresh?.();
-    } catch (err: any) {
-      setError(err.message || "Unable to complete payment.");
+    } catch {
+      setError(w("paymentError"));
     } finally {
       setPayingId("");
     }
@@ -177,14 +328,14 @@ export default function RequestMoney({
 
       setSuccess(
         action === "decline"
-          ? "Payment request declined."
-          : "Payment request cancelled."
+          ? w("declineSuccess")
+          : w("cancelSuccess")
       );
 
       await loadRequests();
       onRefresh?.();
-    } catch (err: any) {
-      setError(err.message || "Unable to update request.");
+    } catch {
+      setError(w("updateError"));
     } finally {
       setPayingId("");
     }
@@ -192,6 +343,14 @@ export default function RequestMoney({
 
   function formatDate(value: string) {
     return new Date(value).toLocaleString();
+  }
+
+  function statusText(status: string) {
+    if (status === "pending") return w("pending");
+    if (status === "paid") return w("paid");
+    if (status === "declined") return w("declined");
+    if (status === "cancelled") return w("cancelled");
+    return status;
   }
 
   function requestCard(request: any, isIncoming: boolean) {
@@ -214,9 +373,7 @@ export default function RequestMoney({
           flexWrap: "wrap"
         }}>
           <strong>
-            {isIncoming
-              ? "Payment requested from you"
-              : "You requested"}
+            {isIncoming ? w("incomingTitle") : w("outgoingTitle")}
           </strong>
 
           <span style={{
@@ -228,7 +385,7 @@ export default function RequestMoney({
               request.status === "pending" ? "#b17b18" :
               "#68788d"
           }}>
-            {request.status}
+            {statusText(request.status)}
           </span>
         </div>
 
@@ -243,7 +400,7 @@ export default function RequestMoney({
           margin: "5px 0",
           color: "#53657b"
         }}>
-          {request.description || "Money request"}
+          {request.description || tr("requestMoney")}
         </p>
 
         <small style={{ color: "#718096" }}>
@@ -273,15 +430,11 @@ export default function RequestMoney({
                     cursor: "pointer"
                   }}
                 >
-                  {payingId === request.id
-                    ? "Processing..."
-                    : "Pay Now"}
+                  {payingId === request.id ? w("processing") : w("payNow")}
                 </button>
 
                 <button
-                  onClick={() =>
-                    manageRequest(request.id, "decline")
-                  }
+                  onClick={() => manageRequest(request.id, "decline")}
                   disabled={payingId === request.id}
                   style={{
                     width: "100%",
@@ -294,14 +447,12 @@ export default function RequestMoney({
                     cursor: "pointer"
                   }}
                 >
-                  Decline Request
+                  {w("decline")}
                 </button>
               </>
             ) : (
               <button
-                onClick={() =>
-                  manageRequest(request.id, "cancel")
-                }
+                onClick={() => manageRequest(request.id, "cancel")}
                 disabled={payingId === request.id}
                 style={{
                   width: "100%",
@@ -314,7 +465,7 @@ export default function RequestMoney({
                   cursor: "pointer"
                 }}
               >
-                Cancel Request
+                {w("cancel")}
               </button>
             )}
           </div>
@@ -341,18 +492,18 @@ export default function RequestMoney({
           cursor: "pointer"
         }}
       >
-        ← Back
+        ← {tr("back")}
       </button>
 
       <h2 style={{ marginBottom: "5px" }}>
-        Request Money
+        {tr("requestMoneyTitle")}
       </h2>
 
       <p style={{
         color: "#aebed1",
         marginTop: 0
       }}>
-        Request payments from other Western Bill customers.
+        {w("intro")}
       </p>
 
       <div style={{
@@ -363,15 +514,15 @@ export default function RequestMoney({
         marginTop: "18px"
       }}>
         <h3 style={{ marginTop: 0 }}>
-          Create a Request
+          {w("create")}
         </h3>
 
-        <label>Customer Account Number</label>
+        <label>{w("customerAccount")}</label>
 
         <input
           value={accountNumber}
           onChange={e => setAccountNumber(e.target.value)}
-          placeholder="Enter Western Bill account number"
+          placeholder={w("accountPlaceholder")}
           style={{
             width: "100%",
             boxSizing: "border-box",
@@ -384,7 +535,7 @@ export default function RequestMoney({
           }}
         />
 
-        <label>Amount (USD)</label>
+        <label>{tr("amount")} (USD)</label>
 
         <input
           type="number"
@@ -392,7 +543,7 @@ export default function RequestMoney({
           step="0.01"
           value={amount}
           onChange={e => setAmount(e.target.value)}
-          placeholder="Enter amount in USD"
+          placeholder={w("amountPlaceholder")}
           style={{
             width: "100%",
             boxSizing: "border-box",
@@ -405,12 +556,12 @@ export default function RequestMoney({
           }}
         />
 
-        <label>Description</label>
+        <label>{tr("description")}</label>
 
         <input
           value={description}
           onChange={e => setDescription(e.target.value)}
-          placeholder="What is this payment for?"
+          placeholder={w("descriptionPlaceholder")}
           style={{
             width: "100%",
             boxSizing: "border-box",
@@ -437,9 +588,7 @@ export default function RequestMoney({
             cursor: "pointer"
           }}
         >
-          {sending
-            ? "Sending Request..."
-            : "Send Money Request"}
+          {sending ? w("sending") : w("sendMoney")}
         </button>
       </div>
 
@@ -462,33 +611,29 @@ export default function RequestMoney({
       )}
 
       <div style={{ marginTop: "25px" }}>
-        <h3>Incoming Requests</h3>
+        <h3>{tr("incomingRequests")}</h3>
 
         {loading ? (
-          <p>Loading requests...</p>
+          <p>{w("loading")}</p>
         ) : incoming.length ? (
-          incoming.map(request =>
-            requestCard(request, true)
-          )
+          incoming.map(request => requestCard(request, true))
         ) : (
           <p style={{ color: "#aebed1" }}>
-            No incoming requests yet.
+            {w("noIncoming")}
           </p>
         )}
       </div>
 
       <div style={{ marginTop: "25px" }}>
-        <h3>Outgoing Requests</h3>
+        <h3>{tr("outgoingRequests")}</h3>
 
         {loading ? (
-          <p>Loading requests...</p>
+          <p>{w("loading")}</p>
         ) : outgoing.length ? (
-          outgoing.map(request =>
-            requestCard(request, false)
-          )
+          outgoing.map(request => requestCard(request, false))
         ) : (
           <p style={{ color: "#aebed1" }}>
-            You haven't sent any requests yet.
+            {w("noOutgoing")}
           </p>
         )}
       </div>
@@ -508,7 +653,7 @@ export default function RequestMoney({
           cursor: "pointer"
         }}
       >
-        {loading ? "Refreshing..." : "Refresh Requests"}
+        {loading ? w("refreshing") : w("refresh")}
       </button>
     </div>
   );
