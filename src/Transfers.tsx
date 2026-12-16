@@ -206,6 +206,43 @@ const styles = `
 .wb-primary:disabled,.wb-check:disabled {
   opacity:.55; cursor:not-allowed;
 }
+.wb-track-shortcut {
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  margin-top:16px;
+  padding:9px 13px 9px 9px;
+  border:1px solid rgba(224,190,119,.45);
+  border-radius:13px;
+  background:rgba(4,20,42,.55);
+  color:#f5dfae;
+  font-size:12px;
+  font-weight:850;
+  cursor:pointer;
+  position:relative;
+  z-index:1;
+}
+
+.wb-track-icon {
+  width:34px;
+  height:34px;
+  display:grid;
+  place-items:center;
+  border-radius:10px;
+  background:#f2dfb5;
+  color:#092344;
+}
+
+.wb-track-icon svg {
+  width:19px;
+  height:19px;
+}
+
+.wb-track-arrow {
+  font-size:20px;
+  line-height:1;
+  margin-left:3px;
+}
 .wb-check {
   width:100%; border:1px solid #c9ad73;
   background:#fff8e9; color:#76551f;
@@ -353,6 +390,7 @@ export default function Transfers({
   const [checking, setChecking] = useState(false);
   const [verified, setVerified] = useState(false);
   const [trackingRequest, setTrackingRequest] = useState<any | null>(null);
+const [showTrackingList, setShowTrackingList] = useState(false);
 
   const selectedCountry =
     countries.find(item => item.name === destination) || countries[0];
@@ -856,6 +894,62 @@ export default function Transfers({
       </>
     );
   }
+  
+  if (showTrackingList && !trackingRequest) {
+    return (
+      <>
+        <style>{styles}</style>
+        <div className="wb-transfer">
+          <div className="wb-hero">
+            <small>WESTERN BILL • TRANSFERS</small>
+            <h2>Track Transfer</h2>
+            <p>Choose a submitted bank transfer to view its latest tracking updates.</p>
+          </div>
+
+          <div className="wb-card">
+            <button
+              type="button"
+              className="wb-back"
+              onClick={() => setShowTrackingList(false)}
+            >
+              ← Back to Bank Transfer
+            </button>
+
+            {externalRequests.length === 0 ? (
+              <p className="wb-message">
+                You have no submitted bank transfer requests yet.
+              </p>
+            ) : (
+              externalRequests.map((request: any) => (
+                <div
+                  key={request.id}
+                  style={{
+                    border: "1px solid #e5eaf1",
+                    borderRadius: "13px",
+                    padding: "14px",
+                    marginTop: "12px"
+                  }}
+                >
+                  <strong>{request.beneficiary_name}</strong>
+                  <p>{request.bank_name} • {request.bank_country}</p>
+                  <p>
+                    Status: <strong>{request.status}</strong>
+                  </p>
+                  <button
+                    type="button"
+                    className="wb-check"
+                    onClick={() => setTrackingRequest(request)}
+                  >
+                    View Tracking Details →
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
@@ -869,12 +963,40 @@ export default function Transfers({
 
           <p>{tr("transferDescription")}</p>
 
-          <div className="wb-secure">
-            {tr("secureService")}
-          </div>
+          
+           
+        <div className="wb-secure">
+          {tr("secureService")}
         </div>
 
-        <div className="wb-card">
+        {external && externalRequests.length > 0 && (
+          <button
+            type="button"
+            className="wb-track-shortcut"
+            onClick={() => setShowTrackingList(true)}
+          >
+            <span className="wb-track-icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+                <circle cx="12" cy="10" r="2.5" />
+              </svg>
+            </span>
+            <span>Track Transfer</span>
+            <span className="wb-track-arrow">›</span>
+          </button>
+        )}
+      </div>
+
+      <div className="wb-card">
+
+          
           <div className="wb-card-title">
             <div className="wb-step">01</div>
 
@@ -1041,46 +1163,7 @@ export default function Transfers({
           </div>
         )}
 
-        {external && externalRequests.length > 0 && (
-          <div className="wb-card">
-            <div className="wb-card-title">
-              <div className="wb-step">04</div>
-              <div>
-                <strong>Your Bank Transfer Requests</strong>
-                <small>
-                  Open a request to view its latest tracking updates.
-                </small>
-              </div>
-            </div>
-
-            {externalRequests.map((request: any) => (
-              <div
-                key={request.id}
-                style={{
-                  border: "1px solid #e5eaf1",
-                  borderRadius: "12px",
-                  padding: "14px",
-                  marginTop: "12px"
-                }}
-              >
-                <strong>{request.beneficiary_name}</strong>
-                <p>{request.bank_name} • {request.bank_country}</p>
-                <p>
-                  Status: <strong>{request.status}</strong>
-                </p>
-                <button
-                  type="button"
-                  className="wb-check"
-                  onClick={() => setTrackingRequest(request)}
-                >
-                  Track Transfer
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-
-       
+      
         {!external && (
           <div className="wb-card">
             <div className="wb-card-title">
