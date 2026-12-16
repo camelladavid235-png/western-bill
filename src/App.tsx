@@ -635,9 +635,10 @@ async function loadData() {
 
         {page === "Redemption" && (
           <Redemption
-            user={user}
-            onBack={goBack}
-          />
+  user={user}
+  language={language}
+  onBack={goBack}
+/>
         )}
 {/* CARD CENTRE */}
 {page === "Cards" && (
