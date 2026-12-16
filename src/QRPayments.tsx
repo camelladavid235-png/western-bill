@@ -79,13 +79,16 @@ export default function QRPayments({
     if (!scanning) return;
 
     const scanner = new Html5QrcodeScanner(
-      "western-bill-qr-reader",
-      {
-        fps: 10,
-        qrbox: { width: 220, height: 220 }
-      },
-      false
-    );
+  "western-bill-qr-reader",
+  {
+    fps: 10,
+    qrbox: { width: 220, height: 220 },
+    videoConstraints: {
+      facingMode: { ideal: "environment" }
+    }
+  },
+  false
+);
 
     scannerRef.current = scanner;
 
