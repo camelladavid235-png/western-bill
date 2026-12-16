@@ -585,6 +585,18 @@ async function loadData() {
   />
 )}
 
+{page === "Statements" && (
+  <Statements
+    profile={profile}
+    transactions={transactions}
+    externalRequests={externalRequests}
+    language={language}
+    country={profile?.country}
+    exchangeRates={exchangeRates}
+  />
+)}
+
+
         {/* SUPPORT */}
 
         {page === "Support" && (
