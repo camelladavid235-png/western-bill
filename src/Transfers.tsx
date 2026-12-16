@@ -352,6 +352,7 @@ export default function Transfers({
   const [busy, setBusy] = useState(false);
   const [checking, setChecking] = useState(false);
   const [verified, setVerified] = useState(false);
+  const [trackingRequest, setTrackingRequest] = useState<any | null>(null);
 
   const selectedCountry =
     countries.find(item => item.name === destination) || countries[0];
@@ -764,6 +765,92 @@ export default function Transfers({
             >
               {tr("backDashboard")}
             </button>
+          </div>
+        </div>
+      </>
+    );
+  }
+  if (trackingRequest) {
+    const request = trackingRequest;
+    const history = Array.isArray(request.tracking_history)
+      ? request.tracking_history
+      : [];
+
+    return (
+      <>
+        <style>{styles}</style>
+
+        <div className="wb-transfer">
+          <div className="wb-hero">
+            <small>WESTERN BILL • TRANSFERS</small>
+            <h2>Transfer Tracking</h2>
+            <p>Follow the latest updates on your bank transfer request.</p>
+          </div>
+
+          <div className="wb-card">
+            <button
+              className="wb-back"
+              onClick={() => setTrackingRequest(null)}
+            >
+              ← Back to Bank Transfer
+            </button>
+
+            <h3>{request.beneficiary_name}</h3>
+            <p>Bank: {request.bank_name}</p>
+            <p>Destination: {request.bank_country}</p>
+            <p>Request Status: <strong>{request.status}</strong></p>
+            <p>
+              Processing Stage:{" "}
+              <strong>{request.tracking_stage || "Request Received"}</strong>
+            </p>
+
+            {request.tracking_note && (
+              <div className="wb-success">{request.tracking_note}</div>
+            )}
+
+            {Number(request.fee_amount) > 0 && (
+              <p>Transfer Fee: {request.fee_amount}</p>
+            )}
+
+            {request.exchange_rate && (
+              <p>Exchange Rate: {request.exchange_rate}</p>
+            )}
+
+            {request.estimated_delivery && (
+              <p>
+                Estimated Delivery:{" "}
+                {new Date(request.estimated_delivery).toLocaleDateString()}
+              </p>
+            )}
+
+            <h3>Tracking History</h3>
+
+            {history.length === 0 ? (
+              <p className="wb-message">
+                Tracking updates will appear here when your transfer is updated.
+              </p>
+            ) : (
+              history.map((item: any, index: number) => (
+                <div
+                  key={`${request.id}-${index}`}
+                  style={{
+                    borderLeft: "3px solid #c9a45c",
+                    paddingLeft: "13px",
+                    marginTop: "16px"
+                  }}
+                >
+                  <strong>{item.stage}</strong>
+                  {item.note && <p>{item.note}</p>}
+                  {item.date && (
+                    <small>{new Date(item.date).toLocaleString()}</small>
+                  )}
+                </div>
+              ))
+            )}
+
+            <small style={{ display: "block", marginTop: "18px" }}>
+              Submitted: {new Date(request.created_at).toLocaleString()}
+            </small>
           </div>
         </div>
       </>
