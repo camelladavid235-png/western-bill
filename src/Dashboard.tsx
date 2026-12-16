@@ -823,6 +823,7 @@ const tierLabel =
     </div>
   </div>
 </div>
+          <div className="wb-account-bottom">
           <span className="wb-status-dot" />
           <span>{tr("account")} {status}</span>
           {customerCountry && (
