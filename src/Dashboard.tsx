@@ -194,10 +194,12 @@ const dashboardTranslations: Record<string, Record<string, string>> = {
   }
 };
 
+
 function BankIcon({ name, size = 22 }: { name: string; size?: number }) {
   const icons: Record<string, ReactNode> = {
     transfer: <><path d="M4 8h15l-3-3m3 3-3 3M20 16H5l3 3m-3-3 3-3" /></>,
     bank: <><path d="m3 9 9-6 9 6M5 10h14M6 10v9m4-9v9m4-9v9m4-9v9M3 21h18" /></>,
+    qr: <><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><path d="M14 14h3v3h-3zM20 14v2M14 20h2M19 19h2v2h-2z" /></>,
     history: <><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2" /></>,
     gift: <><rect x="3" y="9" width="18" height="12" rx="2" /><path d="M2 9h20v4H2zM12 9v12M12 9H7a2.5 2.5 0 1 1 2.5-2.5V9ZM12 9h5a2.5 2.5 0 1 0-2.5-2.5V9Z" /></>,
     card: <><rect x="2.5" y="5" width="19" height="14" rx="2.5" /><path d="M3 10h18M7 15h4" /></>,
@@ -213,14 +215,23 @@ function BankIcon({ name, size = 22 }: { name: string; size?: number }) {
   };
 
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
-      stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"
-      strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      style={{ display: "inline-block", flexShrink: 0 }}
+    >
       {icons[name] || icons.bank}
     </svg>
   );
 }
 
+    
 export default function Dashboard({
   user,
   profile,
