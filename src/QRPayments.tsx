@@ -4,13 +4,12 @@ import { supabase } from "./supabase";
 import { countryCurrencies } from "./currency";
 import QRCode from "qrcode";
 import { Html5QrcodeScanner } from "html5-qrcode";
-import { t } from "./translations";
+
 
 type Props = {
   user: any;
   profile: any;
     country?: string;
-  language?: string;
   exchangeRates: Record<string, number> | null;
   onNavigate: (page: string) => void;
   onRefresh: () => void;
@@ -25,7 +24,6 @@ type Recipient = {
 export default function QRPayments({
   profile,
   country,
-  language = "English",
   exchangeRates,
   onNavigate,
   onRefresh
