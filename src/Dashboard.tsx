@@ -772,59 +772,57 @@ const tierLabel =
 
         <div className="wb-card-divider" />
 
-        <div className="wb-account-meta">
-          <div>
-            <div className="wb-meta-label">{tr("accountHolder")}</div>
-            <div className="wb-meta-value">
-              {profile?.full_name || tr("customer")}
-            </div>
-          </div>
-          <div>
-
-<div>
-  <div className="wb-meta-label">{tr("accountNumber")}</div>
-  <div style={{
-    display: "flex",
-    alignItems: "center",
-    gap: "8px"
-  }}>
+<div className="wb-account-meta">
+  <div>
+    <div className="wb-meta-label">{tr("accountHolder")}</div>
     <div className="wb-meta-value">
-      {profile?.account_number || tr("notAvailable")}
+      {profile?.full_name || tr("customer")}
     </div>
+  </div>
 
-    {profile?.account_number && (
-      <button
-        type="button"
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(
-              String(profile.account_number)
-            );
-            alert("Account number copied!");
-          } catch {
-            alert("Unable to copy account number.");
-          }
-        }}
-        aria-label="Copy account number"
-        title="Copy account number"
-        style={{
-          border: "1px solid rgba(255,255,255,.35)",
-          borderRadius: "7px",
-          background: "rgba(255,255,255,.12)",
-          color: "#fff",
-          padding: "5px",
-          display: "grid",
-          placeItems: "center",
-          cursor: "pointer"
-        }}
-      >
-        <BankIcon name="copy" size={15} />
-      </button>
-    )}
+  <div>
+    <div className="wb-meta-label">{tr("accountNumber")}</div>
+    <div style={{
+      display: "flex",
+      alignItems: "center",
+      gap: "8px"
+    }}>
+      <div className="wb-meta-value">
+        {profile?.account_number || tr("notAvailable")}
+      </div>
+
+      {profile?.account_number && (
+        <button
+          type="button"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(
+                String(profile.account_number)
+              );
+              alert("Account number copied!");
+            } catch {
+              alert("Unable to copy account number.");
+            }
+          }}
+          aria-label="Copy account number"
+          title="Copy account number"
+          style={{
+            border: "1px solid rgba(255,255,255,.35)",
+            borderRadius: "7px",
+            background: "rgba(255,255,255,.12)",
+            color: "#fff",
+            padding: "5px",
+            display: "grid",
+            placeItems: "center",
+            cursor: "pointer"
+          }}
+        >
+          <BankIcon name="copy" size={15} />
+        </button>
+      )}
+    </div>
   </div>
 </div>
-
-
           <span className="wb-status-dot" />
           <span>{tr("account")} {status}</span>
           {customerCountry && (
