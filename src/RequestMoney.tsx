@@ -29,33 +29,31 @@ export default function RequestMoney({
 
     setLoading(true);
 
-    const [incomingResult, outgoingResult] = await Promise.all([
-      supabase
-        .from("money_requests")
-        .select("*")
-        .eq("payer_id", profile.id)
-        .order("created_at", { ascending: false }),
+    try {
+      const [incomingResult, outgoingResult] = await Promise.all([
+        supabase
+          .from("money_requests")
+          .select("*")
+          .eq("payer_id", profile.id)
+          .order("created_at", { ascending: false }),
 
-      supabase
-        .from("money_requests")
-        .select("*")
-        .eq("requester_id", profile.id)
-        .order("created_at", { ascending: false })
-    ]);
+        supabase
+          .from("money_requests")
+          .select("*")
+          .eq("requester_id", profile.id)
+          .order("created_at", { ascending: false })
+      ]);
 
-    if (incomingResult.error) {
-      setError(incomingResult.error.message);
-    } else {
+      if (incomingResult.error) throw incomingResult.error;
+      if (outgoingResult.error) throw outgoingResult.error;
+
       setIncoming(incomingResult.data || []);
-    }
-
-    if (outgoingResult.error) {
-      setError(outgoingResult.error.message);
-    } else {
       setOutgoing(outgoingResult.data || []);
+    } catch (err: any) {
+      setError(err.message || "Unable to load money requests.");
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   }
 
   useEffect(() => {
@@ -144,6 +142,7 @@ export default function RequestMoney({
       if (paymentError) throw paymentError;
 
       setSuccess("Payment completed successfully.");
+
       await loadRequests();
       onRefresh?.();
     } catch (err: any) {
@@ -187,7 +186,6 @@ export default function RequestMoney({
     }
   }
 
-
   function formatDate(value: string) {
     return new Date(value).toLocaleString();
   }
@@ -212,7 +210,9 @@ export default function RequestMoney({
           flexWrap: "wrap"
         }}>
           <strong>
-            {isIncoming ? "Payment requested from you" : "You requested"}
+            {isIncoming
+              ? "Payment requested from you"
+              : "You requested"}
           </strong>
 
           <span style={{
@@ -228,11 +228,17 @@ export default function RequestMoney({
           </span>
         </div>
 
-        <h2 style={{ margin: "12px 0 5px", color: "#102b4c" }}>
+        <h2 style={{
+          margin: "12px 0 5px",
+          color: "#102b4c"
+        }}>
           ${Number(request.amount_usd).toFixed(2)} USD
         </h2>
 
-        <p style={{ margin: "5px 0", color: "#53657b" }}>
+        <p style={{
+          margin: "5px 0",
+          color: "#53657b"
+        }}>
           {request.description || "Money request"}
         </p>
 
@@ -240,7 +246,6 @@ export default function RequestMoney({
           {formatDate(request.created_at)}
         </small>
 
-        
         {request.status === "pending" && (
           <div style={{
             display: "flex",
@@ -264,11 +269,15 @@ export default function RequestMoney({
                     cursor: "pointer"
                   }}
                 >
-                  {payingId === request.id ? "Processing..." : "Pay Now"}
+                  {payingId === request.id
+                    ? "Processing..."
+                    : "Pay Now"}
                 </button>
 
                 <button
-                  onClick={() => manageRequest(request.id, "decline")}
+                  onClick={() =>
+                    manageRequest(request.id, "decline")
+                  }
                   disabled={payingId === request.id}
                   style={{
                     width: "100%",
@@ -286,7 +295,9 @@ export default function RequestMoney({
               </>
             ) : (
               <button
-                onClick={() => manageRequest(request.id, "cancel")}
+                onClick={() =>
+                  manageRequest(request.id, "cancel")
+                }
                 disabled={payingId === request.id}
                 style={{
                   width: "100%",
@@ -304,8 +315,9 @@ export default function RequestMoney({
             )}
           </div>
         )}
-
-            
+      </div>
+    );
+  }
 
   return (
     <div style={{
@@ -328,8 +340,14 @@ export default function RequestMoney({
         ← Back
       </button>
 
-      <h2 style={{ marginBottom: "5px" }}>Request Money</h2>
-      <p style={{ color: "#aebed1", marginTop: 0 }}>
+      <h2 style={{ marginBottom: "5px" }}>
+        Request Money
+      </h2>
+
+      <p style={{
+        color: "#aebed1",
+        marginTop: 0
+      }}>
         Request payments from other Western Bill customers.
       </p>
 
@@ -340,9 +358,12 @@ export default function RequestMoney({
         padding: "18px",
         marginTop: "18px"
       }}>
-        <h3 style={{ marginTop: 0 }}>Create a Request</h3>
+        <h3 style={{ marginTop: 0 }}>
+          Create a Request
+        </h3>
 
         <label>Customer Account Number</label>
+
         <input
           value={accountNumber}
           onChange={e => setAccountNumber(e.target.value)}
@@ -360,6 +381,7 @@ export default function RequestMoney({
         />
 
         <label>Amount (USD)</label>
+
         <input
           type="number"
           min="0.01"
@@ -380,6 +402,7 @@ export default function RequestMoney({
         />
 
         <label>Description</label>
+
         <input
           value={description}
           onChange={e => setDescription(e.target.value)}
@@ -410,42 +433,65 @@ export default function RequestMoney({
             cursor: "pointer"
           }}
         >
-          {sending ? "Sending Request..." : "Send Money Request"}
+          {sending
+            ? "Sending Request..."
+            : "Send Money Request"}
         </button>
       </div>
 
       {error && (
-        <p style={{ color: "#ff8585", marginTop: "15px" }}>{error}</p>
+        <p style={{
+          color: "#ff8585",
+          marginTop: "15px"
+        }}>
+          {error}
+        </p>
       )}
 
       {success && (
-        <p style={{ color: "#75e0a4", marginTop: "15px" }}>{success}</p>
+        <p style={{
+          color: "#75e0a4",
+          marginTop: "15px"
+        }}>
+          {success}
+        </p>
       )}
 
       <div style={{ marginTop: "25px" }}>
         <h3>Incoming Requests</h3>
+
         {loading ? (
           <p>Loading requests...</p>
         ) : incoming.length ? (
-          incoming.map(request => requestCard(request, true))
+          incoming.map(request =>
+            requestCard(request, true)
+          )
         ) : (
-          <p style={{ color: "#aebed1" }}>No incoming requests yet.</p>
+          <p style={{ color: "#aebed1" }}>
+            No incoming requests yet.
+          </p>
         )}
       </div>
 
       <div style={{ marginTop: "25px" }}>
         <h3>Outgoing Requests</h3>
+
         {loading ? (
           <p>Loading requests...</p>
         ) : outgoing.length ? (
-          outgoing.map(request => requestCard(request, false))
+          outgoing.map(request =>
+            requestCard(request, false)
+          )
         ) : (
-          <p style={{ color: "#aebed1" }}>You haven't sent any requests yet.</p>
+          <p style={{ color: "#aebed1" }}>
+            You haven't sent any requests yet.
+          </p>
         )}
       </div>
 
       <button
         onClick={loadRequests}
+        disabled={loading}
         style={{
           width: "100%",
           padding: "13px",
@@ -454,10 +500,11 @@ export default function RequestMoney({
           borderRadius: "10px",
           background: "transparent",
           color: "#ffffff",
-          fontWeight: 700
+          fontWeight: 700,
+          cursor: "pointer"
         }}
       >
-        Refresh Requests
+        {loading ? "Refreshing..." : "Refresh Requests"}
       </button>
     </div>
   );
