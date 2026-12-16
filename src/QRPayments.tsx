@@ -46,7 +46,7 @@ export default function QRPayments({
 
   const scannerRef = useRef<Html5QrcodeScanner | null>(null);
 
-    const tr = (key: string) => t(language, key);
+   
 
   const currency = countryCurrencies[country || ""] || "USD";
 
