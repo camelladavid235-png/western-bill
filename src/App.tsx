@@ -19,6 +19,7 @@ import Bitcoin from "./Bitcoin";
 import AccountUpgrade from "./AccountUpgrade";
 import QRPayments from "./QRPayments";
 import RequestMoney from "./RequestMoney";
+import Statements from "./Statements";
 
 import { t } from "./translations";
 import { loadExchangeRates } from "./currency";
