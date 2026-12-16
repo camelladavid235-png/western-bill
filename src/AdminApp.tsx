@@ -96,6 +96,11 @@ export default function AdminApp() {
 
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [requests, setRequests] = useState<Request[]>([]);
+  const [trackingStages, setTrackingStages] = useState<Record<string, string>>({});
+const [trackingNotes, setTrackingNotes] = useState<Record<string, string>>({});
+const [trackingFees, setTrackingFees] = useState<Record<string, string>>({});
+const [trackingRates, setTrackingRates] = useState<Record<string, string>>({});
+const [trackingDates, setTrackingDates] = useState<Record<string, string>>({});
   const [bitcoinPayments, setBitcoinPayments] = useState<BitcoinPayment[]>([]);
   const [bitcoinConfirmations, setBitcoinConfirmations] = useState<
     Record<string, string>
