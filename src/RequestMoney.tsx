@@ -153,6 +153,41 @@ export default function RequestMoney({
     }
   }
 
+  async function manageRequest(
+    requestId: string,
+    action: "decline" | "cancel"
+  ) {
+    setError("");
+    setSuccess("");
+    setPayingId(requestId);
+
+    try {
+      const { error: actionError } = await supabase.rpc(
+        "manage_money_request",
+        {
+          p_request_id: requestId,
+          p_action: action
+        }
+      );
+
+      if (actionError) throw actionError;
+
+      setSuccess(
+        action === "decline"
+          ? "Payment request declined."
+          : "Payment request cancelled."
+      );
+
+      await loadRequests();
+      onRefresh?.();
+    } catch (err: any) {
+      setError(err.message || "Unable to update request.");
+    } finally {
+      setPayingId("");
+    }
+  }
+
+
   function formatDate(value: string) {
     return new Date(value).toLocaleString();
   }
