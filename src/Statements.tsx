@@ -1,7 +1,7 @@
 
 import { useMemo, useState } from "react";
 import { formatCurrency } from "./currency";
-import { t } from "./translations";
+
 
 type Props = {
   profile: any;
@@ -20,7 +20,7 @@ export default function Statements({
   country,
   exchangeRates
 }: Props) {
-  const tr = (key: string) => t(language, key);
+  
 
   const words: Record<string, Record<string, string>> = {
     English: {
