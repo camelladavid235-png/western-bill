@@ -12,7 +12,7 @@ type Customer = {
   account_number: string;
   balance: number;
   account_status: string;
-};
+ };
 
 type Request = {
   id: string;
@@ -26,7 +26,15 @@ type Request = {
   description: string;
   status: string;
   created_at: string;
+  tracking_stage?: string;
+  tracking_note?: string;
+  tracking_history?: any[];
+  fee_amount?: number;
+  exchange_rate?: number;
+  estimated_delivery?: string;
+  updated_at?: string;
 };
+
 
 type BitcoinPayment = {
   id: string;
