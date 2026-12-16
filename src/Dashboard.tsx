@@ -195,6 +195,7 @@ const dashboardTranslations: Record<string, Record<string, string>> = {
 };
 
 
+
 function BankIcon({ name, size = 22 }: { name: string; size?: number }) {
   const icons: Record<string, ReactNode> = {
     transfer: <><path d="M4 8h15l-3-3m3 3-3 3M20 16H5l3 3m-3-3 3-3" /></>,
@@ -212,7 +213,8 @@ function BankIcon({ name, size = 22 }: { name: string; size?: number }) {
     received: <><path d="M12 3v14m-6-6 6 6 6-6M4 21h16" /></>,
     sent: <><path d="M12 21V7m-6 6 6-6 6 6M4 3h16" /></>,
     eye: <><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></>,
-    eyeOff: <><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10 10 0 0 1 12 5c6.5 0 10 7 10 7a16 16 0 0 1-3 3.7M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.4 0 2.6-.3 3.7-.8" /></>
+    eyeOff: <><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10 10 0 0 1 12 5c6.5 0 10 7 10 7a16 16 0 0 1-3 3.7M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.4 0 2.6-.3 3.7-.8" /></>,
+    copy: <><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" /></>
   };
 
   return (
@@ -231,6 +233,7 @@ function BankIcon({ name, size = 22 }: { name: string; size?: number }) {
     </svg>
   );
 }
+
 
 
 export default function Dashboard({
@@ -777,14 +780,51 @@ const tierLabel =
             </div>
           </div>
           <div>
-            <div className="wb-meta-label">{tr("accountNumber")}</div>
-            <div className="wb-meta-value">
-              {profile?.account_number || tr("notAvailable")}
-            </div>
-          </div>
-        </div>
 
-        <div className="wb-account-bottom">
+<div>
+  <div className="wb-meta-label">{tr("accountNumber")}</div>
+  <div style={{
+    display: "flex",
+    alignItems: "center",
+    gap: "8px"
+  }}>
+    <div className="wb-meta-value">
+      {profile?.account_number || tr("notAvailable")}
+    </div>
+
+    {profile?.account_number && (
+      <button
+        type="button"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(
+              String(profile.account_number)
+            );
+            alert("Account number copied!");
+          } catch {
+            alert("Unable to copy account number.");
+          }
+        }}
+        aria-label="Copy account number"
+        title="Copy account number"
+        style={{
+          border: "1px solid rgba(255,255,255,.35)",
+          borderRadius: "7px",
+          background: "rgba(255,255,255,.12)",
+          color: "#fff",
+          padding: "5px",
+          display: "grid",
+          placeItems: "center",
+          cursor: "pointer"
+        }}
+      >
+        <BankIcon name="copy" size={15} />
+      </button>
+    )}
+  </div>
+</div>
+
+
           <span className="wb-status-dot" />
           <span>{tr("account")} {status}</span>
           {customerCountry && (
