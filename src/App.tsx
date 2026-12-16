@@ -557,6 +557,14 @@ async function loadData() {
             onRefresh={loadData}
           />
         )}
+          {/* REQUEST MONEY */}
+        {page === "Request Money" && (
+          <RequestMoney
+            profile={profile}
+            onNavigate={setPage}
+            onRefresh={loadData}
+          />
+        )}
 
         {/* TRANSACTION HISTORY */}
 
