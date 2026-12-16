@@ -953,6 +953,100 @@ export default function Transfers({
             />
           </div>
         )}
+        {external && (
+          <div className="wb-card">
+            <div className="wb-card-title">
+              <div className="wb-step">04</div>
+              <div>
+                <strong>International Payment Tracking</strong>
+                <small>Follow the progress of your bank transfer requests.</small>
+              </div>
+            </div>
+
+            {externalRequests.length === 0 ? (
+              <p className="wb-message">
+                Your transfer tracking updates will appear here after you submit a bank transfer request.
+              </p>
+            ) : (
+              externalRequests.map((request: any) => {
+                const history = Array.isArray(request.tracking_history)
+                  ? request.tracking_history
+                  : [];
+
+                return (
+                  <div
+                    key={request.id}
+                    style={{
+                      border: "1px solid rgba(255,255,255,0.15)",
+                      borderRadius: "12px",
+                      padding: "14px",
+                      marginTop: "14px"
+                    }}
+                  >
+                    <h3>{request.beneficiary_name}</h3>
+                    <p>Bank: {request.bank_name}</p>
+                    <p>Destination: {request.bank_country}</p>
+                    <p>Request Status: <strong>{request.status}</strong></p>
+                    <p>
+                      Processing Stage:{" "}
+                      <strong>{request.tracking_stage || "Request Received"}</strong>
+                    </p>
+
+                    {request.tracking_note && (
+                      <div className="wb-success">{request.tracking_note}</div>
+                    )}
+
+                    {Number(request.fee_amount) > 0 && (
+                      <p>Transfer Fee: {request.fee_amount}</p>
+                    )}
+
+                    {request.exchange_rate && (
+                      <p>Exchange Rate: {request.exchange_rate}</p>
+                    )}
+
+                    {request.estimated_delivery && (
+                      <p>
+                        Estimated Delivery:{" "}
+                        {new Date(request.estimated_delivery).toLocaleDateString()}
+                      </p>
+                    )}
+
+                    <div style={{ marginTop: "16px" }}>
+                      <strong>Tracking History</strong>
+
+                      {history.length === 0 ? (
+                        <p className="wb-message">
+                          Your tracking history will appear when an update is made.
+                        </p>
+                      ) : (
+                        history.map((item: any, index: number) => (
+                          <div
+                            key={`${request.id}-${index}`}
+                            style={{
+                              borderLeft: "2px solid #c9a45c",
+                              paddingLeft: "12px",
+                              marginTop: "12px"
+                            }}
+                          >
+                            <strong>{item.stage}</strong>
+                            {item.note && <p>{item.note}</p>}
+                            {item.date && (
+                              <small>{new Date(item.date).toLocaleString()}</small>
+                            )}
+                          </div>
+                        ))
+                      )}
+                    </div>
+
+                    <small style={{ display: "block", marginTop: "12px" }}>
+                      Submitted: {new Date(request.created_at).toLocaleString()}
+                    </small>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        )}
 
         {!external && (
           <div className="wb-card">
