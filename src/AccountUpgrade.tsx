@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { supabase } from "./supabase";
@@ -7,6 +6,7 @@ type Props = {
   user: any;
   profile: any;
   country?: string;
+  language?: string;
 };
 
 type Application = {
@@ -32,21 +32,301 @@ type Payment = {
 };
 
 const receivingAddress =
-  "bc1qq2wl8t9w8w37tucvvnn4sukju52x4p56z2mxu";
+  "bc1qq2wl9t8w8w37tucvvnn4sukju52x4p56z2mxu";
+
+const translations: Record<string, Record<string, string>> = {
+  English: {
+    title: "Account Upgrade Centre",
+    subtitle: "Apply for a Western Bill Gold or Platinum membership.",
+    choose: "Choose Your Membership",
+    gold: "Gold Membership",
+    platinum: "Platinum Membership",
+    selected: "Selected",
+    personal: "Personal Information",
+    fullName: "Full name",
+    email: "Email address",
+    phone: "Phone number",
+    address: "Residential address",
+    dob: "Date of birth",
+    reason: "Reason for upgrading (optional)",
+    selfie: "Live Selfie Capture",
+    cameraInfo: "Allow camera access and take a current photo of yourself.",
+    openCamera: "Open Front Camera",
+    capture: "Capture Selfie",
+    signature: "Your Signature",
+    signatureInfo: "Sign inside the box using your finger.",
+    saveSignature: "Save Signature",
+    clearSignature: "Clear Signature",
+    submit: "Submit Upgrade Application",
+    submitting: "Submitting...",
+    applications: "My Upgrade Applications",
+    noApplications: "You have not submitted an upgrade application.",
+    fee: "Service fee",
+    awaitingFee: "Awaiting administrator fee",
+    viewSelfie: "View My Selfie",
+    viewSignature: "View My Signature",
+    adminNote: "Administrator note",
+    bitcoin: "Pay Your Upgrade Fee with Bitcoin",
+    bitcoinAddress: "Receiving address",
+    copyAddress: "Copy Bitcoin Address",
+    txid: "Bitcoin transaction ID",
+    submitPayment: "Submit Bitcoin Payment Reference",
+    refresh: "Refresh Applications",
+    active: "ACTIVE MEMBERSHIP",
+    member: "MEMBER",
+    premium: "PREMIUM PERSONAL BANKING",
+    approved: "Your membership upgrade has been approved.",
+    rejected: "Your upgrade application was rejected.",
+    paymentStatus: "Payment status",
+    applicationStatus: "Application status",
+    submitted: "Submitted",
+    selfieReady: "Selfie captured and ready.",
+    signatureSaved: "Signature saved.",
+    cameraReady: "Camera is ready.",
+    required: "Please complete all required personal details.",
+    needSelfie: "Please capture your live selfie.",
+    needSignature: "Please draw and save your signature.",
+    signIn: "Please sign in again.",
+    alreadyUpgraded: "Your account already has an upgraded membership. You cannot request another upgrade.",
+    invalidTxid: "Enter a valid 64-character Bitcoin transaction ID.",
+    paymentExists: "A payment has already been submitted for this application.",
+    feeMissing: "The administrator has not set your service fee yet.",
+    paymentSent: "Bitcoin payment reference submitted for verification.",
+    applicationSent: "Your upgrade application has been submitted successfully.",
+    cameraError: "Unable to access the camera.",
+    cameraUnavailable: "Camera access is unavailable. Open Western Bill using a secure HTTPS connection.",
+    captureError: "Unable to capture selfie.",
+    documentError: "Unable to open document.",
+    copySuccess: "Bitcoin address copied.",
+    sendBitcoin: "Send the Bitcoin equivalent of the exact service fee. Check the amount carefully before sending.",
+    selfiePrivate: "Your selfie and signature are stored privately for application review. They are used for this membership application."
+  },
+
+  Portuguese: {
+    title: "Centro de Atualização da Conta",
+    subtitle: "Solicite uma associação Western Bill Gold ou Platinum.",
+    choose: "Escolha sua associação",
+    gold: "Associação Gold",
+    platinum: "Associação Platinum",
+    selected: "Selecionado",
+    personal: "Informações pessoais",
+    fullName: "Nome completo",
+    email: "Endereço de e-mail",
+    phone: "Número de telefone",
+    address: "Endereço residencial",
+    dob: "Data de nascimento",
+    reason: "Motivo da atualização (opcional)",
+    selfie: "Captura de selfie ao vivo",
+    cameraInfo: "Permita o acesso à câmera e tire uma foto atual.",
+    openCamera: "Abrir câmera frontal",
+    capture: "Capturar selfie",
+    signature: "Sua assinatura",
+    signatureInfo: "Assine dentro da caixa usando o dedo.",
+    saveSignature: "Salvar assinatura",
+    clearSignature: "Limpar assinatura",
+    submit: "Enviar solicitação de atualização",
+    submitting: "Enviando...",
+    applications: "Minhas solicitações",
+    noApplications: "Você ainda não enviou uma solicitação.",
+    fee: "Taxa de serviço",
+    awaitingFee: "Aguardando taxa do administrador",
+    viewSelfie: "Ver minha selfie",
+    viewSignature: "Ver minha assinatura",
+    adminNote: "Nota do administrador",
+    bitcoin: "Pague sua taxa com Bitcoin",
+    bitcoinAddress: "Endereço de recebimento",
+    copyAddress: "Copiar endereço Bitcoin",
+    txid: "ID da transação Bitcoin",
+    submitPayment: "Enviar referência do pagamento",
+    refresh: "Atualizar solicitações",
+    active: "ASSOCIAÇÃO ATIVA",
+    member: "MEMBRO",
+    premium: "SERVIÇOS BANCÁRIOS PREMIUM",
+    approved: "Sua atualização foi aprovada.",
+    rejected: "Sua solicitação foi rejeitada.",
+    paymentStatus: "Status do pagamento",
+    applicationStatus: "Status da solicitação",
+    submitted: "Enviado",
+    selfieReady: "Selfie capturada.",
+    signatureSaved: "Assinatura salva.",
+    cameraReady: "Câmera pronta.",
+    required: "Preencha todos os dados pessoais obrigatórios.",
+    needSelfie: "Capture sua selfie.",
+    needSignature: "Desenhe e salve sua assinatura.",
+    signIn: "Faça login novamente.",
+    alreadyUpgraded: "Sua conta já possui uma associação atualizada.",
+    invalidTxid: "Digite um ID Bitcoin válido de 64 caracteres.",
+    paymentExists: "Um pagamento já foi enviado para esta solicitação.",
+    feeMissing: "O administrador ainda não definiu sua taxa.",
+    paymentSent: "Referência do pagamento enviada para verificação.",
+    applicationSent: "Sua solicitação foi enviada com sucesso.",
+    cameraError: "Não foi possível acessar a câmera.",
+    cameraUnavailable: "Câmera indisponível. Abra o Western Bill por uma conexão HTTPS segura.",
+    captureError: "Não foi possível capturar a selfie.",
+    documentError: "Não foi possível abrir o documento.",
+    copySuccess: "Endereço Bitcoin copiado.",
+    sendBitcoin: "Envie o equivalente em Bitcoin da taxa exata. Confira o valor antes de enviar.",
+    selfiePrivate: "Sua selfie e assinatura são armazenadas de forma privada para análise."
+  },
+
+  French: {
+    title: "Centre de mise à niveau du compte",
+    subtitle: "Demandez une adhésion Western Bill Gold ou Platinum.",
+    choose: "Choisissez votre adhésion",
+    gold: "Adhésion Gold",
+    platinum: "Adhésion Platinum",
+    selected: "Sélectionné",
+    personal: "Informations personnelles",
+    fullName: "Nom complet",
+    email: "Adresse e-mail",
+    phone: "Numéro de téléphone",
+    address: "Adresse résidentielle",
+    dob: "Date de naissance",
+    reason: "Motif de la mise à niveau (facultatif)",
+    selfie: "Capture de selfie en direct",
+    cameraInfo: "Autorisez la caméra et prenez une photo récente.",
+    openCamera: "Ouvrir la caméra avant",
+    capture: "Prendre un selfie",
+    signature: "Votre signature",
+    signatureInfo: "Signez dans la zone avec votre doigt.",
+    saveSignature: "Enregistrer la signature",
+    clearSignature: "Effacer la signature",
+    submit: "Envoyer la demande",
+    submitting: "Envoi...",
+    applications: "Mes demandes",
+    noApplications: "Vous n'avez envoyé aucune demande.",
+    fee: "Frais de service",
+    awaitingFee: "En attente des frais de l'administrateur",
+    viewSelfie: "Voir mon selfie",
+    viewSignature: "Voir ma signature",
+    adminNote: "Note de l'administrateur",
+    bitcoin: "Payer les frais avec Bitcoin",
+    bitcoinAddress: "Adresse de réception",
+    copyAddress: "Copier l'adresse Bitcoin",
+    txid: "ID de transaction Bitcoin",
+    submitPayment: "Envoyer la référence du paiement",
+    refresh: "Actualiser les demandes",
+    active: "ADHÉSION ACTIVE",
+    member: "MEMBRE",
+    premium: "SERVICES BANCAIRES PREMIUM",
+    approved: "Votre mise à niveau a été approuvée.",
+    rejected: "Votre demande a été rejetée.",
+    paymentStatus: "Statut du paiement",
+    applicationStatus: "Statut de la demande",
+    submitted: "Envoyé",
+    selfieReady: "Selfie capturé.",
+    signatureSaved: "Signature enregistrée.",
+    cameraReady: "Caméra prête.",
+    required: "Veuillez remplir toutes les informations obligatoires.",
+    needSelfie: "Veuillez prendre votre selfie.",
+    needSignature: "Veuillez dessiner et enregistrer votre signature.",
+    signIn: "Veuillez vous reconnecter.",
+    alreadyUpgraded: "Votre compte possède déjà une adhésion supérieure.",
+    invalidTxid: "Saisissez un ID Bitcoin valide de 64 caractères.",
+    paymentExists: "Un paiement a déjà été envoyé pour cette demande.",
+    feeMissing: "L'administrateur n'a pas encore défini les frais.",
+    paymentSent: "Référence du paiement envoyée pour vérification.",
+    applicationSent: "Votre demande a été envoyée avec succès.",
+    cameraError: "Impossible d'accéder à la caméra.",
+    cameraUnavailable: "Caméra indisponible. Ouvrez Western Bill avec une connexion HTTPS sécurisée.",
+    captureError: "Impossible de capturer le selfie.",
+    documentError: "Impossible d'ouvrir le document.",
+    copySuccess: "Adresse Bitcoin copiée.",
+    sendBitcoin: "Envoyez l'équivalent Bitcoin des frais exacts. Vérifiez le montant avant l'envoi.",
+    selfiePrivate: "Votre selfie et votre signature sont conservés en privé pour examen."
+  },
+
+  Spanish: {
+    title: "Centro de actualización de cuenta",
+    subtitle: "Solicita una membresía Western Bill Gold o Platinum.",
+    choose: "Elige tu membresía",
+    gold: "Membresía Gold",
+    platinum: "Membresía Platinum",
+    selected: "Seleccionado",
+    personal: "Información personal",
+    fullName: "Nombre completo",
+    email: "Correo electrónico",
+    phone: "Número de teléfono",
+    address: "Dirección residencial",
+    dob: "Fecha de nacimiento",
+    reason: "Motivo de la actualización (opcional)",
+    selfie: "Captura de selfie en vivo",
+    cameraInfo: "Permite el acceso a la cámara y toma una foto actual.",
+    openCamera: "Abrir cámara frontal",
+    capture: "Capturar selfie",
+    signature: "Tu firma",
+    signatureInfo: "Firma dentro del recuadro con el dedo.",
+    saveSignature: "Guardar firma",
+    clearSignature: "Borrar firma",
+    submit: "Enviar solicitud de actualización",
+    submitting: "Enviando...",
+    applications: "Mis solicitudes",
+    noApplications: "No has enviado ninguna solicitud.",
+    fee: "Tarifa de servicio",
+    awaitingFee: "Esperando la tarifa del administrador",
+    viewSelfie: "Ver mi selfie",
+    viewSignature: "Ver mi firma",
+    adminNote: "Nota del administrador",
+    bitcoin: "Paga tu tarifa con Bitcoin",
+    bitcoinAddress: "Dirección de recepción",
+    copyAddress: "Copiar dirección Bitcoin",
+    txid: "ID de transacción Bitcoin",
+    submitPayment: "Enviar referencia del pago",
+    refresh: "Actualizar solicitudes",
+    active: "MEMBRESÍA ACTIVA",
+    member: "MIEMBRO",
+    premium: "BANCA PERSONAL PREMIUM",
+    approved: "Tu actualización ha sido aprobada.",
+    rejected: "Tu solicitud ha sido rechazada.",
+    paymentStatus: "Estado del pago",
+    applicationStatus: "Estado de la solicitud",
+    submitted: "Enviado",
+    selfieReady: "Selfie capturada.",
+    signatureSaved: "Firma guardada.",
+    cameraReady: "Cámara lista.",
+    required: "Completa todos los datos personales obligatorios.",
+    needSelfie: "Captura tu selfie en vivo.",
+    needSignature: "Dibuja y guarda tu firma.",
+    signIn: "Inicia sesión de nuevo.",
+    alreadyUpgraded: "Tu cuenta ya tiene una membresía actualizada.",
+    invalidTxid: "Introduce un ID Bitcoin válido de 64 caracteres.",
+    paymentExists: "Ya se ha enviado un pago para esta solicitud.",
+    feeMissing: "El administrador aún no ha establecido la tarifa.",
+    paymentSent: "Referencia del pago enviada para verificación.",
+    applicationSent: "Tu solicitud se ha enviado correctamente.",
+    cameraError: "No se puede acceder a la cámara.",
+    cameraUnavailable: "Cámara no disponible. Abre Western Bill mediante una conexión HTTPS segura.",
+    captureError: "No se pudo capturar la selfie.",
+    documentError: "No se pudo abrir el documento.",
+    copySuccess: "Dirección Bitcoin copiada.",
+    sendBitcoin: "Envía el equivalente en Bitcoin de la tarifa exacta. Comprueba el importe antes de enviar.",
+    selfiePrivate: "Tu selfie y firma se almacenan de forma privada para su revisión."
+  }
+};
 
 export default function AccountUpgrade({
   user,
   profile,
-  country = "Nigeria"
+  country = "Nigeria",
+  language = "English"
 }: Props) {
+  const words = translations[language] || translations.English;
+  const w = (key: string) => words[key] || translations.English[key] || key;
+
   const videoRef = useRef<HTMLVideoElement>(null);
   const cameraStream = useRef<MediaStream | null>(null);
   const signatureCanvas = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(false);
 
   const [tier, setTier] = useState("GOLD");
-const currentTier = String(profile?.account_tier || "STANDARD").toUpperCase();
-const alreadyUpgraded = currentTier === "GOLD" || currentTier === "PLATINUM";
+
+  const currentTier = String(
+    profile?.account_tier || "STANDARD"
+  ).toUpperCase();
+
+  const alreadyUpgraded =
+    currentTier === "GOLD" || currentTier === "PLATINUM";
+
   const [fullName, setFullName] = useState(profile?.full_name || "");
   const [email, setEmail] = useState(user?.email || "");
   const [phone, setPhone] = useState("");
@@ -57,6 +337,7 @@ const alreadyUpgraded = currentTier === "GOLD" || currentTier === "PLATINUM";
   const [selfie, setSelfie] = useState<Blob | null>(null);
   const [signature, setSignature] = useState<Blob | null>(null);
   const [cameraMessage, setCameraMessage] = useState("");
+
   const [applications, setApplications] = useState<Application[]>([]);
   const [payments, setPayments] = useState<Payment[]>([]);
   const [txids, setTxids] = useState<Record<string, string>>({});
@@ -103,16 +384,13 @@ const alreadyUpgraded = currentTier === "GOLD" || currentTier === "PLATINUM";
     setApplications((appResult.data || []) as Application[]);
     setPayments((paymentResult.data || []) as Payment[]);
   }
-
   async function startCamera() {
     setError("");
     setCameraMessage("");
 
     try {
       if (!navigator.mediaDevices?.getUserMedia) {
-        throw new Error(
-          "Camera access is unavailable. Open Western Bill using a secure HTTPS connection."
-        );
+        throw new Error(w("cameraUnavailable"));
       }
 
       cameraStream.current?.getTracks().forEach(track => track.stop());
@@ -129,12 +407,10 @@ const alreadyUpgraded = currentTier === "GOLD" || currentTier === "PLATINUM";
         await videoRef.current.play();
       }
 
-      setCameraMessage("Camera is ready.");
+      setCameraMessage(w("cameraReady"));
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to access the camera."
+        err instanceof Error ? err.message : w("cameraError")
       );
     }
   }
@@ -143,7 +419,7 @@ const alreadyUpgraded = currentTier === "GOLD" || currentTier === "PLATINUM";
     const video = videoRef.current;
 
     if (!video || !video.videoWidth) {
-      setError("Start the camera before taking your selfie.");
+      setError(w("cameraError"));
       return;
     }
 
@@ -154,7 +430,7 @@ const alreadyUpgraded = currentTier === "GOLD" || currentTier === "PLATINUM";
     const context = canvas.getContext("2d");
 
     if (!context) {
-      setError("Unable to capture selfie.");
+      setError(w("captureError"));
       return;
     }
 
@@ -162,12 +438,13 @@ const alreadyUpgraded = currentTier === "GOLD" || currentTier === "PLATINUM";
 
     canvas.toBlob(blob => {
       if (!blob) {
-        setError("Unable to create selfie image.");
+        setError(w("captureError"));
         return;
       }
 
       setSelfie(blob);
-      setCameraMessage("Selfie captured successfully.");
+      setCameraMessage(w("selfieReady"));
+
       cameraStream.current?.getTracks().forEach(track => track.stop());
       cameraStream.current = null;
 
@@ -216,8 +493,7 @@ const alreadyUpgraded = currentTier === "GOLD" || currentTier === "PLATINUM";
 
   function stopDrawing() {
     drawing.current = false;
-    const canvas = signatureCanvas.current;
-    canvas?.getContext("2d")?.closePath();
+    signatureCanvas.current?.getContext("2d")?.closePath();
   }
 
   function clearSignature() {
@@ -239,7 +515,7 @@ const alreadyUpgraded = currentTier === "GOLD" || currentTier === "PLATINUM";
     canvas.toBlob(blob => {
       if (blob) {
         setSignature(blob);
-        setMessage("Signature saved.");
+        setMessage(w("signatureSaved"));
       }
     }, "image/png");
   }
@@ -249,13 +525,14 @@ const alreadyUpgraded = currentTier === "GOLD" || currentTier === "PLATINUM";
     setMessage("");
 
     if (!user?.id) {
-      setError("Please sign in again.");
+      setError(w("signIn"));
       return;
     }
-if (alreadyUpgraded) {
-  setError("Your account already has an upgraded membership. You cannot request another upgrade.");
-  return;
-}
+
+    if (alreadyUpgraded) {
+      setError(w("alreadyUpgraded"));
+      return;
+    }
 
     if (
       !fullName.trim() ||
@@ -264,17 +541,17 @@ if (alreadyUpgraded) {
       !residentialAddress.trim() ||
       !dateOfBirth
     ) {
-      setError("Please complete all required personal details.");
+      setError(w("required"));
       return;
     }
 
     if (!selfie) {
-      setError("Please capture your live selfie.");
+      setError(w("needSelfie"));
       return;
     }
 
     if (!signature) {
-      setError("Please draw and save your signature.");
+      setError(w("needSignature"));
       return;
     }
 
@@ -299,14 +576,13 @@ if (alreadyUpgraded) {
         .single();
 
       if (insertError || !application) {
-        throw new Error(insertError?.message || "Application could not be created.");
+        throw new Error(
+          insertError?.message || "Application could not be created."
+        );
       }
 
-      const selfiePath =
-        `${user.id}/${application.id}/selfie.jpg`;
-
-      const signaturePath =
-        `${user.id}/${application.id}/signature.png`;
+      const selfiePath = `${user.id}/${application.id}/selfie.jpg`;
+      const signaturePath = `${user.id}/${application.id}/signature.png`;
 
       const { error: selfieError } = await supabase.storage
         .from("account-upgrade-documents")
@@ -337,7 +613,7 @@ if (alreadyUpgraded) {
 
       if (saveError) throw saveError;
 
-      setMessage("Your upgrade application has been submitted successfully.");
+      setMessage(w("applicationSent"));
       setSelfie(null);
       setSignature(null);
       setResidentialAddress("");
@@ -357,7 +633,6 @@ if (alreadyUpgraded) {
       setLoading(false);
     }
   }
-
   async function submitUpgradePayment(application: Application) {
     setError("");
     setMessage("");
@@ -365,12 +640,12 @@ if (alreadyUpgraded) {
     const txid = (txids[application.id] || "").trim().toLowerCase();
 
     if (!application.service_fee || application.service_fee <= 0) {
-      setError("The administrator has not set your service fee yet.");
+      setError(w("feeMissing"));
       return;
     }
 
     if (!/^[a-f0-9]{64}$/.test(txid)) {
-      setError("Enter a valid 64-character Bitcoin transaction ID.");
+      setError(w("invalidTxid"));
       return;
     }
 
@@ -379,7 +654,7 @@ if (alreadyUpgraded) {
     );
 
     if (existingPayment) {
-      setError("A payment has already been submitted for this application.");
+      setError(w("paymentExists"));
       return;
     }
 
@@ -399,7 +674,7 @@ if (alreadyUpgraded) {
 
       if (error) throw error;
 
-      setMessage("Bitcoin payment reference submitted for verification.");
+      setMessage(w("paymentSent"));
       setTxids(old => ({ ...old, [application.id]: "" }));
       await loadApplications();
     } catch (err) {
@@ -421,7 +696,7 @@ if (alreadyUpgraded) {
       .createSignedUrl(path, 300);
 
     if (error || !data?.signedUrl) {
-      setError(error?.message || "Unable to open document.");
+      setError(error?.message || w("documentError"));
       return;
     }
 
@@ -463,366 +738,419 @@ if (alreadyUpgraded) {
   };
 
   return (
-    <div className="wb-account-upgrade-page" style={{
-      maxWidth: 680,
-      margin: "0 auto",
-      padding: 16,
-      color: "#173451",
-      fontFamily: "Arial, sans-serif"
-    }}>
-      <div style={{
-        background: "linear-gradient(135deg,#0B2545,#1769aa)",
-        color: "#fff",
-        borderRadius: 18,
-        padding: 23,
-        marginBottom: 18
-      }}>
-        <h2 style={{ marginTop: 0 }}>Account Upgrade Centre</h2>
-        <p style={{ marginBottom: 0 }}>
-          Apply for a Western Bill Gold or Platinum membership.
-        </p>
+    <div
+      className="wb-account-upgrade-page"
+      style={{
+        maxWidth: 680,
+        margin: "0 auto",
+        padding: 16,
+        color: "#173451",
+        fontFamily: "Arial, sans-serif"
+      }}
+    >
+      <div
+        style={{
+          background: "linear-gradient(135deg,#0B2545,#1769aa)",
+          color: "#fff",
+          borderRadius: 18,
+          padding: 23,
+          marginBottom: 18
+        }}
+      >
+        <h2 style={{ marginTop: 0 }}>{w("title")}</h2>
+        <p style={{ marginBottom: 0 }}>{w("subtitle")}</p>
       </div>
 
-            {!alreadyUpgraded && (
+      {!alreadyUpgraded && (
         <>
+          <div style={card}>
+            <h3>{w("choose")}</h3>
 
-      <div style={card}>
-        <h3>Choose Your Membership</h3>
+            {["GOLD", "PLATINUM"].map(option => (
+              <button
+                key={option}
+                type="button"
+                onClick={() => setTier(option)}
+                style={{
+                  ...button,
+                  background: tier === option ? "#d8b56c" : "#eef4fa",
+                  color: tier === option ? "#102b49" : "#173451",
+                  border: "1px solid #dce6f0"
+                }}
+              >
+                {option === "GOLD" ? `🥇 ${w("gold")}` : `💎 ${w("platinum")}`}
+                {tier === option ? ` — ${w("selected")}` : ""}
+              </button>
+            ))}
+          </div>
 
-        {["GOLD", "PLATINUM"].map(option => (
-          <button
-            key={option}
-            type="button"
-            onClick={() => setTier(option)}
-            style={{
-              ...button,
-              background: tier === option ? "#d8b56c" : "#eef4fa",
-              color: tier === option ? "#102b49" : "#173451",
-              border: "1px solid #dce6f0"
-            }}
-          >
-            {option === "GOLD" ? "🥇 Gold Membership" : "💎 Platinum Membership"}
-            {tier === option ? " — Selected" : ""}
-          </button>
-        ))}
-      </div>
+          <div style={card}>
+            <h3>{w("personal")}</h3>
 
-      <div style={card}>
-        <h3>Personal Information</h3>
+            <label>{w("fullName")} *</label>
+            <input
+              style={input}
+              value={fullName}
+              onChange={e => setFullName(e.target.value)}
+            />
 
-        <label>Full name *</label>
-        <input style={input} value={fullName}
-          onChange={e => setFullName(e.target.value)} />
+            <label>{w("email")} *</label>
+            <input
+              style={input}
+              type="email"
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+            />
 
-        <label>Email address *</label>
-        <input style={input} type="email" value={email}
-          onChange={e => setEmail(e.target.value)} />
+            <label>{w("phone")} *</label>
+            <input
+              style={input}
+              value={phone}
+              onChange={e => setPhone(e.target.value)}
+              placeholder={w("phone")}
+            />
 
-        <label>Phone number *</label>
-        <input style={input} value={phone}
-          onChange={e => setPhone(e.target.value)}
-          placeholder="Enter phone number" />
+            <label>{w("address")} *</label>
+            <textarea
+              style={{ ...input, minHeight: 80 }}
+              value={residentialAddress}
+              onChange={e => setResidentialAddress(e.target.value)}
+            />
 
-        <label>Residential address *</label>
-        <textarea
-          style={{ ...input, minHeight: 80 }}
-          value={residentialAddress}
-          onChange={e => setResidentialAddress(e.target.value)}
-        />
+            <label>{w("dob")} *</label>
+            <input
+              style={input}
+              type="date"
+              value={dateOfBirth}
+              onChange={e => setDateOfBirth(e.target.value)}
+            />
 
-        <label>Date of birth *</label>
-        <input style={input} type="date" value={dateOfBirth}
-          onChange={e => setDateOfBirth(e.target.value)} />
+            <label>{w("reason")}</label>
+            <textarea
+              style={{ ...input, minHeight: 75 }}
+              value={reason}
+              onChange={e => setReason(e.target.value)}
+              placeholder={w("reason")}
+            />
+          </div>
 
-        <label>Reason for upgrading (optional)</label>
-        <textarea
-          style={{ ...input, minHeight: 75 }}
-          value={reason}
-          onChange={e => setReason(e.target.value)}
-          placeholder="Tell us why you want to upgrade"
-        />
-      </div>
+          <div style={card}>
+            <h3>{w("selfie")}</h3>
+            <p style={{ color: "#718096", fontSize: 13 }}>
+              {w("cameraInfo")}
+            </p>
 
-      <div style={card}>
-        <h3>Live Selfie Capture</h3>
-        <p style={{ color: "#718096", fontSize: 13 }}>
-          Allow camera access and take a current photo of yourself.
-        </p>
+            <video
+              ref={videoRef}
+              autoPlay
+              playsInline
+              muted
+              style={{
+                width: "100%",
+                maxHeight: 320,
+                background: "#101d30",
+                borderRadius: 12
+              }}
+            />
 
-        <video
-          ref={videoRef}
-          autoPlay
-          playsInline
-          muted
-          style={{
-            width: "100%",
-            maxHeight: 320,
-            background: "#101d30",
-            borderRadius: 12
-          }}
-        />
+            <button type="button" style={button} onClick={startCamera}>
+              {w("openCamera")}
+            </button>
 
-        <button type="button" style={button} onClick={startCamera}>
-          Open Front Camera
-        </button>
+            <button
+              type="button"
+              style={{
+                ...button,
+                background: "#d8b56c",
+                color: "#102b49"
+              }}
+              onClick={captureSelfie}
+            >
+              {w("capture")}
+            </button>
 
-        <button type="button" style={{
-          ...button,
-          background: "#d8b56c",
-          color: "#102b49"
-        }} onClick={captureSelfie}>
-          Capture Selfie
-        </button>
+            {selfie && (
+              <p style={{ color: "#23875b", fontWeight: 700 }}>
+                {w("selfieReady")}
+              </p>
+            )}
 
-        {selfie && (
-          <p style={{ color: "#23875b", fontWeight: 700 }}>
-            Selfie captured and ready.
-          </p>
-        )}
+            {cameraMessage && <p>{cameraMessage}</p>}
+          </div>
+          <div style={card}>
+            <h3>{w("signature")}</h3>
+            <p style={{ color: "#718096", fontSize: 13 }}>
+              {w("signatureInfo")}
+            </p>
 
-        {cameraMessage && <p>{cameraMessage}</p>}
-      </div>
+            <canvas
+              ref={signatureCanvas}
+              width={560}
+              height={180}
+              onPointerDown={startDrawing}
+              onPointerMove={drawSignature}
+              onPointerUp={stopDrawing}
+              onPointerCancel={stopDrawing}
+              onPointerLeave={stopDrawing}
+              style={{
+                width: "100%",
+                height: 180,
+                border: "1px solid #b9c9d9",
+                borderRadius: 10,
+                background: "#fbfdff",
+                touchAction: "none"
+              }}
+            />
 
-      <div style={card}>
-        <h3>Your Signature</h3>
-        <p style={{ color: "#718096", fontSize: 13 }}>
-          Sign inside the box using your finger.
-        </p>
+            <button
+              type="button"
+              style={button}
+              onClick={saveSignature}
+            >
+              {w("saveSignature")}
+            </button>
 
-        <canvas
-          ref={signatureCanvas}
-          width={560}
-          height={180}
-          onPointerDown={startDrawing}
-          onPointerMove={drawSignature}
-          onPointerUp={stopDrawing}
-          onPointerCancel={stopDrawing}
-          onPointerLeave={stopDrawing}
-          style={{
-            width: "100%",
-            height: 180,
-            border: "1px solid #b9c9d9",
-            borderRadius: 10,
-            background: "#fbfdff",
-            touchAction: "none"
-          }}
-        />
+            <button
+              type="button"
+              style={{
+                ...button,
+                background: "#e8edf3",
+                color: "#173451"
+              }}
+              onClick={clearSignature}
+            >
+              {w("clearSignature")}
+            </button>
 
-        <button type="button" style={button} onClick={saveSignature}>
-          Save Signature
-        </button>
+            {signature && (
+              <p style={{ color: "#23875b", fontWeight: 700 }}>
+                {w("signatureSaved")}
+              </p>
+            )}
+          </div>
 
-        <button type="button" style={{
-          ...button,
-          background: "#e8edf3",
-          color: "#173451"
-        }} onClick={clearSignature}>
-          Clear Signature
-        </button>
+          <div style={card}>
+            <h3>{w("submit")}</h3>
+            <p style={{ color: "#718096", fontSize: 13 }}>
+              {w("selfiePrivate")}
+            </p>
 
-        {signature && (
-          <p style={{ color: "#23875b", fontWeight: 700 }}>
-            Signature saved.
-          </p>
-        )}
-      </div>
-
-      <div style={card}>
-        <h3>Submit Upgrade Application</h3>
-        <p style={{ color: "#718096", fontSize: 13 }}>
-          Your selfie and signature are stored privately for application review.
-          They are used for this membership application.
-        </p>
-
-        <button
-          type="button"
-          style={{ ...button, background: "#d8b56c", color: "#102b49" }}
-          disabled={loading}
-          onClick={submitApplication}
-        >
-          {loading ? "Submitting..." : "Submit Application"}
-                </button>
-            </div>
+            <button
+              type="button"
+              style={{
+                ...button,
+                background: "#d8b56c",
+                color: "#102b49"
+              }}
+              disabled={loading}
+              onClick={submitApplication}
+            >
+              {loading ? w("submitting") : w("submit")}
+            </button>
+          </div>
         </>
       )}
 
-            {alreadyUpgraded && (
-        <div style={{
-          background: currentTier === "PLATINUM"
-            ? "linear-gradient(135deg,#343b48,#77818f,#d4d9df)"
-            : "linear-gradient(135deg,#62420f,#b88932,#e6ca83)",
-          color: "#fff",
-          borderRadius: 20,
-          padding: 28,
-          textAlign: "center",
-          boxShadow: "0 12px 28px rgba(0,0,0,0.18)",
-          marginBottom: 22
-        }}>
+      {alreadyUpgraded && (
+        <div
+          style={{
+            background:
+              currentTier === "PLATINUM"
+                ? "linear-gradient(135deg,#343b48,#77818f,#d4d9df)"
+                : "linear-gradient(135deg,#62420f,#b88932,#e6ca83)",
+            color: "#fff",
+            borderRadius: 20,
+            padding: 28,
+            textAlign: "center",
+            boxShadow: "0 12px 28px rgba(0,0,0,0.18)",
+            marginBottom: 22
+          }}
+        >
           <div style={{ fontSize: 38 }}>
             {currentTier === "PLATINUM" ? "💎" : "👑"}
           </div>
+
           <h2 style={{ letterSpacing: 2 }}>WESTERN BILL</h2>
+
           <h1 style={{ fontSize: 27, letterSpacing: 2 }}>
-            {currentTier} MEMBER
+            {currentTier} {w("member")}
           </h1>
-          <p style={{ fontWeight: 600 }}>
-            PREMIUM PERSONAL BANKING
-          </p>
-          <p style={{
-            border: "1px solid rgba(255,255,255,0.5)",
-            borderRadius: 30,
-            padding: 10,
-            display: "inline-block"
-          }}>
-            ✓ ACTIVE MEMBERSHIP
+
+          <p style={{ fontWeight: 600 }}>{w("premium")}</p>
+
+          <p
+            style={{
+              border: "1px solid rgba(255,255,255,0.5)",
+              borderRadius: 30,
+              padding: 10,
+              display: "inline-block"
+            }}
+          >
+            ✓ {w("active")}
           </p>
         </div>
       )}
 
       {error && (
-
-      
-        <p style={{ color: "#b42332", fontWeight: 600 }}>{error}</p>
+        <p style={{ color: "#b42332", fontWeight: 600 }}>
+          {error}
+        </p>
       )}
 
       {message && (
-        <p style={{ color: "#23875b", fontWeight: 600 }}>{message}</p>
+        <p style={{ color: "#23875b", fontWeight: 600 }}>
+          {message}
+        </p>
       )}
 
-{!alreadyUpgraded && (
-  <>
+      {!alreadyUpgraded && (
+        <>
+          <h3 style={{ marginTop: 25 }}>{w("applications")}</h3>
 
-      <h3 style={{ marginTop: 25 }}>My Upgrade Applications</h3>
+          {applications.length === 0 && (
+            <div style={card}>{w("noApplications")}</div>
+          )}
 
-      {applications.length === 0 && (
-        <div style={card}>You have not submitted an upgrade application.</div>
-      )}
+          {applications.map(application => {
+            const payment = payments.find(
+              item => item.application_id === application.id
+            );
 
-      {applications.map(application => {
-        const payment = payments.find(
-          item => item.application_id === application.id
-        );
+            return (
+              <div key={application.id} style={card}>
+                <h3>
+                  {application.upgrade_tier === "GOLD"
+                    ? w("gold")
+                    : w("platinum")}
+                </h3>
 
-        return (
-          <div key={application.id} style={card}>
-            <h3>{application.upgrade_tier} Membership</h3>
-            <p>Application status: <strong>{application.status}</strong></p>
-            <p>
-              Submitted: {new Date(application.created_at).toLocaleString()}
-            </p>
+                <p>
+                  {w("applicationStatus")}:{" "}
+                  <strong>{application.status}</strong>
+                </p>
 
-            <p>
-              Service fee:{" "}
-              {application.service_fee
-                ? `${application.service_fee_currency} ${application.service_fee}`
-                : "Awaiting administrator fee"}
-            </p>
+                <p>
+                  {w("submitted")}:{" "}
+                  {new Date(application.created_at).toLocaleString()}
+                </p>
 
-            <button
-              type="button"
-              style={button}
-              onClick={() => viewDocument(application.selfie_path)}
-            >
-              View My Selfie
-            </button>
+                <p>
+                  {w("fee")}:{" "}
+                  {application.service_fee
+                    ? `${application.service_fee_currency} ${application.service_fee}`
+                    : w("awaitingFee")}
+                </p>
 
-            <button
-              type="button"
-              style={button}
-              onClick={() => viewDocument(application.signature_path)}
-            >
-              View My Signature
-            </button>
+                <button
+                  type="button"
+                  style={button}
+                  onClick={() => viewDocument(application.selfie_path)}
+                >
+                  {w("viewSelfie")}
+                </button>
 
-            {application.admin_note && (
-              <p>Administrator note: {application.admin_note}</p>
-            )}
+                <button
+                  type="button"
+                  style={button}
+                  onClick={() => viewDocument(application.signature_path)}
+                >
+                  {w("viewSignature")}
+                </button>
 
-            {application.status === "PENDING" &&
-              application.service_fee &&
-              !payment && (
-                <div style={{
-                  background: "#f1f6fb",
-                  borderRadius: 12,
-                  padding: 14,
-                  marginTop: 15
-                }}>
-                  <h4>Pay Your Upgrade Fee with Bitcoin</h4>
-
-                  <p style={{ overflowWrap: "anywhere" }}>
-                    Receiving address: {receivingAddress}
-                  </p>
-
-                  <button
-                    type="button"
-                    style={button}
-                    onClick={() => {
-                      void navigator.clipboard.writeText(receivingAddress);
-                      setMessage("Bitcoin address copied.");
-                    }}
-                  >
-                    Copy Bitcoin Address
-                  </button>
-
+                {application.admin_note && (
                   <p>
-                    Send the Bitcoin equivalent of the exact service fee.
-                    Check the amount carefully before sending.
+                    {w("adminNote")}: {application.admin_note}
                   </p>
+                )}
 
-                  <label>Bitcoin transaction ID</label>
-                  <input
-                    style={input}
-                    value={txids[application.id] || ""}
-                    onChange={e => setTxids(old => ({
-                      ...old,
-                      [application.id]: e.target.value
-                    }))}
-                    placeholder="Paste your 64-character transaction ID"
-                  />
+                {application.status === "PENDING" &&
+                  application.service_fee &&
+                  !payment && (
+                    <div
+                      style={{
+                        background: "#f1f6fb",
+                        borderRadius: 12,
+                        padding: 14,
+                        marginTop: 15
+                      }}
+                    >
+                      <h4>{w("bitcoin")}</h4>
 
-                  <button
-                    type="button"
-                    style={{
-                      ...button,
-                      background: "#d8b56c",
-                      color: "#102b49"
-                    }}
-                    disabled={loading}
-                    onClick={() => submitUpgradePayment(application)}
-                  >
-                    Submit Bitcoin Payment Reference
-                  </button>
-                </div>
-              )}
+                      <p style={{ overflowWrap: "anywhere" }}>
+                        {w("bitcoinAddress")}: {receivingAddress}
+                      </p>
 
-            {payment && (
-              <p>
-                Payment status: <strong>{payment.status}</strong>
-              </p>
-            )}
+                      <button
+                        type="button"
+                        style={button}
+                        onClick={() => {
+                          void navigator.clipboard.writeText(receivingAddress);
+                          setMessage(w("copySuccess"));
+                        }}
+                      >
+                        {w("copyAddress")}
+                      </button>
 
-            {application.status === "APPROVED" && (
-              <p style={{ color: "#23875b", fontWeight: 700 }}>
-                Your membership upgrade has been approved.
-              </p>
-            )}
+                      <p>{w("sendBitcoin")}</p>
 
-            {application.status === "REJECTED" && (
-              <p style={{ color: "#b42332", fontWeight: 700 }}>
-                Your upgrade application was rejected.
-              </p>
-            )}
-          </div>
-        );
-      })}
+                      <label>{w("txid")}</label>
 
-      <button
-        type="button"
-        style={{ ...button, background: "#173451" }}
-        onClick={loadApplications}
-      >
-        Refresh Applications
-      </button>
+                      <input
+                        style={input}
+                        value={txids[application.id] || ""}
+                        onChange={e =>
+                          setTxids(old => ({
+                            ...old,
+                            [application.id]: e.target.value
+                          }))
+                        }
+                        placeholder={w("txid")}
+                      />
+
+                      <button
+                        type="button"
+                        style={{
+                          ...button,
+                          background: "#d8b56c",
+                          color: "#102b49"
+                        }}
+                        disabled={loading}
+                        onClick={() => submitUpgradePayment(application)}
+                      >
+                        {w("submitPayment")}
+                      </button>
+                    </div>
+                  )}
+
+                {payment && (
+                  <p>
+                    {w("paymentStatus")}:{" "}
+                    <strong>{payment.status}</strong>
+                  </p>
+                )}
+
+                {application.status === "APPROVED" && (
+                  <p style={{ color: "#23875b", fontWeight: 700 }}>
+                    {w("approved")}
+                  </p>
+                )}
+
+                {application.status === "REJECTED" && (
+                  <p style={{ color: "#b42332", fontWeight: 700 }}>
+                    {w("rejected")}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+
+          <button
+            type="button"
+            style={{ ...button, background: "#173451" }}
+            onClick={loadApplications}
+          >
+            {w("refresh")}
+          </button>
         </>
       )}
     </div>
