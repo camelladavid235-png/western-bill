@@ -18,6 +18,7 @@ import Cards from "./Cards";
 import Bitcoin from "./Bitcoin";
 import AccountUpgrade from "./AccountUpgrade";
 import QRPayments from "./QRPayments";
+import RequestMoney from "./RequestMoney";
 
 import { t } from "./translations";
 import { loadExchangeRates } from "./currency";
