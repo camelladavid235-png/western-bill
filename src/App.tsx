@@ -654,9 +654,10 @@ async function loadData() {
 {/* BITCOIN SERVICE FEE */}
  {page === "Bitcoin" && (
   <Bitcoin
-    country={profile?.country || "Nigeria"}
-    exchangeRates={exchangeRates}
-    cardPayment={cardBitcoinContext}
+  country={profile?.country || "Nigeria"}
+  language={language}
+  exchangeRates={exchangeRates}
+  cardPayment={cardBitcoinContext}
     onCardPaymentComplete={() => {
       setCardBitcoinContext(null);
       setPage("Cards");
