@@ -77,6 +77,55 @@ export default function App() {
 
   const language = profile?.language || "English";
   const tr = (key: string) => t(language, key);
+const appearanceWords: Record<string, Record<string, string>> = {
+  English: {
+    title: "Appearance",
+    description: "Choose how Western Bill looks on your device.",
+    light: "Light Mode",
+    lightDesc: "Bright background and white cards",
+    dark: "Dark Mode",
+    darkDesc: "Dark background for comfortable viewing",
+    system: "System Default",
+    systemDesc: "Follow your device appearance",
+    back: "Back to Settings",
+  },
+  Portuguese: {
+    title: "Aparência",
+    description: "Escolha como o Western Bill aparece no seu dispositivo.",
+    light: "Modo Claro",
+    lightDesc: "Fundo claro e cartões brancos",
+    dark: "Modo Escuro",
+    darkDesc: "Fundo escuro para uma visualização confortável",
+    system: "Padrão do Sistema",
+    systemDesc: "Seguir a aparência do seu dispositivo",
+    back: "Voltar às Configurações",
+  },
+  French: {
+    title: "Apparence",
+    description: "Choisissez l'apparence de Western Bill sur votre appareil.",
+    light: "Mode Clair",
+    lightDesc: "Fond clair et cartes blanches",
+    dark: "Mode Sombre",
+    darkDesc: "Fond sombre pour un affichage confortable",
+    system: "Paramètres du Système",
+    systemDesc: "Suivre l'apparence de votre appareil",
+    back: "Retour aux Paramètres",
+  },
+  Spanish: {
+    title: "Apariencia",
+    description: "Elige cómo se ve Western Bill en tu dispositivo.",
+    light: "Modo Claro",
+    lightDesc: "Fondo claro y tarjetas blancas",
+    dark: "Modo Oscuro",
+    darkDesc: "Fondo oscuro para una visualización cómoda",
+    system: "Predeterminado del Sistema",
+    systemDesc: "Seguir la apariencia de tu dispositivo",
+    back: "Volver a Configuración",
+  },
+};
+
+const appearanceText =
+  appearanceWords[language] || appearanceWords.English;
 
   // APPLY APPEARANCE
 
@@ -837,66 +886,58 @@ async function loadData() {
         )}
 
         {/* APPEARANCE PAGE */}
+{page === "Appearance" && (
+  <div className="settings-page">
+    <h2>{appearanceText.title}</h2>
+    <p>{appearanceText.description}</p>
 
-        {page === "Appearance" && (
-          <div className="settings-page">
-            <h2>Appearance</h2>
-            <p>Choose how Western Bill looks on your device.</p>
+    <div className="settings-list">
+      <button
+        className="settings-item"
+        onClick={() => setAppearance("light")}
+      >
+        <span className="settings-icon">☀️</span>
+        <div>
+          <strong>{appearanceText.light}</strong>
+          <p>{appearanceText.lightDesc}</p>
+        </div>
+        {appearance === "light" && <strong>✓</strong>}
+      </button>
 
-            <div className="settings-list">
+      <button
+        className="settings-item"
+        onClick={() => setAppearance("dark")}
+      >
+        <span className="settings-icon">🌙</span>
+        <div>
+          <strong>{appearanceText.dark}</strong>
+          <p>{appearanceText.darkDesc}</p>
+        </div>
+        {appearance === "dark" && <strong>✓</strong>}
+      </button>
 
-              <button
-                className="settings-item"
-                onClick={() => setAppearance("light")}
-              >
-                <span className="settings-icon">☀️</span>
+      <button
+        className="settings-item"
+        onClick={() => setAppearance("system")}
+      >
+        <span className="settings-icon">📱</span>
+        <div>
+          <strong>{appearanceText.system}</strong>
+          <p>{appearanceText.systemDesc}</p>
+        </div>
+        {appearance === "system" && <strong>✓</strong>}
+      </button>
+    </div>
 
-                <div>
-                  <strong>Light Mode</strong>
-                  <p>Bright background and white cards</p>
-                </div>
+    <button
+      className="settings-signout"
+      onClick={() => setPage("Settings")}
+    >
+      {appearanceText.back}
+    </button>
+  </div>
+)}
 
-                {appearance === "light" && <strong>✓</strong>}
-              </button>
-
-              <button
-                className="settings-item"
-                onClick={() => setAppearance("dark")}
-              >
-                <span className="settings-icon">🌙</span>
-
-                <div>
-                  <strong>Dark Mode</strong>
-                  <p>Dark background for comfortable viewing</p>
-                </div>
-
-                {appearance === "dark" && <strong>✓</strong>}
-              </button>
-
-              <button
-                className="settings-item"
-                onClick={() => setAppearance("system")}
-              >
-                <span className="settings-icon">📱</span>
-
-                <div>
-                  <strong>System Default</strong>
-                  <p>Follow your device appearance</p>
-                </div>
-
-                {appearance === "system" && <strong>✓</strong>}
-              </button>
-
-            </div>
-
-            <button
-              className="settings-signout"
-              onClick={() => setPage("Settings")}
-            >
-              Back to Settings
-            </button>
-          </div>
-        )}
 
       </main>
 
