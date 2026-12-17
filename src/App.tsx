@@ -599,15 +599,16 @@ async function loadData() {
         )}
                  {/* QR CODE PAYMENTS */}
         {page === "QR Payments" && (
-          <QRPayments
-  user={user}
-  profile={profile}
-  country={profile?.country}
-  exchangeRates={exchangeRates}
-            onNavigate={setPage}
-            onRefresh={loadData}
-          />
-        )}
+  <QRPayments
+    user={user}
+    profile={profile}
+    country={profile?.country}
+    language={language}
+    exchangeRates={exchangeRates}
+    onNavigate={setPage}
+    onRefresh={loadData}
+  />
+)}
           {/* REQUEST MONEY */}
 {page === "Request Money" && (
   <RequestMoney
