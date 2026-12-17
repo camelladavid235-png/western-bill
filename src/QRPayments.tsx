@@ -5,7 +5,6 @@ import { countryCurrencies } from "./currency";
 import QRCode from "qrcode";
 import { Html5QrcodeScanner } from "html5-qrcode";
 
-
 type Props = {
   user: any;
   profile: any;
@@ -305,7 +304,6 @@ const qrTranslations: Record<string, Record<string, string>> = {
   }
 };
 
-
 export default function QRPayments({
   profile,
   country,
@@ -318,6 +316,7 @@ export default function QRPayments({
 
   const tr = (key: string) =>
     words[key] || qrTranslations.English[key] || key;
+
   const [activeTab, setActiveTab] = useState<"myqr" | "pay">("myqr");
   const [qrImage, setQrImage] = useState("");
   const [recipientAccount, setRecipientAccount] = useState("");
@@ -334,10 +333,7 @@ export default function QRPayments({
 
   const scannerRef = useRef<Html5QrcodeScanner | null>(null);
 
-   
-
   const currency = countryCurrencies[country || ""] || "USD";
-
   const accountNumber = String(profile?.account_number || "");
 
   useEffect(() => {
@@ -356,7 +352,7 @@ export default function QRPayments({
         if (!cancelled) setQrImage(image);
       } catch {
         if (!cancelled) {
-          setError("Unable to generate your payment QR code.");
+          setError(tr("qrError"));
         }
       }
     }
@@ -372,16 +368,16 @@ export default function QRPayments({
     if (!scanning) return;
 
     const scanner = new Html5QrcodeScanner(
-  "western-bill-qr-reader",
-  {
-    fps: 10,
-    qrbox: { width: 220, height: 220 },
-    videoConstraints: {
-      facingMode: { ideal: "environment" }
-    }
-  },
-  false
-);
+      "western-bill-qr-reader",
+      {
+        fps: 10,
+        qrbox: { width: 220, height: 220 },
+        videoConstraints: {
+          facingMode: { ideal: "environment" }
+        }
+      },
+      false
+    );
 
     scannerRef.current = scanner;
 
@@ -393,7 +389,7 @@ export default function QRPayments({
 
         setRecipientAccount(account);
         setScanning(false);
-        setMessage("QR code scanned. Verify the recipient to continue.");
+        setMessage(tr("scanned"));
 
         scanner.clear().catch(() => {});
         scannerRef.current = null;
@@ -413,7 +409,7 @@ export default function QRPayments({
     const rate = exchangeRates?.[currency];
 
     if (!rate || rate <= 0) {
-      throw new Error("Exchange rate is unavailable. Please try again later.");
+      throw new Error(tr("exchangeError"));
     }
 
     return value / rate;
@@ -427,12 +423,12 @@ export default function QRPayments({
     const account = recipientAccount.trim();
 
     if (!account) {
-      setError("Enter or scan a Western Bill account number.");
+      setError(tr("enterAccount"));
       return;
     }
 
     if (account === accountNumber) {
-      setError("You cannot make a QR payment to your own account.");
+      setError(tr("ownAccount"));
       return;
     }
 
@@ -449,11 +445,11 @@ export default function QRPayments({
       const result = Array.isArray(data) ? data[0] : data;
 
       if (!result?.account_number) {
-        throw new Error("Account not found. Check the account number.");
+        throw new Error(tr("accountNotFound"));
       }
 
       if (result.account_status !== "active") {
-        throw new Error("This recipient account is not active.");
+        throw new Error(tr("inactive"));
       }
 
       setRecipient({
@@ -462,9 +458,9 @@ export default function QRPayments({
         account_status: result.account_status
       });
 
-      setMessage("Recipient verified successfully.");
+      setMessage(tr("verifiedMessage"));
     } catch (err: any) {
-      setError(err.message || "Unable to verify this recipient.");
+      setError(err.message || tr("verifyError"));
     } finally {
       setVerifying(false);
     }
@@ -477,17 +473,17 @@ export default function QRPayments({
     const paymentAmount = Number(amount);
 
     if (!recipient) {
-      setError("Verify the recipient first.");
+      setError(tr("verifyFirst"));
       return;
     }
 
     if (!Number.isFinite(paymentAmount) || paymentAmount <= 0) {
-      setError("Enter a valid payment amount.");
+      setError(tr("validAmount"));
       return;
     }
 
     if (recipient.account_number === accountNumber) {
-      setError("You cannot pay your own account.");
+      setError(tr("ownPay"));
       return;
     }
 
@@ -518,11 +514,11 @@ export default function QRPayments({
 
       setPaymentComplete(true);
       setShowConfirmation(false);
-      setMessage("Your QR payment was successful.");
+      setMessage(tr("paymentSuccess"));
 
       onRefresh();
     } catch (err: any) {
-      setError(err.message || "Payment failed. Please try again.");
+      setError(err.message || tr("paymentFailed"));
       setShowConfirmation(false);
     } finally {
       setLoading(false);
@@ -544,15 +540,14 @@ export default function QRPayments({
   function copyAccountNumber() {
     if (navigator.clipboard && accountNumber) {
       navigator.clipboard.writeText(accountNumber)
-        .then(() => setMessage("Account number copied."))
-        .catch(() => setError("Unable to copy account number."));
+        .then(() => setMessage(tr("copied")))
+        .catch(() => setError(tr("copyFailed")));
     }
   }
 
-
   async function createPaymentCard(): Promise<Blob> {
     if (!qrImage) {
-      throw new Error("Your QR code is not ready yet.");
+      throw new Error(tr("qrNotReady"));
     }
 
     const canvas = document.createElement("canvas");
@@ -562,19 +557,16 @@ export default function QRPayments({
     const ctx = canvas.getContext("2d");
 
     if (!ctx) {
-      throw new Error("Unable to create payment card.");
+      throw new Error(tr("cardError"));
     }
 
-    // Premium navy background
     ctx.fillStyle = "#071426";
     ctx.fillRect(0, 0, 900, 1100);
 
-    // Gold border
     ctx.strokeStyle = "#d6b45c";
     ctx.lineWidth = 8;
     ctx.strokeRect(35, 35, 830, 1030);
 
-    // Western Bill branding
     ctx.fillStyle = "#d6b45c";
     ctx.font = "bold 48px Arial";
     ctx.textAlign = "center";
@@ -582,9 +574,8 @@ export default function QRPayments({
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "32px Arial";
-    ctx.fillText("MY PAYMENT QR", 450, 205);
+    ctx.fillText(tr("myQR").toUpperCase(), 450, 205);
 
-    // Customer name
     ctx.fillStyle = "#d6b45c";
     ctx.font = "bold 38px Arial";
     ctx.fillText(
@@ -593,26 +584,23 @@ export default function QRPayments({
       295
     );
 
-    // Load QR image
     const qr = new Image();
     qr.src = qrImage;
 
     await new Promise<void>((resolve, reject) => {
       qr.onload = () => resolve();
       qr.onerror = () => reject(
-        new Error("Unable to load QR code.")
+        new Error(tr("qrLoadError"))
       );
     });
 
-    // White QR background
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(270, 345, 360, 360);
     ctx.drawImage(qr, 290, 365, 320, 320);
 
-    // Account number
     ctx.fillStyle = "#aebed1";
     ctx.font = "26px Arial";
-    ctx.fillText("ACCOUNT NUMBER", 450, 790);
+    ctx.fillText(tr("accountLabel"), 450, 790);
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 36px Arial";
@@ -620,20 +608,14 @@ export default function QRPayments({
 
     ctx.fillStyle = "#aebed1";
     ctx.font = "23px Arial";
-    ctx.fillText(
-      "Scan to pay this Western Bill account",
-      450,
-      945
-    );
+    ctx.fillText(tr("scanInstruction"), 450, 945);
 
     return new Promise<Blob>((resolve, reject) => {
       canvas.toBlob((blob) => {
         if (blob) {
           resolve(blob);
         } else {
-          reject(
-            new Error("Unable to generate payment card.")
-          );
+          reject(new Error(tr("cardGenerateError")));
         }
       }, "image/png");
     });
@@ -651,9 +633,7 @@ export default function QRPayments({
 
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (err: any) {
-      setError(
-        err.message || "Unable to download payment card."
-      );
+      setError(err.message || tr("downloadError"));
     }
   }
 
@@ -672,585 +652,336 @@ export default function QRPayments({
         !navigator.canShare ||
         !navigator.canShare({ files: [file] })
       ) {
-        setError(
-          "Image sharing is not supported on this device. Please download your QR card instead."
-        );
+        setError(tr("shareUnsupported"));
         return;
       }
 
       await navigator.share({
-        title: "My Western Bill Payment QR",
-        text: "Scan my Western Bill QR code to pay me.",
+        title: tr("shareTitle"),
+        text: tr("shareText"),
         files: [file]
       });
     } catch (err: any) {
       if (err.name !== "AbortError") {
-        setError(
-          err.message || "Unable to share payment card."
-        );
+        setError(err.message || tr("shareError"));
       }
     }
   }
 
   return (
-    <div style={{
-      minHeight: "100vh",
-      padding: "20px 16px 40px",
-      background: "var(--wb-page-bg, #071426)",
-      color: "var(--wb-text, #ffffff)"
-    }}>
-      <div style={{
-        maxWidth: "650px",
-        margin: "0 auto"
-      }}>
+    <div className="qr-payments-page">
+      <div className="qr-page-header">
         <button
-          onClick={() => onNavigate("Home")}
-          style={{
-            background: "transparent",
-            border: "none",
-            color: "#d6b45c",
-            fontSize: "14px",
-            cursor: "pointer",
-            marginBottom: "18px"
-          }}
+          type="button"
+          className="qr-back-button"
+          onClick={() => onNavigate("Dashboard")}
         >
-          ← Back to dashboard
+          ← {tr("back")}
         </button>
 
-        <div style={{
-          padding: "24px",
-          borderRadius: "22px",
-          background: "linear-gradient(135deg, #102b4c, #071426)",
-          border: "1px solid #b9974b",
-          marginBottom: "22px"
-        }}>
-          <div style={{
-            color: "#d6b45c",
-            fontSize: "12px",
-            fontWeight: 800,
-            letterSpacing: "2px"
-          }}>
-            WESTERN BILL
-          </div>
+        <h1>{tr("title")}</h1>
+        <p>{tr("intro")}</p>
+      </div>
 
-          <h2 style={{
-            fontSize: "25px",
-            margin: "12px 0 8px"
-          }}>
-            QR Code Payments
-          </h2>
-
-          <p style={{
-            color: "#b8c8dc",
-            fontSize: "14px",
-            lineHeight: 1.6,
-            margin: 0
-          }}>
-            Receive payments with your personal QR code or scan another
-            Western Bill customer's code to pay.
-          </p>
-        </div>
-
-        <div style={{
-          display: "flex",
-          gap: "10px",
-          marginBottom: "20px"
-        }}>
-          <button
-            onClick={() => {
-              setActiveTab("myqr");
-              resetPayment();
-            }}
-            style={{
-              flex: 1,
-              padding: "14px 8px",
-              borderRadius: "12px",
-              border: activeTab === "myqr"
-                ? "1px solid #d6b45c"
-                : "1px solid #30435d",
-              background: activeTab === "myqr" ? "#18385c" : "#102137",
-              color: "#ffffff",
-              fontWeight: 700,
-              cursor: "pointer"
-            }}
-          >
-            My Payment QR
-          </button>
-
-          <button
-            onClick={() => {
-              setActiveTab("pay");
-              resetPayment();
-            }}
-            style={{
-              flex: 1,
-              padding: "14px 8px",
-              borderRadius: "12px",
-              border: activeTab === "pay"
-                ? "1px solid #d6b45c"
-                : "1px solid #30435d",
-              background: activeTab === "pay" ? "#18385c" : "#102137",
-              color: "#ffffff",
-              fontWeight: 700,
-              cursor: "pointer"
-            }}
-          >
-            Scan & Pay
+      {error && (
+        <div className="qr-alert qr-alert-error">
+          {error}
+          <button type="button" onClick={() => setError("")}>
+            ×
           </button>
         </div>
+      )}
 
-        {error && (
-          <div style={{
-            padding: "13px",
-            borderRadius: "10px",
-            background: "#54252b",
-            color: "#ffd8dc",
-            marginBottom: "15px",
-            fontSize: "14px"
-          }}>
-            {error}
+      {message && (
+        <div className="qr-alert qr-alert-success">
+          {message}
+          <button type="button" onClick={() => setMessage("")}>
+            ×
+          </button>
+        </div>
+      )}
+
+      <div className="qr-tabs">
+        <button
+          type="button"
+          className={activeTab === "myqr" ? "active" : ""}
+          onClick={() => {
+            setActiveTab("myqr");
+            setError("");
+            setMessage("");
+          }}
+        >
+          {tr("myQR")}
+        </button>
+
+        <button
+          type="button"
+          className={activeTab === "pay" ? "active" : ""}
+          onClick={() => {
+            setActiveTab("pay");
+            setError("");
+            setMessage("");
+          }}
+        >
+          {tr("scanPay")}
+        </button>
+      </div>
+
+      {activeTab === "myqr" && (
+        <div className="qr-content-card">
+          <div className="qr-card-heading">
+            <h2>{tr("personalQR")}</h2>
+            <p>{tr("personalInfo")}</p>
           </div>
-        )}
 
-        {message && (
-          <div style={{
-            padding: "13px",
-            borderRadius: "10px",
-            background: "#173d35",
-            color: "#b8f3d6",
-            marginBottom: "15px",
-            fontSize: "14px"
-          }}>
-            {message}
-          </div>
-        )}
-
-        {activeTab === "myqr" && (
-          <div style={{
-            padding: "24px 18px",
-            borderRadius: "20px",
-            background: "#ffffff",
-            color: "#102137",
-            textAlign: "center"
-          }}>
-            <h3 style={{ marginTop: 0 }}>
-              Your Personal Payment QR
-            </h3>
-
-            <p style={{
-              color: "#607087",
-              fontSize: "14px"
-            }}>
-              Let another Western Bill customer scan this code to identify
-              your account.
-            </p>
-
+          <div className="qr-image-container">
             {qrImage ? (
               <img
                 src={qrImage}
-                alt="Your Western Bill payment QR code"
-                style={{
-                  width: "250px",
-                  maxWidth: "100%",
-                  display: "block",
-                  margin: "18px auto",
-                  borderRadius: "12px"
-                }}
+                alt="Western Bill payment QR code"
+                className="qr-payment-image"
               />
             ) : (
-              <p>Generating your QR code...</p>
-            )}
-
-            <div style={{
-              padding: "14px",
-              background: "#edf2f8",
-              borderRadius: "12px",
-              marginTop: "15px"
-            }}>
-              <div style={{
-                color: "#607087",
-                fontSize: "12px",
-                marginBottom: "6px"
-              }}>
-                YOUR ACCOUNT NUMBER
+              <div className="qr-loading">
+                {tr("generating")}
               </div>
+            )}
+          </div>
 
-              <strong style={{
-                fontSize: "19px",
-                letterSpacing: "1px"
-              }}>
-                {accountNumber || "Not available"}
-              </strong>
-            </div>
+          <div className="qr-account-details">
+            <span>{tr("accountNumber")}</span>
+            <strong>
+              {accountNumber || tr("unavailable")}
+            </strong>
+          </div>
 
-            
+          <div className="qr-action-buttons">
             <button
+              type="button"
               onClick={copyAccountNumber}
               disabled={!accountNumber}
-              style={{
-                width: "100%",
-                padding: "14px",
-                marginTop: "15px",
-                border: "none",
-                borderRadius: "11px",
-                background: "#102b4c",
-                color: "#ffffff",
-                fontWeight: 700,
-                cursor: "pointer"
-              }}
             >
-              Copy Account Number
+              {tr("copyAccount")}
             </button>
 
             <button
+              type="button"
               onClick={downloadPaymentCard}
               disabled={!qrImage}
-              style={{
-                width: "100%",
-                padding: "14px",
-                marginTop: "12px",
-                border: "none",
-                borderRadius: "11px",
-                background: "#d6b45c",
-                color: "#102137",
-                fontWeight: 800,
-                cursor: "pointer"
-              }}
             >
-              Download QR Card
+              {tr("downloadQR")}
             </button>
 
             <button
+              type="button"
               onClick={sharePaymentCard}
               disabled={!qrImage}
-              style={{
-                width: "100%",
-                padding: "14px",
-                marginTop: "10px",
-                border: "1px solid #102b4c",
-                borderRadius: "11px",
-                background: "#edf2f8",
-                color: "#102137",
-                fontWeight: 800,
-                cursor: "pointer"
-              }}
             >
-              Share QR Card
+              {tr("shareQR")}
             </button>
           </div>
-        )}
+        </div>
+      )}
 
+      {activeTab === "pay" && (
+        <div className="qr-content-card">
+          <div className="qr-card-heading">
+            <h2>{tr("scanEnter")}</h2>
+            <p>{tr("scanInstruction")}</p>
+          </div>
 
-        {activeTab === "pay" && !paymentComplete && (
-          <div style={{
-            padding: "22px 18px",
-            borderRadius: "20px",
-            background: "#102137",
-            border: "1px solid #30435d"
-          }}>
-            <h3 style={{ marginTop: 0 }}>
-              Scan or Enter Account
-            </h3>
-
+          <div className="qr-scanner-actions">
             <button
+              type="button"
               onClick={() => {
                 setError("");
                 setMessage("");
                 setScanning(true);
               }}
-              style={{
-                width: "100%",
-                padding: "15px",
-                borderRadius: "12px",
-                border: "1px solid #d6b45c",
-                background: "#18385c",
-                color: "#ffffff",
-                fontWeight: 700,
-                cursor: "pointer"
-              }}
+              disabled={scanning}
             >
-              Open QR Scanner
+              {tr("openScanner")}
             </button>
 
             {scanning && (
-              <div style={{
-                marginTop: "18px",
-                padding: "12px",
-                borderRadius: "12px",
-                background: "#ffffff"
-              }}>
-                <div id="western-bill-qr-reader" />
-                <button
-                  onClick={() => setScanning(false)}
-                  style={{
-                    marginTop: "10px",
-                    padding: "10px",
-                    width: "100%",
-                    border: "none",
-                    borderRadius: "8px",
-                    background: "#102b4c",
-                    color: "#ffffff"
-                  }}
-                >
-                  Close Scanner
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setScanning(false)}
+              >
+                {tr("closeScanner")}
+              </button>
             )}
+          </div>
 
-            <div style={{
-              textAlign: "center",
-              color: "#9fb1c8",
-              margin: "18px 0"
-            }}>
-              OR ENTER ACCOUNT NUMBER
-            </div>
+          {scanning && (
+            <div
+              id="western-bill-qr-reader"
+              className="qr-reader-container"
+            />
+          )}
 
+          <div className="qr-divider">
+            <span>{tr("orEnter")}</span>
+          </div>
+
+          <div className="qr-form-group">
+            <label>{tr("recipient")}</label>
             <input
+              type="text"
               value={recipientAccount}
-              onChange={(e) => {
-                setRecipientAccount(e.target.value);
+              onChange={(event) => {
+                setRecipientAccount(event.target.value);
                 setRecipient(null);
+                setError("");
                 setMessage("");
               }}
-              placeholder="Enter recipient account number"
-              style={{
-                width: "100%",
-                boxSizing: "border-box",
-                padding: "15px",
-                borderRadius: "11px",
-                border: "1px solid #405673",
-                background: "#071426",
-                color: "#ffffff",
-                fontSize: "15px",
-                marginBottom: "12px"
-              }}
+              placeholder={tr("recipientPlaceholder")}
             />
+          </div>
 
-            <button
-              onClick={verifyRecipient}
-              disabled={verifying}
-              style={{
-                width: "100%",
-                padding: "14px",
-                border: "none",
-                borderRadius: "11px",
-                background: "#d6b45c",
-                color: "#102137",
-                fontWeight: 800,
-                cursor: "pointer"
-              }}
-            >
-              {verifying ? "Verifying..." : "Verify Recipient"}
-            </button>
+          <button
+            type="button"
+            className="qr-primary-button"
+            onClick={verifyRecipient}
+            disabled={verifying}
+          >
+            {verifying ? tr("verifying") : tr("verify")}
+          </button>
 
-            {recipient && (
-              <div style={{
-                marginTop: "20px",
-                padding: "16px",
-                borderRadius: "13px",
-                background: "#173d35",
-                border: "1px solid #3a806a"
-              }}>
-                <div style={{
-                  color: "#a9d9c8",
-                  fontSize: "12px"
-                }}>
-                  VERIFIED RECIPIENT
-                </div>
+          {recipient && (
+            <div className="qr-recipient-verified">
+              <span>{tr("verified")}</span>
+              <strong>{recipient.full_name}</strong>
+              <small>
+                {tr("account")}: {recipient.account_number}
+              </small>
+            </div>
+          )}
 
-                <h3 style={{ margin: "8px 0" }}>
-                  {recipient.full_name}
-                </h3>
-
-                <div style={{ color: "#c2d8d0", fontSize: "13px" }}>
-                  Account: {recipient.account_number}
-                </div>
-
-                <label style={{
-                  display: "block",
-                  marginTop: "18px",
-                  marginBottom: "7px",
-                  fontSize: "13px"
-                }}>
-                  Amount ({currency})
-                </label>
-
+          {recipient && !paymentComplete && (
+            <div className="qr-payment-form">
+              <div className="qr-form-group">
+                <label>{tr("amount")} ({currency})</label>
                 <input
                   type="number"
                   min="0"
-                  step="any"
+                  step="0.01"
                   value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                  placeholder="Enter payment amount"
-                  style={{
-                    width: "100%",
-                    boxSizing: "border-box",
-                    padding: "14px",
-                    borderRadius: "10px",
-                    border: "1px solid #527b6c",
-                    background: "#071426",
-                    color: "#ffffff",
-                    fontSize: "16px"
-                  }}
+                  onChange={(event) => setAmount(event.target.value)}
+                  placeholder={tr("amountPlaceholder")}
                 />
-
-                <label style={{
-                  display: "block",
-                  marginTop: "14px",
-                  marginBottom: "7px",
-                  fontSize: "13px"
-                }}>
-                  Payment Description (Optional)
-                </label>
-
-                <input
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  placeholder="What is this payment for?"
-                  style={{
-                    width: "100%",
-                    boxSizing: "border-box",
-                    padding: "14px",
-                    borderRadius: "10px",
-                    border: "1px solid #527b6c",
-                    background: "#071426",
-                    color: "#ffffff",
-                    fontSize: "14px"
-                  }}
-                />
-
-                <button
-                  onClick={continueToConfirmation}
-                  style={{
-                    width: "100%",
-                    padding: "15px",
-                    marginTop: "18px",
-                    border: "none",
-                    borderRadius: "11px",
-                    background: "#d6b45c",
-                    color: "#102137",
-                    fontWeight: 800,
-                    cursor: "pointer"
-                  }}
-                >
-                  Continue to Payment
-                </button>
               </div>
-            )}
-          </div>
-        )}
 
-        {showConfirmation && recipient && (
-          <div style={{
-            marginTop: "20px",
-            padding: "22px",
-            borderRadius: "18px",
-            background: "#18385c",
-            border: "1px solid #d6b45c"
-          }}>
-            <h3>Confirm QR Payment</h3>
+              <div className="qr-form-group">
+                <label>{tr("description")}</label>
+                <input
+                  type="text"
+                  value={note}
+                  onChange={(event) => setNote(event.target.value)}
+                  placeholder={tr("descriptionPlaceholder")}
+                />
+              </div>
 
-            <p>Recipient: <strong>{recipient.full_name}</strong></p>
-            <p>Account: {recipient.account_number}</p>
-            <p>Amount: <strong>{amount} {currency}</strong></p>
-            {note && <p>Description: {note}</p>}
+              <button
+                type="button"
+                className="qr-primary-button"
+                onClick={continueToConfirmation}
+              >
+                {tr("continue")}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
 
-            <p style={{
-              color: "#f5d98b",
-              fontSize: "13px",
-              lineHeight: 1.5
-            }}>
-              Please check the recipient and amount carefully before
-              confirming. This payment transfers funds between Western
-              Bill customer accounts.
+      {showConfirmation && recipient && (
+        <div className="qr-modal-overlay">
+          <div className="qr-confirmation-modal">
+            <h2>{tr("confirmTitle")}</h2>
+
+            <div className="qr-confirmation-details">
+              <p>
+                <span>{tr("recipient")}:</span>
+                <strong>{recipient.full_name}</strong>
+              </p>
+
+              <p>
+                <span>{tr("account")}:</span>
+                <strong>{recipient.account_number}</strong>
+              </p>
+
+              <p>
+                <span>{tr("amount")}:</span>
+                <strong>
+                  {amount} {currency}
+                </strong>
+              </p>
+
+              {note.trim() && (
+                <p>
+                  <span>{tr("descriptionLabel")}:</span>
+                  <strong>{note}</strong>
+                </p>
+              )}
+            </div>
+
+            <p className="qr-confirmation-warning">
+              {tr("warning")}
             </p>
 
-            <button
-              onClick={makePayment}
-              disabled={loading}
-              style={{
-                width: "100%",
-                padding: "15px",
-                border: "none",
-                borderRadius: "11px",
-                background: "#d6b45c",
-                color: "#102137",
-                fontWeight: 800
-              }}
-            >
-              {loading ? "Processing Payment..." : "Confirm & Pay"}
-            </button>
+            <div className="qr-modal-buttons">
+              <button
+                type="button"
+                className="qr-cancel-button"
+                onClick={() => setShowConfirmation(false)}
+                disabled={loading}
+              >
+                {tr("cancel")}
+              </button>
 
-            <button
-              onClick={() => setShowConfirmation(false)}
-              disabled={loading}
-              style={{
-                width: "100%",
-                padding: "13px",
-                marginTop: "10px",
-                border: "1px solid #8299b4",
-                borderRadius: "11px",
-                background: "transparent",
-                color: "#ffffff"
-              }}
-            >
-              Cancel
-            </button>
+              <button
+                type="button"
+                className="qr-primary-button"
+                onClick={makePayment}
+                disabled={loading}
+              >
+                {loading ? tr("processing") : tr("confirmPay")}
+              </button>
+            </div>
           </div>
-        )}
+        </div>
+      )}
 
-        {paymentComplete && (
-          <div style={{
-            marginTop: "20px",
-            padding: "24px",
-            borderRadius: "18px",
-            background: "#173d35",
-            border: "1px solid #4caa82",
-            textAlign: "center"
-          }}>
-            <div style={{ fontSize: "42px" }}>✓</div>
-            <h2>Payment Successful</h2>
-            <p>
-              Your payment of {amount} {currency} to{" "}
-              {recipient?.full_name} was successful.
-            </p>
-            <p style={{ fontSize: "13px", color: "#b8d8cb" }}>
-              Your payment has been processed through Western Bill's
-              internal account transfer system.
-            </p>
+      {paymentComplete && recipient && (
+        <div className="qr-success-card">
+          <div className="qr-success-icon">✓</div>
 
-            <button
-              onClick={resetPayment}
-              style={{
-                width: "100%",
-                padding: "14px",
-                border: "none",
-                borderRadius: "11px",
-                background: "#d6b45c",
-                color: "#102137",
-                fontWeight: 800
-              }}
-            >
-              Make Another Payment
-            </button>
+          <h2>{tr("success")}</h2>
 
-            <button
-              onClick={() => onNavigate("Transactions")}
-              style={{
-                width: "100%",
-                padding: "13px",
-                marginTop: "10px",
-                border: "1px solid #8299b4",
-                borderRadius: "11px",
-                background: "transparent",
-                color: "#ffffff"
-              }}
-            >
-              View Transaction History
-            </button>
-          </div>
-        )}
-      </div>
+          <p>
+            {tr("successMessage")} {amount} {currency} {tr("to")}{" "}
+            {recipient.full_name}.
+          </p>
+
+          <p>{tr("processed")}</p>
+
+          <button
+            type="button"
+            className="qr-primary-button"
+            onClick={resetPayment}
+          >
+            {tr("another")}
+          </button>
+
+          <button
+            type="button"
+            className="qr-secondary-button"
+            onClick={() => onNavigate("Transactions")}
+          >
+            {tr("history")}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
