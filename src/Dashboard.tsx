@@ -56,6 +56,9 @@ const dashboardTranslations: Record<string, Record<string, string>> = {
     hideBalance: "Hide balance",
     showBalance: "Show balance",
     customer: "Customer"
+    qrPayments: "QR Payments",
+requestMoney: "Request Money",
+buyBitcoin: "Buy Bitcoin",
   },
   Portuguese: {
     personalBanking: "BANCO PESSOAL",
@@ -101,6 +104,9 @@ const dashboardTranslations: Record<string, Record<string, string>> = {
     hideBalance: "Ocultar saldo",
     showBalance: "Mostrar saldo",
     customer: "Cliente"
+    qrPayments: "Pagamentos por QR",
+requestMoney: "Solicitar dinheiro",
+buyBitcoin: "Comprar Bitcoin",
   },
   French: {
     personalBanking: "BANQUE PERSONNELLE",
@@ -146,6 +152,9 @@ const dashboardTranslations: Record<string, Record<string, string>> = {
     hideBalance: "Masquer le solde",
     showBalance: "Afficher le solde",
     customer: "Client"
+    qrPayments: "Paiements QR",
+requestMoney: "Demander de l'argent",
+buyBitcoin: "Acheter du Bitcoin",
   },
   Spanish: {
     personalBanking: "BANCA PERSONAL",
@@ -191,6 +200,9 @@ const dashboardTranslations: Record<string, Record<string, string>> = {
     hideBalance: "Ocultar saldo",
     showBalance: "Mostrar saldo",
     customer: "Cliente"
+    qrPayments: "Pagos QR",
+requestMoney: "Solicitar dinero",
+buyBitcoin: "Comprar Bitcoin",
   }
 };
 
