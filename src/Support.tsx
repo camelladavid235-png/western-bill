@@ -1,7 +1,6 @@
 
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { t } from "./translations";
 import { supabase } from "./supabase";
 
 type Props = {
@@ -29,11 +28,199 @@ type SupportMessage = {
 
 type Page = "home" | "chat" | "conversations" | "contact";
 
+const supportTranslations: Record<string, Record<string, string>> = {
+  English: {
+    help: "Help & Support",
+    welcome: "Welcome to Western Bill Customer Care.",
+    online: "We're here to help",
+    live: "Live Support",
+    liveDescription: "Chat directly with our support team.",
+    openLive: "Open Live Support →",
+    conversations: "My Conversations",
+    conversationsDescription: "View previous support messages and continue conversations.",
+    viewConversations: "View Conversations →",
+    contact: "Contact Support",
+    contactDescription: "Contact Western Bill through WhatsApp or Telegram.",
+    contactOptions: "Contact Options →",
+    customerCare: "Western Bill Customer Care",
+    questions: "Your questions matter to us.",
+    back: "← Back to Help & Support",
+    supportName: "Western Bill Support",
+    inApp: "● In-app support chat",
+    conversationStatus: "Conversation status:",
+    you: "You",
+    welcomeLive: "Welcome to Live Support",
+    sendUs: "Send us a message. Our support team will reply here.",
+    resolved: "This conversation has been resolved.",
+    typeMessage: "Type a message...",
+    sendMessage: "Send message",
+    loading: "Loading conversations...",
+    noConversations: "No Conversations Yet",
+    history: "Your support history will appear here.",
+    openChat: "Open Chat →",
+    chooseChannel: "Choose your preferred contact channel.",
+    whatsapp: "🟢 WhatsApp Support",
+    whatsappDescription: "Contact Western Bill customer care through WhatsApp.",
+    whatsappUnavailable: "WhatsApp support is temporarily unavailable. Please try again later.",
+    chatWhatsApp: "Chat on WhatsApp →",
+    telegram: "✈️ Telegram Support",
+    telegramDescription: "Message our Telegram support account.",
+    chatTelegram: "Chat on Telegram →",
+    loginAgain: "Please log in again to access support.",
+    login: "Please log in again.",
+    openError: "Could not open your conversation.",
+    open: "Open",
+    inProgress: "In Progress",
+    resolvedStatus: "Resolved"
+  },
+  Portuguese: {
+    help: "Ajuda e Suporte",
+    welcome: "Bem-vindo ao Atendimento ao Cliente Western Bill.",
+    online: "Estamos aqui para ajudar",
+    live: "Suporte ao Vivo",
+    liveDescription: "Converse diretamente com nossa equipe de suporte.",
+    openLive: "Abrir Suporte ao Vivo →",
+    conversations: "Minhas Conversas",
+    conversationsDescription: "Veja mensagens anteriores e continue suas conversas.",
+    viewConversations: "Ver Conversas →",
+    contact: "Contactar o Suporte",
+    contactDescription: "Entre em contato com a Western Bill pelo WhatsApp ou Telegram.",
+    contactOptions: "Opções de Contato →",
+    customerCare: "Atendimento ao Cliente Western Bill",
+    questions: "Suas perguntas são importantes para nós.",
+    back: "← Voltar para Ajuda e Suporte",
+    supportName: "Suporte Western Bill",
+    inApp: "● Chat de suporte no aplicativo",
+    conversationStatus: "Estado da conversa:",
+    you: "Você",
+    welcomeLive: "Bem-vindo ao Suporte ao Vivo",
+    sendUs: "Envie uma mensagem. Nossa equipe responderá aqui.",
+    resolved: "Esta conversa foi resolvida.",
+    typeMessage: "Digite uma mensagem...",
+    sendMessage: "Enviar mensagem",
+    loading: "Carregando conversas...",
+    noConversations: "Ainda não há conversas",
+    history: "Seu histórico de suporte aparecerá aqui.",
+    openChat: "Abrir Chat →",
+    chooseChannel: "Escolha seu canal de contato preferido.",
+    whatsapp: "🟢 Suporte pelo WhatsApp",
+    whatsappDescription: "Entre em contato com o atendimento da Western Bill pelo WhatsApp.",
+    whatsappUnavailable: "O suporte pelo WhatsApp está temporariamente indisponível. Tente novamente mais tarde.",
+    chatWhatsApp: "Conversar pelo WhatsApp →",
+    telegram: "✈️ Suporte pelo Telegram",
+    telegramDescription: "Envie uma mensagem para nossa equipe no Telegram.",
+    chatTelegram: "Conversar pelo Telegram →",
+    loginAgain: "Faça login novamente para acessar o suporte.",
+    login: "Faça login novamente.",
+    openError: "Não foi possível abrir sua conversa.",
+    open: "Aberto",
+    inProgress: "Em andamento",
+    resolvedStatus: "Resolvido"
+  },
+  French: {
+    help: "Aide et assistance",
+    welcome: "Bienvenue au service client Western Bill.",
+    online: "Nous sommes là pour vous aider",
+    live: "Assistance en direct",
+    liveDescription: "Discutez directement avec notre équipe d'assistance.",
+    openLive: "Ouvrir l'assistance en direct →",
+    conversations: "Mes conversations",
+    conversationsDescription: "Consultez vos anciens messages et poursuivez vos conversations.",
+    viewConversations: "Voir les conversations →",
+    contact: "Contacter l'assistance",
+    contactDescription: "Contactez Western Bill via WhatsApp ou Telegram.",
+    contactOptions: "Options de contact →",
+    customerCare: "Service client Western Bill",
+    questions: "Vos questions sont importantes pour nous.",
+    back: "← Retour à l'aide et à l'assistance",
+    supportName: "Assistance Western Bill",
+    inApp: "● Assistance par chat dans l'application",
+    conversationStatus: "Statut de la conversation :",
+    you: "Vous",
+    welcomeLive: "Bienvenue à l'assistance en direct",
+    sendUs: "Envoyez-nous un message. Notre équipe vous répondra ici.",
+    resolved: "Cette conversation a été résolue.",
+    typeMessage: "Saisissez un message...",
+    sendMessage: "Envoyer le message",
+    loading: "Chargement des conversations...",
+    noConversations: "Aucune conversation pour le moment",
+    history: "Votre historique d'assistance apparaîtra ici.",
+    openChat: "Ouvrir le chat →",
+    chooseChannel: "Choisissez votre moyen de contact préféré.",
+    whatsapp: "🟢 Assistance WhatsApp",
+    whatsappDescription: "Contactez le service client Western Bill via WhatsApp.",
+    whatsappUnavailable: "L'assistance WhatsApp est temporairement indisponible. Veuillez réessayer plus tard.",
+    chatWhatsApp: "Discuter sur WhatsApp →",
+    telegram: "✈️ Assistance Telegram",
+    telegramDescription: "Envoyez un message à notre assistance Telegram.",
+    chatTelegram: "Discuter sur Telegram →",
+    loginAgain: "Veuillez vous reconnecter pour accéder à l'assistance.",
+    login: "Veuillez vous reconnecter.",
+    openError: "Impossible d'ouvrir votre conversation.",
+    open: "Ouvert",
+    inProgress: "En cours",
+    resolvedStatus: "Résolu"
+  },
+  Spanish: {
+    help: "Ayuda y soporte",
+    welcome: "Bienvenido al servicio de atención al cliente de Western Bill.",
+    online: "Estamos aquí para ayudarte",
+    live: "Soporte en vivo",
+    liveDescription: "Chatea directamente con nuestro equipo de soporte.",
+    openLive: "Abrir soporte en vivo →",
+    conversations: "Mis conversaciones",
+    conversationsDescription: "Consulta tus mensajes anteriores y continúa tus conversaciones.",
+    viewConversations: "Ver conversaciones →",
+    contact: "Contactar con soporte",
+    contactDescription: "Contacta con Western Bill por WhatsApp o Telegram.",
+    contactOptions: "Opciones de contacto →",
+    customerCare: "Atención al cliente de Western Bill",
+    questions: "Tus preguntas son importantes para nosotros.",
+    back: "← Volver a Ayuda y soporte",
+    supportName: "Soporte de Western Bill",
+    inApp: "● Chat de soporte en la aplicación",
+    conversationStatus: "Estado de la conversación:",
+    you: "Tú",
+    welcomeLive: "Bienvenido al soporte en vivo",
+    sendUs: "Envíanos un mensaje. Nuestro equipo responderá aquí.",
+    resolved: "Esta conversación se ha resuelto.",
+    typeMessage: "Escribe un mensaje...",
+    sendMessage: "Enviar mensaje",
+    loading: "Cargando conversaciones...",
+    noConversations: "Todavía no hay conversaciones",
+    history: "Tu historial de soporte aparecerá aquí.",
+    openChat: "Abrir chat →",
+    chooseChannel: "Elige tu canal de contacto preferido.",
+    whatsapp: "🟢 Soporte por WhatsApp",
+    whatsappDescription: "Contacta con atención al cliente de Western Bill por WhatsApp.",
+    whatsappUnavailable: "El soporte por WhatsApp no está disponible temporalmente. Inténtalo de nuevo más tarde.",
+    chatWhatsApp: "Chatear por WhatsApp →",
+    telegram: "✈️ Soporte por Telegram",
+    telegramDescription: "Envía un mensaje a nuestro equipo de soporte por Telegram.",
+    chatTelegram: "Chatear por Telegram →",
+    loginAgain: "Inicia sesión de nuevo para acceder al soporte.",
+    login: "Inicia sesión de nuevo.",
+    openError: "No se pudo abrir tu conversación.",
+    open: "Abierto",
+    inProgress: "En curso",
+    resolvedStatus: "Resuelto"
+  }
+};
+
 export default function Support({ language }: Props) {
-  const tr = (key: string) => t(language, key);
+  const words =
+    supportTranslations[language] || supportTranslations.English;
+
+  const tr = (key: string) => words[key] || supportTranslations.English[key] || key;
+
+  const translateStatus = (status: string) => {
+    if (status === "Resolved") return tr("resolvedStatus");
+    if (status === "In Progress") return tr("inProgress");
+    if (status === "Open") return tr("open");
+    return status;
+  };
 
   const [whatsappNumber, setWhatsappNumber] = useState("");
-
   const [page, setPage] = useState<Page>("home");
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [messages, setMessages] = useState<SupportMessage[]>([]);
@@ -48,7 +235,6 @@ export default function Support({ language }: Props) {
     loadTickets();
   }, []);
 
-  // Load the WhatsApp number saved by the administrator.
   useEffect(() => {
     async function loadWhatsAppNumber() {
       const { data, error } = await supabase
@@ -122,7 +308,7 @@ export default function Support({ language }: Props) {
     } = await supabase.auth.getUser();
 
     if (userError || !user) {
-      setError("Please log in again to access support.");
+      setError(tr("loginAgain"));
       setLoading(false);
       return;
     }
@@ -172,7 +358,7 @@ export default function Support({ language }: Props) {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      setError("Please log in again.");
+      setError(tr("login"));
       setSendingReply(false);
       return;
     }
@@ -194,7 +380,7 @@ export default function Support({ language }: Props) {
         .single();
 
       if (ticketError || !data) {
-        setError(ticketError?.message || "Could not open your conversation.");
+        setError(ticketError?.message || tr("openError"));
         setSendingReply(false);
         return;
       }
@@ -257,7 +443,7 @@ export default function Support({ language }: Props) {
           onClick={goHome}
           style={{ marginBottom: "16px" }}
         >
-          ← Back to Help & Support
+          {tr("back")}
         </button>
       )}
 
@@ -277,19 +463,17 @@ export default function Support({ language }: Props) {
         <>
           <div className="support-hero">
             <div className="support-icon">✦</div>
-            <h2>{tr("helpSupport")}</h2>
-            <p>Welcome to Western Bill Customer Care.</p>
+            <h2>{tr("help")}</h2>
+            <p>{tr("welcome")}</p>
             <span className="support-online">
-              ● We're here to help
+              ● {tr("online")}
             </span>
           </div>
 
           <div className="activity-card support-card">
             <div className="support-card-icon">💬</div>
-            <h3>Live Support</h3>
-            <p>
-              Chat directly with our support team.
-            </p>
+            <h3>{tr("live")}</h3>
+            <p>{tr("liveDescription")}</p>
             <button
               type="button"
               className="primary-button"
@@ -307,16 +491,14 @@ export default function Support({ language }: Props) {
                 setPage("chat");
               }}
             >
-              Open Live Support →
+              {tr("openLive")}
             </button>
           </div>
 
           <div className="activity-card support-card">
             <div className="support-card-icon">☷</div>
-            <h3>My Conversations</h3>
-            <p>
-              View previous support messages and continue conversations.
-            </p>
+            <h3>{tr("conversations")}</h3>
+            <p>{tr("conversationsDescription")}</p>
             <button
               type="button"
               className="secondary-button"
@@ -326,29 +508,27 @@ export default function Support({ language }: Props) {
                 loadTickets();
               }}
             >
-              View Conversations →
+              {tr("viewConversations")}
             </button>
           </div>
 
           <div className="activity-card support-card">
             <div className="support-card-icon">☎</div>
-            <h3>Contact Support</h3>
-            <p>
-              Contact Western Bill through WhatsApp or Telegram.
-            </p>
+            <h3>{tr("contact")}</h3>
+            <p>{tr("contactDescription")}</p>
             <button
               type="button"
               className="secondary-button"
               style={{ width: "100%" }}
               onClick={() => setPage("contact")}
             >
-              Contact Options →
+              {tr("contactOptions")}
             </button>
           </div>
 
           <div className="support-footer">
-            <strong>Western Bill Customer Care</strong>
-            <p>Your questions matter to us.</p>
+            <strong>{tr("customerCare")}</strong>
+            <p>{tr("questions")}</p>
           </div>
         </>
       )}
@@ -386,10 +566,10 @@ export default function Support({ language }: Props) {
 
             <div>
               <h3 style={{ margin: 0, color: "#ffffff" }}>
-                Western Bill Support
+                {tr("supportName")}
               </h3>
               <small style={{ color: "#dbeafe" }}>
-                ● In-app support chat
+                {tr("inApp")}
               </small>
             </div>
           </div>
@@ -401,11 +581,11 @@ export default function Support({ language }: Props) {
               fontSize: "12px",
               color: "#475569"
             }}>
-              Conversation status:{" "}
+              {tr("conversationStatus")}{" "}
               <strong style={{
                 color: statusColor(selectedTicket.status)
               }}>
-                {selectedTicket.status}
+                {translateStatus(selectedTicket.status)}
               </strong>
             </div>
           )}
@@ -427,11 +607,9 @@ export default function Support({ language }: Props) {
               }}>
                 <div style={{ fontSize: "35px" }}>💬</div>
                 <h3 style={{ color: "#15365d" }}>
-                  Welcome to Live Support
+                  {tr("welcomeLive")}
                 </h3>
-                <p>
-                  Send us a message. Our support team will reply here.
-                </p>
+                <p>{tr("sendUs")}</p>
               </div>
             ) : (
               messages.map(item => (
@@ -462,8 +640,8 @@ export default function Support({ language }: Props) {
                   }}>
                     <strong style={{ fontSize: "12px" }}>
                       {item.sender_role === "admin"
-                        ? "Western Bill Support"
-                        : "You"}
+                        ? tr("supportName")
+                        : tr("you")}
                     </strong>
 
                     <p style={{
@@ -495,7 +673,7 @@ export default function Support({ language }: Props) {
               textAlign: "center",
               color: "#64748b"
             }}>
-              This conversation has been resolved.
+              {tr("resolved")}
             </div>
           ) : (
             <form
@@ -511,7 +689,7 @@ export default function Support({ language }: Props) {
               <textarea
                 value={reply}
                 onChange={e => setReply(e.target.value)}
-                placeholder="Type a message..."
+                placeholder={tr("typeMessage")}
                 rows={2}
                 maxLength={3000}
                 required
@@ -539,7 +717,7 @@ export default function Support({ language }: Props) {
                   borderRadius: "50%",
                   fontSize: "18px"
                 }}
-                aria-label="Send message"
+                aria-label={tr("sendMessage")}
               >
                 {sendingReply ? "…" : "➤"}
               </button>
@@ -552,16 +730,16 @@ export default function Support({ language }: Props) {
         <>
           <div className="support-hero">
             <div className="support-icon">☷</div>
-            <h2>My Conversations</h2>
-            <p>Your previous support conversations.</p>
+            <h2>{tr("conversations")}</h2>
+            <p>{tr("history")}</p>
           </div>
 
           {loading ? (
-            <div className="activity-card">Loading conversations...</div>
+            <div className="activity-card">{tr("loading")}</div>
           ) : tickets.length === 0 ? (
             <div className="activity-card support-card">
-              <h3>No Conversations Yet</h3>
-              <p>Your support history will appear here.</p>
+              <h3>{tr("noConversations")}</h3>
+              <p>{tr("history")}</p>
             </div>
           ) : (
             tickets.map(ticket => (
@@ -579,7 +757,7 @@ export default function Support({ language }: Props) {
                   color: statusColor(ticket.status),
                   fontWeight: 700
                 }}>
-                  {ticket.status}
+                  {translateStatus(ticket.status)}
                 </p>
 
                 <button
@@ -588,7 +766,7 @@ export default function Support({ language }: Props) {
                   style={{ width: "100%" }}
                   onClick={() => openTicket(ticket)}
                 >
-                  Open Chat →
+                  {tr("openChat")}
                 </button>
               </div>
             ))
@@ -600,13 +778,13 @@ export default function Support({ language }: Props) {
         <>
           <div className="support-hero">
             <div className="support-icon">☎</div>
-            <h2>Contact Support</h2>
-            <p>Choose your preferred contact channel.</p>
+            <h2>{tr("contact")}</h2>
+            <p>{tr("chooseChannel")}</p>
           </div>
 
           <div className="activity-card support-card">
-            <h3>🟢 WhatsApp Support</h3>
-            <p>Contact Western Bill customer care through WhatsApp.</p>
+            <h3>{tr("whatsapp")}</h3>
+            <p>{tr("whatsappDescription")}</p>
             <a
               href={
                 whatsappNumber
@@ -616,9 +794,7 @@ export default function Support({ language }: Props) {
               onClick={event => {
                 if (!whatsappNumber) {
                   event.preventDefault();
-                  alert(
-                    "WhatsApp support is temporarily unavailable. Please try again later."
-                  );
+                  alert(tr("whatsappUnavailable"));
                 }
               }}
               target="_blank"
@@ -631,13 +807,13 @@ export default function Support({ language }: Props) {
                 opacity: whatsappNumber ? 1 : 0.7
               }}
             >
-              Chat on WhatsApp →
+              {tr("chatWhatsApp")}
             </a>
           </div>
 
           <div className="activity-card support-card">
-            <h3>✈️ Telegram Support</h3>
-            <p>Message our Telegram support account.</p>
+            <h3>{tr("telegram")}</h3>
+            <p>{tr("telegramDescription")}</p>
             <a
               href="https://t.me/Westernbillsupport"
               target="_blank"
@@ -649,7 +825,7 @@ export default function Support({ language }: Props) {
                 textDecoration: "none"
               }}
             >
-              Chat on Telegram →
+              {tr("chatTelegram")}
             </a>
           </div>
         </>
