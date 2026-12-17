@@ -9,7 +9,8 @@ import { Html5QrcodeScanner } from "html5-qrcode";
 type Props = {
   user: any;
   profile: any;
-    country?: string;
+  country?: string;
+  language?: string;
   exchangeRates: Record<string, number> | null;
   onNavigate: (page: string) => void;
   onRefresh: () => void;
@@ -24,6 +25,7 @@ type Recipient = {
 export default function QRPayments({
   profile,
   country,
+  language = "English",
   exchangeRates,
   onNavigate,
   onRefresh
