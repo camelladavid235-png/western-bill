@@ -314,6 +314,10 @@ export default function QRPayments({
   onNavigate,
   onRefresh
 }: Props) {
+  const words = qrTranslations[language] || qrTranslations.English;
+
+  const tr = (key: string) =>
+    words[key] || qrTranslations.English[key] || key;
   const [activeTab, setActiveTab] = useState<"myqr" | "pay">("myqr");
   const [qrImage, setQrImage] = useState("");
   const [recipientAccount, setRecipientAccount] = useState("");
