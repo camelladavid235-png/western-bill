@@ -329,9 +329,9 @@ const tierLabel =
   const services = [
     { icon: "transfer", label: tr("internalTransfer"), page: "Internal Transfer" },
     { icon: "bank", label: tr("bankTransfer"), page: "External Transfer" },
-    { icon: "qr", label: "QR Payments", page: "QR Payments" },
-    { icon: "request", label: "Request Money", page: "Request Money" },
-    { icon: "bitcoin", label: "Buy Bitcoin", page: "Bitcoin" },
+    { icon: "qr", label: tr("qrPayments"), page: "QR Payments" },
+{ icon: "request", label: tr("requestMoney"), page: "Request Money" },
+{ icon: "bitcoin", label: tr("buyBitcoin"), page: "Bitcoin" },
     { icon: "card", label: "Account Upgrade", page: "Account Upgrade" },
     { icon: "history", label: tr("transactions"), page: "Transactions" },
      { icon: "bank", label: "Bank Statements", page: "Statements" },
