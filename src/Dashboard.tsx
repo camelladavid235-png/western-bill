@@ -59,6 +59,8 @@ const dashboardTranslations: Record<string, Record<string, string>> = {
     qrPayments: "QR Payments",
 requestMoney: "Request Money",
 buyBitcoin: "Buy Bitcoin",
+accountUpgrade: "Account Upgrade",
+bankStatements: "Bank Statements",
   },
   Portuguese: {
     personalBanking: "BANCO PESSOAL",
@@ -107,6 +109,8 @@ buyBitcoin: "Buy Bitcoin",
     qrPayments: "Pagamentos por QR",
 requestMoney: "Solicitar dinheiro",
 buyBitcoin: "Comprar Bitcoin",
+accountUpgrade: "Atualização da conta",
+bankStatements: "Extratos bancários",
   },
   French: {
     personalBanking: "BANQUE PERSONNELLE",
@@ -155,6 +159,8 @@ buyBitcoin: "Comprar Bitcoin",
     qrPayments: "Paiements QR",
 requestMoney: "Demander de l'argent",
 buyBitcoin: "Acheter du Bitcoin",
+accountUpgrade: "Mise à niveau du compte",
+bankStatements: "Relevés bancaires",
   },
   Spanish: {
     personalBanking: "BANCA PERSONAL",
@@ -203,6 +209,8 @@ buyBitcoin: "Acheter du Bitcoin",
     qrPayments: "Pagos QR",
 requestMoney: "Solicitar dinero",
 buyBitcoin: "Comprar Bitcoin",
+accountUpgrade: "Actualización de cuenta",
+bankStatements: "Extractos bancarios",
   }
 };
 
