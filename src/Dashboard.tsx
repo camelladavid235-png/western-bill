@@ -210,23 +210,110 @@ buyBitcoin: "Comprar Bitcoin",
 
 function BankIcon({ name, size = 22 }: { name: string; size?: number }) {
   const icons: Record<string, ReactNode> = {
-    transfer: <><path d="M4 8h15l-3-3m3 3-3 3M20 16H5l3 3m-3-3 3-3" /></>,
-    bank: <><path d="m3 9 9-6 9 6M5 10h14M6 10v9m4-9v9m4-9v9m4-9v9M3 21h18" /></>,
-    qr: <><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><path d="M14 14h3v3h-3zM20 14v2M14 20h2M19 19h2v2h-2z" /></>,
-    request: <><circle cx="12" cy="12" r="9" /><path d="M12 7v10m-4-4 4 4 4-4M7 4l-2 2" /></>,
-    history: <><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2" /></>,
-    gift: <><rect x="3" y="9" width="18" height="12" rx="2" /><path d="M2 9h20v4H2zM12 9v12M12 9H7a2.5 2.5 0 1 1 2.5-2.5V9ZM12 9h5a2.5 2.5 0 1 0-2.5-2.5V9Z" /></>,
-    card: <><rect x="2.5" y="5" width="19" height="14" rx="2.5" /><path d="M3 10h18M7 15h4" /></>,
-    bell: <><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></>,
-    support: <><path d="M4 13v-2a8 8 0 0 1 16 0v2" /><rect x="3" y="12" width="4" height="7" rx="2" /><rect x="17" y="12" width="4" height="7" rx="2" /></>,
-    shield: <><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" /><path d="m9 12 2 2 4-4" /></>,
-    globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" /></>,
-    settings: <><circle cx="12" cy="12" r="3" /><path d="m19 13 2 1-2 4-2-1-2 1-1 2h-4l-1-2-2-1-2 1-2-4 2-1v-2l-2-1 2-4 2 1 2-1 1-2h4l1 2 2 1 2-1 2 4-2 1z" /></>,
-    received: <><path d="M12 3v14m-6-6 6 6 6-6M4 21h16" /></>,
-    sent: <><path d="M12 21V7m-6 6 6-6 6 6M4 3h16" /></>,
-    eye: <><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></>,
-    eyeOff: <><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10 10 0 0 1 12 5c6.5 0 10 7 10 7a16 16 0 0 1-3 3.7M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.4 0 2.6-.3 3.7-.8" /></>,
-    copy: <><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" /></>
+    transfer: (
+      <>
+        <path d="M4 8h15l-3-3m3 3-3 3M20 16H5l3 3m-3-3 3-3" />
+      </>
+    ),
+    bank: (
+      <>
+        <path d="m3 9 9-6 9 6M5 10h14M6 10v9m4-9v9m4-9v9m4-9v9M3 21h18" />
+      </>
+    ),
+    qr: (
+      <>
+        <rect x="3" y="3" width="7" height="7" />
+        <rect x="14" y="3" width="7" height="7" />
+        <rect x="3" y="14" width="7" height="7" />
+        <path d="M14 14h3v3h-3zM20 14v2M14 20h2M19 19h2v2h-2z" />
+      </>
+    ),
+    request: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v10m-4-4 4 4 4-4M7 4l-2 2" />
+      </>
+    ),
+    bitcoin: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M9 7h4.5a2.5 2.5 0 0 1 0 5H9h5a2.5 2.5 0 0 1 0 5H9M11 5v14M14 5v14" />
+      </>
+    ),
+    history: (
+      <>
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2" />
+      </>
+    ),
+    gift: (
+      <>
+        <rect x="3" y="9" width="18" height="12" rx="2" />
+        <path d="M2 9h20v4H2zM12 9v12M12 9H7a2.5 2.5 0 1 1 2.5-2.5V9ZM12 9h5a2.5 2.5 0 1 0-2.5-2.5V9Z" />
+      </>
+    ),
+    card: (
+      <>
+        <rect x="2.5" y="5" width="19" height="14" rx="2.5" />
+        <path d="M3 10h18M7 15h4" />
+      </>
+    ),
+    bell: (
+      <>
+        <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
+      </>
+    ),
+    support: (
+      <>
+        <path d="M4 13v-2a8 8 0 0 1 16 0v2" />
+        <rect x="3" y="12" width="4" height="7" rx="2" />
+        <rect x="17" y="12" width="4" height="7" rx="2" />
+      </>
+    ),
+    shield: (
+      <>
+        <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
+        <path d="m9 12 2 2 4-4" />
+      </>
+    ),
+    globe: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" />
+      </>
+    ),
+    settings: (
+      <>
+        <circle cx="12" cy="12" r="3" />
+        <path d="m19 13 2 1-2 4-2-1-2 1-1 2h-4l-1-2-2-1-2 1-2-4 2-1v-2l-2-1 2-4 2 1 2-1 1-2h4l1 2 2 1 2-1 2 4-2 1z" />
+      </>
+    ),
+    received: (
+      <>
+        <path d="M12 3v14m-6-6 6 6 6-6M4 21h16" />
+      </>
+    ),
+    sent: (
+      <>
+        <path d="M12 21V7m-6 6 6-6 6 6M4 3h16" />
+      </>
+    ),
+    eye: (
+      <>
+        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+        <circle cx="12" cy="12" r="3" />
+      </>
+    ),
+    eyeOff: (
+      <>
+        <path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10 10 0 0 1 12 5c6.5 0 10 7 10 7a16 16 0 0 1-3 3.7M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.4 0 2.6-.3 3.7-.8" />
+      </>
+    ),
+    copy: (
+      <>
+        <rect x="8" y="8" width="12" height="12" rx="2" />
+        <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
+      </>
+    )
   };
 
   return (
