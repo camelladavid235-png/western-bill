@@ -3566,6 +3566,577 @@ html[data-theme="dark"] .wb-account-upgrade-page textarea {
   }
 }
 
+/* WESTERN BILL QR PAYMENTS PREMIUM DESIGN */
+
+.qr-payments-page {
+  --qr-navy: #071a31;
+  --qr-gold: #d7b45a;
+  --qr-ink: #17283d;
+  --qr-muted: #718096;
+  --qr-line: #e4eaf1;
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 24px 22px 44px;
+  box-sizing: border-box;
+  color: var(--qr-ink);
+  text-align: left;
+  font-family: inherit;
+}
+
+.qr-payments-page * {
+  box-sizing: border-box;
+}
+
+.qr-page-header {
+  position: relative;
+  overflow: hidden;
+  padding: 28px 30px 30px;
+  margin-bottom: 22px;
+  border-radius: 24px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 88% 10%, rgba(215,180,90,.24), transparent 30%),
+    linear-gradient(135deg, #071a31 0%, #12365b 100%);
+  box-shadow: 0 16px 34px rgba(7,26,49,.16);
+}
+
+.qr-page-header::after {
+  content: "";
+  position: absolute;
+  width: 190px;
+  height: 190px;
+  right: -68px;
+  bottom: -112px;
+  border: 1px solid rgba(244,228,181,.28);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 22px rgba(244,228,181,.035),
+    0 0 0 44px rgba(244,228,181,.025);
+  pointer-events: none;
+}
+
+.qr-back-button {
+  position: relative;
+  z-index: 1;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 999px;
+  padding: 9px 15px;
+  margin-bottom: 22px;
+  color: #fff;
+  background: rgba(255,255,255,.08);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.qr-page-header h1 {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 8px;
+  color: #fff;
+  font-size: clamp(25px, 4vw, 34px);
+  line-height: 1.2;
+  font-weight: 750;
+}
+
+.qr-page-header p {
+  position: relative;
+  z-index: 1;
+  max-width: 650px;
+  color: rgba(255,255,255,.76);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.qr-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 7px;
+  margin-bottom: 20px;
+  border: 1px solid #e5eaf0;
+  border-radius: 16px;
+  background: #f1f4f8;
+}
+
+.qr-tabs button {
+  min-height: 48px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #52647a;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.qr-tabs button.active {
+  color: #fff;
+  background: #0a2340;
+  box-shadow: 0 5px 14px rgba(7,26,49,.18);
+}
+
+.qr-content-card {
+  padding: 25px;
+  margin-bottom: 20px;
+  border: 1px solid #e5eaf0;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(20,40,65,.06);
+}
+
+.qr-card-heading {
+  margin-bottom: 22px;
+  text-align: center;
+}
+
+.qr-card-heading h2 {
+  margin: 0 0 8px;
+  color: #0a2340;
+  font-size: 21px;
+  font-weight: 750;
+}
+
+.qr-card-heading p {
+  margin: 0 auto;
+  max-width: 520px;
+  color: #718096;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.qr-image-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 260px;
+  padding: 22px;
+  margin: 0 auto 22px;
+  max-width: 330px;
+  border: 1px solid #e8edf3;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at top right, #f8f1df, transparent 48%),
+    #f8fafc;
+}
+
+.qr-payment-image {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  padding: 12px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(7,26,49,.08);
+}
+
+.qr-loading {
+  color: #718096;
+  font-size: 14px;
+  text-align: center;
+}
+
+.qr-account-details {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding: 18px;
+  margin: 0 auto 20px;
+  max-width: 420px;
+  border: 1px dashed #d7b45a;
+  border-radius: 15px;
+  background: #fffdf7;
+  text-align: center;
+}
+
+.qr-account-details span {
+  color: #8793a2;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.qr-account-details strong {
+  color: #0a2340;
+  font-size: 22px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.qr-action-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.qr-action-buttons button,
+.qr-scanner-actions button {
+  min-height: 48px;
+  padding: 11px 12px;
+  border: 1px solid #dce4ed;
+  border-radius: 12px;
+  background: #f7f9fc;
+  color: #0a2340;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.qr-action-buttons button:hover,
+.qr-scanner-actions button:hover {
+  border-color: #d7b45a;
+  background: #fffaf0;
+}
+
+.qr-action-buttons button:disabled,
+.qr-scanner-actions button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+.qr-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 18px 0;
+}
+
+.qr-form-group label {
+  color: #24364b;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.qr-form-group input {
+  width: 100%;
+  min-height: 50px;
+  padding: 13px 15px;
+  border: 1px solid #dce4ed;
+  border-radius: 12px;
+  outline: none;
+  background: #fbfcfe;
+  color: #17283d;
+  font: inherit;
+  font-size: 14px;
+}
+
+.qr-form-group input:focus {
+  border-color: #c5a34d;
+  box-shadow: 0 0 0 3px rgba(215,180,90,.14);
+}
+
+.qr-primary-button,
+.qr-secondary-button,
+.qr-cancel-button {
+  min-height: 49px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.qr-primary-button {
+  width: 100%;
+  color: #fff;
+  background: linear-gradient(135deg, #092441, #16466e);
+  box-shadow: 0 6px 15px rgba(7,26,49,.15);
+}
+
+.qr-primary-button:hover {
+  background: #173d60;
+  transform: translateY(-1px);
+}
+
+.qr-primary-button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.qr-scanner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+.qr-reader-container {
+  width: 100%;
+  max-width: 430px;
+  margin: 0 auto 22px;
+  padding: 12px;
+  overflow: hidden;
+  border: 1px solid #e2e9f0;
+  border-radius: 16px;
+  background: #f8fafc;
+}
+
+.qr-reader-container video {
+  border-radius: 12px;
+}
+
+.qr-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0;
+  color: #8995a4;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .8px;
+}
+
+.qr-divider::before,
+.qr-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e5eaf0;
+}
+
+.qr-recipient-verified {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 17px;
+  margin: 20px 0;
+  border: 1px solid #b9dfce;
+  border-radius: 14px;
+  background: #f2fbf6;
+}
+
+.qr-recipient-verified span {
+  color: #188653;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .8px;
+}
+
+.qr-recipient-verified strong {
+  color: #153d2c;
+  font-size: 17px;
+}
+
+.qr-recipient-verified small {
+  color: #587565;
+  font-size: 12px;
+}
+
+.qr-payment-form {
+  padding-top: 8px;
+}
+
+.qr-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 15px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.qr-alert button {
+  flex-shrink: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.qr-alert-error {
+  border: 1px solid #f0c7c7;
+  background: #fff5f5;
+  color: #a52e2e;
+}
+
+.qr-alert-success {
+  border: 1px solid #b9dfce;
+  background: #f2fbf6;
+  color: #18764b;
+}
+
+.qr-modal-overlay {
+  position: fixed;
+  z-index: 9999;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  overflow-y: auto;
+  background: rgba(4,15,29,.72);
+  backdrop-filter: blur(5px);
+}
+
+.qr-confirmation-modal {
+  width: 100%;
+  max-width: 470px;
+  padding: 25px;
+  border: 1px solid #e5eaf0;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 25px 70px rgba(0,0,0,.25);
+}
+
+.qr-confirmation-modal h2 {
+  margin: 0 0 20px;
+  color: #0a2340;
+  font-size: 21px;
+}
+
+.qr-confirmation-details {
+  padding: 15px;
+  border-radius: 14px;
+  background: #f5f8fb;
+}
+
+.qr-confirmation-details p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  margin: 0;
+  border-bottom: 1px solid #e5eaf0;
+  font-size: 13px;
+}
+
+.qr-confirmation-details p:last-child {
+  border-bottom: 0;
+}
+
+.qr-confirmation-details span {
+  color: #718096;
+}
+
+.qr-confirmation-details strong {
+  color: #17283d;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.qr-confirmation-warning {
+  padding: 13px;
+  margin: 17px 0;
+  border-radius: 12px;
+  background: #fff9e9;
+  color: #80631e;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.qr-modal-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.qr-modal-buttons button {
+  flex: 1;
+}
+
+.qr-cancel-button {
+  border: 1px solid #dce4ed;
+  background: #f5f7fa;
+  color: #33465c;
+}
+
+.qr-success-card {
+  padding: 30px 24px;
+  margin: 20px 0;
+  border: 1px solid #cce8d8;
+  border-radius: 22px;
+  background: #f7fcf9;
+  text-align: center;
+}
+
+.qr-success-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 66px;
+  height: 66px;
+  margin: 0 auto 17px;
+  border-radius: 50%;
+  background: #168653;
+  color: #fff;
+  font-size: 34px;
+  font-weight: 800;
+}
+
+.qr-success-card h2 {
+  color: #145c3c;
+  font-size: 23px;
+}
+
+.qr-success-card p {
+  color: #526b5d;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.qr-secondary-button {
+  width: 100%;
+  margin-top: 10px;
+  border: 1px solid #dce4ed;
+  background: #fff;
+  color: #0a2340;
+}
+
+@media (max-width: 600px) {
+  .qr-payments-page {
+    padding: 14px 12px 32px;
+  }
+
+  .qr-page-header {
+    padding: 22px 19px;
+    border-radius: 19px;
+  }
+
+  .qr-content-card {
+    padding: 19px 15px;
+    border-radius: 18px;
+  }
+
+  .qr-action-buttons {
+    grid-template-columns: 1fr;
+  }
+
+  .qr-action-buttons button {
+    min-height: 47px;
+  }
+
+  .qr-account-details strong {
+    font-size: 19px;
+  }
+
+  .qr-modal-buttons {
+    flex-direction: column-reverse;
+  }
+
+  .qr-confirmation-modal {
+    padding: 20px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qr-payments-page *,
+  .qr-payments-page *::before,
+  .qr-payments-page *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
 
 
 
