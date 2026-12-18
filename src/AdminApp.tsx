@@ -1031,8 +1031,8 @@ async function saveTransferTracking(request: Request) {
     { name: "Support Inbox", icon: "🎧", color: "#65c7b4" },
     { name: "Gift Card Redemptions", icon: "🎁", color: "#e79bba" },
     { name: "Card Management", icon: "💳", color: "#d8b56c" },
-    { name: "Settings", icon: "⚙️", color: "#a9b9d3" }
-     { name: "Identity Verification", icon: "🪪", color: "#65c7b4" },
+{ name: "Settings", icon: "⚙️", color: "#a9b9d3" },
+{ name: "Identity Verification", icon: "🪪", color: "#65c7b4" },
   ];
   return (
     <div style={{
