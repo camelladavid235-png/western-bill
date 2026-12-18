@@ -48,6 +48,10 @@ const translations: Record<Language, Record<string, string>> = {
     addressLabel: "Address", type: "Document",
     photoTaken: "Selfie captured", change: "Change",
     invalidDate: "Please enter a valid date of birth that is not in the future.",
+    updateSelfie: "Update Selfie",
+    updateIntro: "Update your identity details and capture a new live selfie.",
+    updateStart: "Start selfie update",
+    identityVerified: "Verified",
   },
   pt: {
     title: "Centro de Identidade Digital",
@@ -85,6 +89,10 @@ const translations: Record<Language, Record<string, string>> = {
     addressLabel: "Endereço", type: "Documento",
     photoTaken: "Selfie capturada", change: "Alterar",
     invalidDate: "Insira uma data de nascimento válida que não seja futura.",
+         updateSelfie: "Atualizar selfie",
+    updateIntro: "Atualize os seus dados de identidade e tire uma nova selfie ao vivo.",
+    updateStart: "Iniciar atualização da selfie",
+   identityVerified: "Verificado",
   },
   fr: {
     title: "Centre d’identité numérique",
@@ -122,6 +130,10 @@ const translations: Record<Language, Record<string, string>> = {
     addressLabel: "Adresse", type: "Document",
     photoTaken: "Selfie capturé", change: "Modifier",
     invalidDate: "Veuillez saisir une date de naissance valide qui n’est pas dans le futur.",
+         updateSelfie: "Mettre à jour le selfie",
+    updateIntro: "Mettez à jour vos informations et prenez un nouveau selfie en direct.",
+    updateStart: "Commencer la mise à jour du selfie",
+identityVerified: "Vérifié",
   },
   es: {
     title: "Centro de Identidad Digital",
@@ -159,6 +171,10 @@ const translations: Record<Language, Record<string, string>> = {
     addressLabel: "Dirección", type: "Documento",
     photoTaken: "Selfie capturado", change: "Cambiar",
     invalidDate: "Introduce una fecha de nacimiento válida que no sea futura.",
+    updateSelfie: "Actualizar selfie",
+    updateIntro: "Actualiza tus datos de identidad y toma un nuevo selfie en directo.",
+    updateStart: "Iniciar actualización del selfie",
+    identityVerified: "Verificado",
   },
 };
 
@@ -272,6 +288,7 @@ export default function IdentityVerification({
   const [selfieBlob, setSelfieBlob] = useState<Blob | null>(null);
   const [selfiePreview, setSelfiePreview] = useState("");
   const [application, setApplication] = useState<any>(null);
+    const [updateMode, setUpdateMode] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -676,16 +693,41 @@ setStep(5);
     marginTop: 12,
   };
 
-  if (application?.status === "APPROVED") {
+    if (
+    String(application?.status || "").toUpperCase() === "APPROVED" &&
+    !updateMode
+  ) {
     return (
       <div className="identity-page">
         <div className="identity-card">
           <div className="identity-success-icon">✓</div>
           <h2>{t("title")}</h2>
           <p>{t("approved")}</p>
+
           <span className="identity-status identity-approved">
-            VERIFIED
+            {t("identityVerified")}
           </span>
+
+          <button
+            style={primaryButton}
+            onClick={() => {
+              setFullName(application.full_name || profile?.full_name || "");
+              setCountry(application.country || countryProp || "Nigeria");
+              setDob(application.date_of_birth || "");
+              setAddress(application.residential_address || "");
+              setDocumentType("");
+              setFrontFile(null);
+              setBackFile(null);
+              setSelfieBlob(null);
+              setSelfiePreview("");
+              setConsent(false);
+              setError("");
+              setStep(0);
+              setUpdateMode(true);
+            }}
+          >
+            {t("updateSelfie")}
+          </button>
         </div>
       </div>
     );
@@ -747,7 +789,7 @@ setStep(5);
         ) : step === 0 ? (
           <div className="identity-intro">
             <div className="identity-shield">◆</div>
-            <p>{t("intro")}</p>
+                        <p>{updateMode ? t("updateIntro") : t("intro")}</p>
 
             <label className="identity-consent">
               <input
@@ -761,7 +803,7 @@ setStep(5);
             </label>
 
             <button style={primaryButton} onClick={goNext}>
-              {t("start")}
+                            {updateMode ? t("updateStart") : t("start")}
             </button>
           </div>
         ) : step === 1 ? (
