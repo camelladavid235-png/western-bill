@@ -17,6 +17,7 @@ import Redemption from "./Redemption";
 import Cards from "./Cards";
 import Bitcoin from "./Bitcoin";
 import AccountUpgrade from "./AccountUpgrade";
+import IdentityVerification from "./IdentityVerification";
 import QRPayments from "./QRPayments";
 import RequestMoney from "./RequestMoney";
 import Statements from "./Statements";
@@ -724,6 +725,14 @@ async function loadData() {
   language={language}
 />
 )}
+{page === "Identity Verification" && (
+  <IdentityVerification
+    user={user}
+    profile={profile}
+    country={profile?.country || "Nigeria"}
+    language={language}
+  />
+)}
 
         {/* SETTINGS */}
 
@@ -822,6 +831,36 @@ async function loadData() {
                 <div>
                   <strong>{tr("appearance")}</strong>
 <p>{tr("chooseTheme")}</p>
+                </div>
+
+                <span className="settings-arrow">›</span>
+              </button>
+              {/* DIGITAL IDENTITY CENTRE */}
+
+              <button
+                className="settings-item"
+                onClick={() => setPage("Identity Verification")}
+              >
+                <div>
+                  <strong>
+                    {language === "Portuguese"
+                      ? "Centro de Identidade Digital"
+                      : language === "French"
+                      ? "Centre d’identité numérique"
+                      : language === "Spanish"
+                      ? "Centro de Identidad Digital"
+                      : "Digital Identity Centre"}
+                  </strong>
+
+                  <p>
+                    {language === "Portuguese"
+                      ? "Verifique sua identidade e consulte seu status"
+                      : language === "French"
+                      ? "Vérifiez votre identité et consultez votre statut"
+                      : language === "Spanish"
+                      ? "Verifica tu identidad y consulta tu estado"
+                      : "Verify your identity and check your verification status"}
+                  </p>
                 </div>
 
                 <span className="settings-arrow">›</span>
