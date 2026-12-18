@@ -1,3 +1,4 @@
+
 import React, { useEffect, useRef, useState } from "react";
 import { supabase } from "./supabase";
 
@@ -39,13 +40,14 @@ const translations: Record<Language, Record<string, string>> = {
     consentRequired: "Please accept the declaration to continue.",
     cameraError: "Camera access failed. Please allow camera permission and try again.",
     selfieRequired: "Please take a live selfie before continuing.",
-    uploadError: "We could not submit your verification. Please try again.",
+    uploadError: "We could not submit your verification.",
     fileError: "Choose a JPG, PNG, WebP or PDF file under 10 MB.",
     noCamera: "Camera access is not available on this device.",
     submitted: "Your application has been submitted.",
     name: "Name", date: "Date of birth",
     addressLabel: "Address", type: "Document",
     photoTaken: "Selfie captured", change: "Change",
+    invalidDate: "Please enter a valid date of birth that is not in the future.",
   },
   pt: {
     title: "Centro de Identidade Digital",
@@ -75,13 +77,14 @@ const translations: Record<Language, Record<string, string>> = {
     consentRequired: "Aceite a declaração para continuar.",
     cameraError: "Falha no acesso à câmera. Permita o acesso e tente novamente.",
     selfieRequired: "Tire uma selfie ao vivo antes de continuar.",
-    uploadError: "Não foi possível enviar sua verificação. Tente novamente.",
+    uploadError: "Não foi possível enviar sua verificação.",
     fileError: "Escolha um arquivo JPG, PNG, WebP ou PDF com menos de 10 MB.",
     noCamera: "O acesso à câmera não está disponível neste dispositivo.",
     submitted: "Sua solicitação foi enviada.",
     name: "Nome", date: "Data de nascimento",
     addressLabel: "Endereço", type: "Documento",
     photoTaken: "Selfie capturada", change: "Alterar",
+    invalidDate: "Insira uma data de nascimento válida que não seja futura.",
   },
   fr: {
     title: "Centre d’identité numérique",
@@ -111,13 +114,14 @@ const translations: Record<Language, Record<string, string>> = {
     consentRequired: "Veuillez accepter la déclaration pour continuer.",
     cameraError: "L’accès à la caméra a échoué. Autorisez l’accès et réessayez.",
     selfieRequired: "Veuillez prendre un selfie en direct avant de continuer.",
-    uploadError: "Impossible d’envoyer votre vérification. Veuillez réessayer.",
+    uploadError: "Impossible d’envoyer votre vérification.",
     fileError: "Choisissez un fichier JPG, PNG, WebP ou PDF de moins de 10 Mo.",
     noCamera: "L’accès à la caméra n’est pas disponible sur cet appareil.",
     submitted: "Votre demande a été envoyée.",
     name: "Nom", date: "Date de naissance",
     addressLabel: "Adresse", type: "Document",
     photoTaken: "Selfie capturé", change: "Modifier",
+    invalidDate: "Veuillez saisir une date de naissance valide qui n’est pas dans le futur.",
   },
   es: {
     title: "Centro de Identidad Digital",
@@ -147,13 +151,14 @@ const translations: Record<Language, Record<string, string>> = {
     consentRequired: "Acepta la declaración para continuar.",
     cameraError: "No se pudo acceder a la cámara. Permite el acceso e inténtalo de nuevo.",
     selfieRequired: "Toma un selfie en directo antes de continuar.",
-    uploadError: "No se pudo enviar tu verificación. Inténtalo de nuevo.",
+    uploadError: "No se pudo enviar tu verificación.",
     fileError: "Elige un archivo JPG, PNG, WebP o PDF de menos de 10 MB.",
     noCamera: "La cámara no está disponible en este dispositivo.",
     submitted: "Tu solicitud ha sido enviada.",
     name: "Nombre", date: "Fecha de nacimiento",
     addressLabel: "Dirección", type: "Documento",
     photoTaken: "Selfie capturado", change: "Cambiar",
+    invalidDate: "Introduce una fecha de nacimiento válida que no sea futura.",
   },
 };
 
@@ -185,6 +190,51 @@ const allowedTypes = [
 ];
 
 const maxFileSize = 10 * 1024 * 1024;
+const bucketName = "identity-verification-private";
+
+function getReadableError(value: unknown): string {
+  if (value instanceof Error) {
+    const details = value as Error & Record<string, any>;
+    return [
+      details.message,
+      details.code ? `Code: ${details.code}` : "",
+      details.status ? `Status: ${details.status}` : "",
+      details.statusCode ? `Status code: ${details.statusCode}` : "",
+      details.details ? `Details: ${details.details}` : "",
+      details.hint ? `Hint: ${details.hint}` : "",
+    ].filter(Boolean).join(" | ");
+  }
+
+  if (value && typeof value === "object") {
+    const details = value as Record<string, any>;
+    return [
+      details.message || details.error_description || "",
+      details.error ? `Error: ${typeof details.error === "string" ? details.error : JSON.stringify(details.error)}` : "",
+      details.code ? `Code: ${details.code}` : "",
+      details.status ? `Status: ${details.status}` : "",
+      details.statusCode ? `Status code: ${details.statusCode}` : "",
+      details.details ? `Details: ${details.details}` : "",
+      details.hint ? `Hint: ${details.hint}` : "",
+    ].filter(Boolean).join(" | ") || JSON.stringify(details);
+  }
+
+  return String(value || "Unknown error");
+}
+
+function getFileExtension(file: File | Blob): string {
+  if (file instanceof File) {
+    const existing = file.name.split(".").pop()?.toLowerCase();
+    if (existing && existing !== file.name.toLowerCase()) {
+      return existing.replace(/[^a-z0-9]/g, "") || "bin";
+    }
+  }
+
+  if (file.type === "image/jpeg") return "jpg";
+  if (file.type === "image/png") return "png";
+  if (file.type === "image/webp") return "webp";
+  if (file.type === "application/pdf") return "pdf";
+  return "bin";
+}
 
 export default function IdentityVerification({
   user,
@@ -210,7 +260,6 @@ export default function IdentityVerification({
   const [error, setError] = useState("");
   const [consent, setConsent] = useState(false);
   const [cameraOpen, setCameraOpen] = useState(false);
-
   const [fullName, setFullName] = useState(profile?.full_name || "");
   const [dob, setDob] = useState("");
   const [address, setAddress] = useState("");
@@ -218,7 +267,6 @@ export default function IdentityVerification({
     countryProp || profile?.country || "Nigeria"
   );
   const [documentType, setDocumentType] = useState("");
-
   const [frontFile, setFrontFile] = useState<File | null>(null);
   const [backFile, setBackFile] = useState<File | null>(null);
   const [selfieBlob, setSelfieBlob] = useState<Blob | null>(null);
@@ -238,10 +286,7 @@ export default function IdentityVerification({
     streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = null;
     setCameraOpen(false);
-
-    if (videoRef.current) {
-      videoRef.current.srcObject = null;
-    }
+    if (videoRef.current) videoRef.current.srcObject = null;
   };
 
   useEffect(() => {
@@ -278,7 +323,7 @@ export default function IdentityVerification({
 
   const validateFile = (file: File | null) => {
     if (!file) return true;
-    return allowedTypes.includes(file.type) && file.size <= maxFileSize;
+    return allowedTypes.includes(file.type) && file.size > 0 && file.size <= maxFileSize;
   };
 
   const openCamera = async () => {
@@ -306,7 +351,7 @@ export default function IdentityVerification({
       }
     } catch (cameraError) {
       console.error("Camera error:", cameraError);
-      setError(t("cameraError"));
+      setError(`${t("cameraError")} (${getReadableError(cameraError)})`);
     }
   };
 
@@ -323,7 +368,6 @@ export default function IdentityVerification({
     canvas.height = video.videoHeight;
 
     const context = canvas.getContext("2d");
-
     if (!context) {
       setError(t("cameraError"));
       return;
@@ -337,6 +381,7 @@ export default function IdentityVerification({
         return;
       }
 
+      if (selfiePreview) URL.revokeObjectURL(selfiePreview);
       setSelfieBlob(blob);
       setSelfiePreview(URL.createObjectURL(blob));
       stopCamera();
@@ -352,9 +397,20 @@ export default function IdentityVerification({
       return;
     }
 
-    if (step === 1 && (!fullName.trim() || !dob || !address.trim())) {
-      setError(t("required"));
-      return;
+    if (step === 1) {
+      if (!fullName.trim() || !dob || !address.trim()) {
+        setError(t("required"));
+        return;
+      }
+
+      const birthDate = new Date(`${dob}T00:00:00`);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      if (Number.isNaN(birthDate.getTime()) || birthDate > today) {
+        setError(t("invalidDate"));
+        return;
+      }
     }
 
     if (step === 2) {
@@ -384,8 +440,22 @@ export default function IdentityVerification({
   const submitVerification = async () => {
     setError("");
 
-    if (!user?.id || !selfieBlob || !frontFile) {
+    if (!user?.id || !frontFile || !selfieBlob) {
       setError(t("required"));
+      return;
+    }
+
+    if (!fullName.trim() || !dob || !address.trim() || !documentType) {
+      setError(t("required"));
+      return;
+    }
+
+    const birthDate = new Date(`${dob}T00:00:00`);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    if (Number.isNaN(birthDate.getTime()) || birthDate > today) {
+      setError(t("invalidDate"));
       return;
     }
 
@@ -397,78 +467,138 @@ export default function IdentityVerification({
     setLoading(true);
 
     try {
+      // Confirm that the customer still has an authenticated session.
+      const { data: sessionData, error: sessionError } =
+        await supabase.auth.getSession();
+
+      if (sessionError) throw sessionError;
+
+      if (!sessionData.session?.user?.id) {
+        throw new Error(
+          "Your login session has expired. Please sign in again."
+        );
+      }
+
+      if (sessionData.session.user.id !== user.id) {
+        throw new Error(
+          "The signed-in account does not match this verification."
+        );
+      }
+
       const appId = crypto.randomUUID();
+      const uploadedPaths: string[] = [];
 
-      const uploadFile = async (file: File | Blob, fileName: string) => {
-        const path = `${user.id}/${appId}/${fileName}`;
+      const uploadFile = async (
+        file: File | Blob,
+        label: string
+      ): Promise<string> => {
+        const extension = getFileExtension(file);
+        const path = `${user.id}/${appId}/${label}.${extension}`;
 
-        const { error: uploadError } = await supabase.storage
-          .from("identity-verification-private")
-          .upload(path, file, {
-            upsert: false,
-            contentType: file.type || "image/jpeg",
-          });
+        const { data: uploadData, error: storageError } =
+          await supabase.storage
+            .from(bucketName)
+            .upload(path, file, {
+              cacheControl: "3600",
+              upsert: false,
+              contentType: file.type || "application/octet-stream",
+            });
 
-        if (uploadError) throw uploadError;
-        return path;
+        if (storageError) {
+          console.error(
+            `Identity verification ${label} upload error:`,
+            storageError
+          );
+
+          throw new Error(
+            `${label} upload failed: ${getReadableError(storageError)}`
+          );
+        }
+
+        if (!uploadData?.path) {
+          throw new Error(
+            `${label} upload did not return a storage path.`
+          );
+        }
+
+        uploadedPaths.push(uploadData.path);
+        return uploadData.path;
       };
 
+      // Upload the document front.
       const frontPath = await uploadFile(
         frontFile,
-        `document-front-${Date.now()}`
+        "document-front"
       );
 
+      // Upload the document back only when provided.
       let backPath: string | null = null;
 
       if (backFile) {
         backPath = await uploadFile(
           backFile,
-          `document-back-${Date.now()}`
+          "document-back"
         );
       }
 
+      // Upload the captured selfie.
       const selfiePath = await uploadFile(
         selfieBlob,
-        `live-selfie-${Date.now()}.jpg`
+        "live-selfie"
       );
-      const { data, error: insertError } = await supabase
-        .from("identity_verification_applications")
-        .insert({
-          id: appId,
-          customer_id: user.id,
-          country,
-          full_name: fullName.trim(),
-          date_of_birth: dob,
-          residential_address: address.trim(),
-          document_type: documentType,
-          document_front_path: frontPath,
-          document_back_path: backPath,
-          selfie_path: selfiePath,
-          status: "PENDING",
-        })
-        .select()
-        .single();
 
-      if (insertError) throw insertError;
+      // Save the application after all required files are uploaded.
+      const { data: insertedApplication, error: insertError } =
+        await supabase
+          .from("identity_verification_applications")
+          .insert({
+            id: appId,
+            customer_id: user.id,
+            country,
+            full_name: fullName.trim(),
+            date_of_birth: dob,
+            residential_address: address.trim(),
+            document_type: documentType,
+            document_front_path: frontPath,
+            document_back_path: backPath,
+            selfie_path: selfiePath,
+            status: "PENDING",
+          })
+          .select()
+          .single();
 
-      setApplication(data);
+      if (insertError) {
+        console.error(
+          "Identity application database insert error:",
+          insertError
+        );
+
+        throw new Error(
+          `Application database save failed: ${getReadableError(insertError)}`
+        );
+      }
+
+      if (!insertedApplication) {
+        throw new Error(
+          "The database did not return the saved application."
+        );
+      }
+
+      setApplication(insertedApplication);
       stopCamera();
 
-      await new Promise((resolve) => setTimeout(resolve, 7000));
+      await new Promise((resolve) => setTimeout(resolve, 3000));
       setStep(5);
 
-    } catch (submitError) {
+    } catch (submitError: unknown) {
       console.error(
         "Identity verification submission failed:",
         submitError
       );
 
-      const errorMessage =
-        submitError instanceof Error
-          ? submitError.message
-          : String(submitError);
+      const message = getReadableError(submitError);
 
-      setError(`${t("uploadError")} (${errorMessage})`);
+      setError(`${t("uploadError")} (${message})`);
 
     } finally {
       setLoading(false);
@@ -480,6 +610,8 @@ export default function IdentityVerification({
       if (selfiePreview) {
         URL.revokeObjectURL(selfiePreview);
       }
+
+      streamRef.current?.getTracks().forEach((track) => track.stop());
     };
   }, [selfiePreview]);
 
@@ -641,6 +773,7 @@ export default function IdentityVerification({
             <input
               style={inputStyle}
               type="date"
+              max={new Date().toISOString().split("T")[0]}
               value={dob}
               onChange={(event) => setDob(event.target.value)}
             />
@@ -781,8 +914,10 @@ export default function IdentityVerification({
                 <button
                   style={secondaryButton}
                   onClick={() => {
+                    if (selfiePreview) {
+                      URL.revokeObjectURL(selfiePreview);
+                    }
                     setSelfieBlob(null);
-                    URL.revokeObjectURL(selfiePreview);
                     setSelfiePreview("");
                     openCamera();
                   }}
@@ -837,6 +972,13 @@ export default function IdentityVerification({
               <strong>{t("front")}</strong>
               <span>{frontFile?.name}</span>
             </div>
+
+            {backFile && (
+              <div className="identity-review-row">
+                <strong>{t("backDocument")}</strong>
+                <span>{backFile.name}</span>
+              </div>
+            )}
 
             <div className="identity-review-row">
               <strong>{t("photoTaken")}</strong>
