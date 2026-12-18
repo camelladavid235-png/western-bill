@@ -838,10 +838,12 @@ async function loadData() {
               {/* DIGITAL IDENTITY CENTRE */}
 
               <button
-                className="settings-item"
-                onClick={() => setPage("Identity Verification")}
-              >
-                <div>
+  className="settings-item"
+  onClick={() => setPage("Identity Verification")}
+>
+  <span className="settings-icon">🪪</span>
+
+  <div>
                   <strong>
                     {language === "Portuguese"
                       ? "Centro de Identidade Digital"
