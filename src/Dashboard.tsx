@@ -75,6 +75,8 @@ saveAvatar: "Save Avatar",
 profileAvatar: "Profile Avatar",
 savingAvatar: "Saving...",
 avatarSaved: "Avatar saved successfully!",
+useAvatar: "Built-in Avatar",
+useVerifiedSelfie: "Verified Selfie",
   },
   Portuguese: {
     personalBanking: "BANCO PESSOAL",
@@ -138,6 +140,8 @@ saveAvatar: "Guardar avatar",
   profileAvatar: "Avatar do perfil",
 savingAvatar: "A guardar...",
 avatarSaved: "Avatar guardado com sucesso!",
+useAvatar: "Avatar integrado",
+useVerifiedSelfie: "Selfie verificada",
   },
   French: {
     personalBanking: "BANQUE PERSONNELLE",
@@ -201,6 +205,8 @@ saveAvatar: "Enregistrer l’avatar",
 profileAvatar: "Avatar du profil",
 savingAvatar: "Enregistrement...",
 avatarSaved: "Avatar enregistré avec succès !",
+useAvatar: "Avatar intégré",
+useVerifiedSelfie: "Selfie vérifié",
   },
   Spanish: {
     personalBanking: "BANCA PERSONAL",
@@ -264,6 +270,8 @@ saveAvatar: "Guardar avatar",
 profileAvatar: "Avatar del perfil",
 savingAvatar: "Guardando...",
 avatarSaved: "¡Avatar guardado correctamente!",
+useAvatar: "Avatar integrado",
+useVerifiedSelfie: "Selfie verificada",
   }
 };
 
@@ -417,6 +425,9 @@ const [avatarKey, setAvatarKey] = useState(
 );
 const [showAvatarPicker, setShowAvatarPicker] = useState(false);
 const [avatarSaving, setAvatarSaving] = useState(false);
+const [profilePictureMode, setProfilePictureMode] = useState(
+  profile?.profile_picture_mode || "avatar"
+);
 const avatarOptions = [
   { key: "blue", emoji: "👨🏽", color: "#DCEBFA" },
   { key: "rose", emoji: "👩🏽", color: "#FCE4EC" },
@@ -446,10 +457,16 @@ useEffect(() => {
 
     if (!active) return;
 
-    if (!error && data?.avatar_key) {
-      setAvatarKey(data.avatar_key);
-    }
+ if (!error && data) {
+  if (data.avatar_key) {
+    setAvatarKey(data.avatar_key);
   }
+
+  if (data.profile_picture_mode) {
+    setProfilePictureMode(data.profile_picture_mode);
+  }
+}
+  
 
   loadAvatar();
 
@@ -1114,105 +1131,189 @@ const tierLabel =
   )}
 </div>
 
-      <div style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 13,
-        padding: "14px",
-        marginBottom: 18,
-        background: "var(--wb-card, #ffffff)",
-        border: "1px solid rgba(180,145,75,0.25)",
-        borderRadius: 16
-      }}>
+     
+<>
+  <div style={{
+    display: "flex",
+    alignItems: "center",
+    gap: 13,
+    padding: "14px",
+    marginBottom: 10,
+    background: "var(--wb-card, #ffffff)",
+    border: "1px solid rgba(180,145,75,0.25)",
+    borderRadius: 16
+  }}>
+    <div style={{
+      position: "relative",
+      width: 58,
+      height: 58,
+      flexShrink: 0
+    }}>
+      {profilePictureMode === "selfie" && identityPhotoUrl ? (
+        <img
+          src={identityPhotoUrl}
+          alt={tr("identityVerification")}
+          style={{
+            width: 58,
+            height: 58,
+            borderRadius: "50%",
+            objectFit: "cover",
+            border: "2px solid #C9A45C"
+          }}
+        />
+      ) : (
         <div style={{
-          position: "relative",
           width: 58,
           height: 58,
-          flexShrink: 0
+          borderRadius: "50%",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          background: selectedAvatar.color,
+          fontSize: 30,
+          border: "2px solid #C9A45C"
         }}>
-          {identityPhotoUrl ? (
-            <img
-              src={identityPhotoUrl}
-              alt={tr("identityVerification")}
-              style={{
-                width: 58,
-                height: 58,
-                borderRadius: "50%",
-                objectFit: "cover",
-                border: "2px solid #C9A45C"
-              }}
-            />
-          ) : (
-            <div style={{
-              width: 58,
-              height: 58,
-              borderRadius: "50%",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              background: "#123B6D",
-              color: "#ffffff",
-              fontSize: 23,
-              fontWeight: 800
-            }}>
-              {String(name || "C").charAt(0).toUpperCase()}
-            </div>
-          )}
-
-          <span style={{
-            position: "absolute",
-            right: -3,
-            bottom: -2,
-            width: 17,
-            height: 17,
-            borderRadius: "50%",
-            background: identityPhotoUrl ? "#16A34A" : "#D69B25",
-            border: "2px solid #ffffff"
-          }} />
+          {selectedAvatar.emoji}
         </div>
+      )}
 
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{
-            fontSize: 13,
-            fontWeight: 800,
-            color: "var(--wb-text, #123B6D)"
-          }}>
-            {tr("identityVerification")}
-          </div>
+      <span style={{
+        position: "absolute",
+        right: -3,
+        bottom: -2,
+        width: 17,
+        height: 17,
+        borderRadius: "50%",
+        background: identityPhotoUrl ? "#16A34A" : "#D69B25",
+        border: "2px solid #ffffff"
+      }} />
+    </div>
 
-          <div style={{
-            fontSize: 11,
-            marginTop: 5,
-            fontWeight: 700,
-            color: identityPhotoUrl ? "#16A34A" : "#C18A20"
-          }}>
-            {identityPhotoUrl
-              ? tr("identityVerified")
-              : String(identityApplication?.status || "").toUpperCase() === "PENDING"
-                ? tr("identityPending")
-                : String(identityApplication?.status || "").toUpperCase() === "REJECTED"
-                  ? tr("identityRejected")
-                  : tr("verifyIdentity")}
-          </div>
-        </div>
-
-        <button
-          onClick={() => onNavigate("Identity Verification")}
-          style={{
-            border: "none",
-            borderRadius: 10,
-            padding: "9px 11px",
-            background: "#123B6D",
-            color: "#ffffff",
-            fontSize: 11,
-            fontWeight: 750,
-            cursor: "pointer",
-            flexShrink: 0
-          }}
-        >
-          {identityPhotoUrl ? tr("updateSelfie") : tr("verifyIdentity")}
-        </button>
+    <div style={{ flex: 1, minWidth: 0 }}>
+      <div style={{
+        fontSize: 13,
+        fontWeight: 800,
+        color: "var(--wb-text, #123B6D)"
+      }}>
+        {tr("identityVerification")}
       </div>
+
+      <div style={{
+        fontSize: 11,
+        marginTop: 5,
+        fontWeight: 700,
+        color: identityPhotoUrl ? "#16A34A" : "#C18A20"
+      }}>
+        {identityPhotoUrl
+          ? tr("identityVerified")
+          : String(identityApplication?.status || "").toUpperCase() === "PENDING"
+            ? tr("identityPending")
+            : String(identityApplication?.status || "").toUpperCase() === "REJECTED"
+              ? tr("identityRejected")
+              : tr("verifyIdentity")}
+      </div>
+    </div>
+
+    <button
+      onClick={() => onNavigate("Identity Verification")}
+      style={{
+        border: "none",
+        borderRadius: 10,
+        padding: "9px 11px",
+        background: "#123B6D",
+        color: "#ffffff",
+        fontSize: 11,
+        fontWeight: 750,
+        cursor: "pointer",
+        flexShrink: 0
+      }}
+    >
+      {identityPhotoUrl ? tr("updateSelfie") : tr("verifyIdentity")}
+    </button>
+  </div>
+
+  <div style={{
+    display: "flex",
+    gap: 10,
+    marginBottom: 18
+  }}>
+    <button
+      disabled={profilePictureMode === "avatar"}
+      onClick={async () => {
+        if (!user?.id) return;
+
+        const { error } = await supabase
+          .from("profiles")
+          .update({ profile_picture_mode: "avatar" })
+          .eq("id", user.id);
+
+        if (error) {
+          alert(error.message);
+          return;
+        }
+
+        setProfilePictureMode("avatar");
+      }}
+      style={{
+        flex: 1,
+        padding: 11,
+        borderRadius: 10,
+        border: profilePictureMode === "avatar"
+          ? "2px solid #C9A45C"
+          : "1px solid #ccc",
+        background: profilePictureMode === "avatar"
+          ? "#123B6D"
+          : "var(--wb-card, #fff)",
+        color: profilePictureMode === "avatar"
+          ? "#fff"
+          : "var(--wb-text, #123B6D)",
+        fontSize: 11,
+        fontWeight: 800
+      }}
+    >
+      {tr("useAvatar")}
+    </button>
+
+    <button
+      disabled={!identityPhotoUrl || profilePictureMode === "selfie"}
+      onClick={async () => {
+        if (!user?.id || !identityPhotoUrl) return;
+
+        const { error } = await supabase
+          .from("profiles")
+          .update({ profile_picture_mode: "selfie" })
+          .eq("id", user.id);
+
+        if (error) {
+          alert(error.message);
+          return;
+        }
+
+        setProfilePictureMode("selfie");
+      }}
+      style={{
+        flex: 1,
+        padding: 11,
+        borderRadius: 10,
+        border: profilePictureMode === "selfie"
+          ? "2px solid #C9A45C"
+          : "1px solid #ccc",
+        background: profilePictureMode === "selfie"
+          ? "#123B6D"
+          : "var(--wb-card, #fff)",
+        color: profilePictureMode === "selfie"
+          ? "#fff"
+          : "var(--wb-text, #123B6D)",
+        fontSize: 11,
+        fontWeight: 800,
+        opacity: identityPhotoUrl ? 1 : 0.5
+      }}
+    >
+      {tr("useVerifiedSelfie")}
+    </button>
+  </div>
+</>
+
 
       <div className={`wb-account-card wb-tier-${accountTier.toLowerCase()}`}>
         <div className="wb-card-top">
