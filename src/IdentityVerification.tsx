@@ -14,33 +14,25 @@ const translations: Record<Language, Record<string, string>> = {
   en: {
     title: "Digital Identity Centre",
     subtitle: "Securely verify your identity",
-    step: "Step",
-    of: "of",
+    step: "Step", of: "of",
     start: "Start verification",
     intro: "Complete these five steps to submit your identity verification.",
     consent: "I confirm that the information and documents I provide are accurate and belong to me.",
     agree: "I agree and want to continue",
-    continue: "Continue",
-    back: "Back",
+    continue: "Continue", back: "Back",
     personal: "Personal information",
-    fullName: "Full legal name",
-    dob: "Date of birth",
-    address: "Residential address",
-    country: "Country",
-    document: "Identity document",
-    documentType: "Document type",
+    fullName: "Full legal name", dob: "Date of birth",
+    address: "Residential address", country: "Country",
+    document: "Identity document", documentType: "Document type",
     front: "Upload front of document",
     backDocument: "Upload back of document (if applicable)",
     selfie: "Live selfie",
     selfieInfo: "Use your camera to take a clear live selfie.",
-    camera: "Open camera",
-    capture: "Take selfie",
-    retake: "Retake selfie",
-    review: "Review your information",
+    camera: "Open camera", capture: "Take selfie",
+    retake: "Retake selfie", review: "Review your information",
     submit: "Submit verification",
     processing: "Submitting your verification securely...",
-    pending: "PENDING",
-    already: "Your latest verification status",
+    pending: "PENDING", already: "Your latest verification status",
     approved: "Your identity has been verified.",
     rejected: "Your previous application was rejected. You may submit a new application.",
     required: "Please complete all required fields.",
@@ -51,43 +43,32 @@ const translations: Record<Language, Record<string, string>> = {
     fileError: "Choose a JPG, PNG, WebP or PDF file under 10 MB.",
     noCamera: "Camera access is not available on this device.",
     submitted: "Your application has been submitted.",
-    name: "Name",
-    date: "Date of birth",
-    addressLabel: "Address",
-    type: "Document",
-    photoTaken: "Selfie captured",
-    change: "Change",
+    name: "Name", date: "Date of birth",
+    addressLabel: "Address", type: "Document",
+    photoTaken: "Selfie captured", change: "Change",
   },
   pt: {
     title: "Centro de Identidade Digital",
     subtitle: "Verifique sua identidade com segurança",
-    step: "Etapa",
-    of: "de",
+    step: "Etapa", of: "de",
     start: "Iniciar verificação",
     intro: "Conclua estas cinco etapas para enviar sua verificação de identidade.",
     consent: "Confirmo que as informações e os documentos fornecidos são verdadeiros e pertencem a mim.",
     agree: "Concordo e quero continuar",
-    continue: "Continuar",
-    back: "Voltar",
+    continue: "Continuar", back: "Voltar",
     personal: "Informações pessoais",
-    fullName: "Nome completo legal",
-    dob: "Data de nascimento",
-    address: "Endereço residencial",
-    country: "País",
-    document: "Documento de identidade",
-    documentType: "Tipo de documento",
+    fullName: "Nome completo legal", dob: "Data de nascimento",
+    address: "Endereço residencial", country: "País",
+    document: "Documento de identidade", documentType: "Tipo de documento",
     front: "Enviar frente do documento",
     backDocument: "Enviar verso do documento (se aplicável)",
     selfie: "Selfie ao vivo",
     selfieInfo: "Use sua câmera para tirar uma selfie nítida.",
-    camera: "Abrir câmera",
-    capture: "Tirar selfie",
-    retake: "Tirar outra selfie",
-    review: "Revise suas informações",
+    camera: "Abrir câmera", capture: "Tirar selfie",
+    retake: "Tirar outra selfie", review: "Revise suas informações",
     submit: "Enviar verificação",
     processing: "Enviando sua verificação com segurança...",
-    pending: "PENDING",
-    already: "Status da sua última verificação",
+    pending: "PENDING", already: "Status da sua última verificação",
     approved: "Sua identidade foi verificada.",
     rejected: "Sua solicitação anterior foi rejeitada. Você pode enviar outra.",
     required: "Preencha todos os campos obrigatórios.",
@@ -98,43 +79,32 @@ const translations: Record<Language, Record<string, string>> = {
     fileError: "Escolha um arquivo JPG, PNG, WebP ou PDF com menos de 10 MB.",
     noCamera: "O acesso à câmera não está disponível neste dispositivo.",
     submitted: "Sua solicitação foi enviada.",
-    name: "Nome",
-    date: "Data de nascimento",
-    addressLabel: "Endereço",
-    type: "Documento",
-    photoTaken: "Selfie capturada",
-    change: "Alterar",
+    name: "Nome", date: "Data de nascimento",
+    addressLabel: "Endereço", type: "Documento",
+    photoTaken: "Selfie capturada", change: "Alterar",
   },
   fr: {
     title: "Centre d’identité numérique",
     subtitle: "Vérifiez votre identité en toute sécurité",
-    step: "Étape",
-    of: "sur",
+    step: "Étape", of: "sur",
     start: "Commencer la vérification",
     intro: "Complétez ces cinq étapes pour envoyer votre vérification d’identité.",
     consent: "Je confirme que les informations et documents fournis sont exacts et m’appartiennent.",
     agree: "J’accepte et je souhaite continuer",
-    continue: "Continuer",
-    back: "Retour",
+    continue: "Continuer", back: "Retour",
     personal: "Informations personnelles",
-    fullName: "Nom légal complet",
-    dob: "Date de naissance",
-    address: "Adresse résidentielle",
-    country: "Pays",
-    document: "Pièce d’identité",
-    documentType: "Type de document",
+    fullName: "Nom légal complet", dob: "Date de naissance",
+    address: "Adresse résidentielle", country: "Pays",
+    document: "Pièce d’identité", documentType: "Type de document",
     front: "Téléverser le recto du document",
     backDocument: "Téléverser le verso du document (si nécessaire)",
     selfie: "Selfie en direct",
     selfieInfo: "Utilisez votre caméra pour prendre un selfie net.",
-    camera: "Ouvrir la caméra",
-    capture: "Prendre un selfie",
-    retake: "Reprendre le selfie",
-    review: "Vérifier vos informations",
+    camera: "Ouvrir la caméra", capture: "Prendre un selfie",
+    retake: "Reprendre le selfie", review: "Vérifier vos informations",
     submit: "Envoyer la vérification",
     processing: "Envoi sécurisé de votre vérification...",
-    pending: "PENDING",
-    already: "Statut de votre dernière vérification",
+    pending: "PENDING", already: "Statut de votre dernière vérification",
     approved: "Votre identité a été vérifiée.",
     rejected: "Votre demande précédente a été rejetée. Vous pouvez en envoyer une nouvelle.",
     required: "Veuillez remplir tous les champs obligatoires.",
@@ -145,43 +115,32 @@ const translations: Record<Language, Record<string, string>> = {
     fileError: "Choisissez un fichier JPG, PNG, WebP ou PDF de moins de 10 Mo.",
     noCamera: "L’accès à la caméra n’est pas disponible sur cet appareil.",
     submitted: "Votre demande a été envoyée.",
-    name: "Nom",
-    date: "Date de naissance",
-    addressLabel: "Adresse",
-    type: "Document",
-    photoTaken: "Selfie capturé",
-    change: "Modifier",
+    name: "Nom", date: "Date de naissance",
+    addressLabel: "Adresse", type: "Document",
+    photoTaken: "Selfie capturé", change: "Modifier",
   },
   es: {
     title: "Centro de Identidad Digital",
     subtitle: "Verifica tu identidad de forma segura",
-    step: "Paso",
-    of: "de",
+    step: "Paso", of: "de",
     start: "Iniciar verificación",
     intro: "Completa estos cinco pasos para enviar tu verificación de identidad.",
     consent: "Confirmo que la información y los documentos proporcionados son correctos y me pertenecen.",
     agree: "Acepto y quiero continuar",
-    continue: "Continuar",
-    back: "Volver",
+    continue: "Continuar", back: "Volver",
     personal: "Información personal",
-    fullName: "Nombre legal completo",
-    dob: "Fecha de nacimiento",
-    address: "Dirección residencial",
-    country: "País",
-    document: "Documento de identidad",
-    documentType: "Tipo de documento",
+    fullName: "Nombre legal completo", dob: "Fecha de nacimiento",
+    address: "Dirección residencial", country: "País",
+    document: "Documento de identidad", documentType: "Tipo de documento",
     front: "Subir la parte frontal del documento",
     backDocument: "Subir la parte posterior (si corresponde)",
     selfie: "Selfie en directo",
     selfieInfo: "Usa tu cámara para tomar un selfie nítido.",
-    camera: "Abrir cámara",
-    capture: "Tomar selfie",
-    retake: "Repetir selfie",
-    review: "Revisar tu información",
+    camera: "Abrir cámara", capture: "Tomar selfie",
+    retake: "Repetir selfie", review: "Revisar tu información",
     submit: "Enviar verificación",
     processing: "Enviando tu verificación de forma segura...",
-    pending: "PENDING",
-    already: "Estado de tu última verificación",
+    pending: "PENDING", already: "Estado de tu última verificación",
     approved: "Tu identidad ha sido verificada.",
     rejected: "Tu solicitud anterior fue rechazada. Puedes enviar una nueva.",
     required: "Completa todos los campos obligatorios.",
@@ -192,12 +151,9 @@ const translations: Record<Language, Record<string, string>> = {
     fileError: "Elige un archivo JPG, PNG, WebP o PDF de menos de 10 MB.",
     noCamera: "La cámara no está disponible en este dispositivo.",
     submitted: "Tu solicitud ha sido enviada.",
-    name: "Nombre",
-    date: "Fecha de nacimiento",
-    addressLabel: "Dirección",
-    type: "Documento",
-    photoTaken: "Selfie capturado",
-    change: "Cambiar",
+    name: "Nombre", date: "Fecha de nacimiento",
+    addressLabel: "Dirección", type: "Documento",
+    photoTaken: "Selfie capturado", change: "Cambiar",
   },
 };
 
@@ -236,19 +192,24 @@ export default function IdentityVerification({
   country: countryProp,
   language: languageProp,
 }: Props) {
-  const languageCode = String(languageProp || profile?.language || "en").toLowerCase();
+  const languageCode = String(
+    languageProp || profile?.language || "en"
+  ).toLowerCase();
+
   const lang: Language =
     languageCode.startsWith("pt") ? "pt" :
     languageCode.startsWith("fr") ? "fr" :
     languageCode.startsWith("es") ? "es" : "en";
 
-  const t = (key: string) => translations[lang][key] || translations.en[key] || key;
+  const t = (key: string) =>
+    translations[lang][key] || translations.en[key] || key;
 
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(false);
   const [transitioning, setTransitioning] = useState(false);
   const [error, setError] = useState("");
   const [consent, setConsent] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
 
   const [fullName, setFullName] = useState(profile?.full_name || "");
   const [dob, setDob] = useState("");
@@ -262,7 +223,6 @@ export default function IdentityVerification({
   const [backFile, setBackFile] = useState<File | null>(null);
   const [selfieBlob, setSelfieBlob] = useState<Blob | null>(null);
   const [selfiePreview, setSelfiePreview] = useState("");
-
   const [application, setApplication] = useState<any>(null);
 
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -277,7 +237,11 @@ export default function IdentityVerification({
   const stopCamera = () => {
     streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = null;
-    if (videoRef.current) videoRef.current.srcObject = null;
+    setCameraOpen(false);
+
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
   };
 
   useEffect(() => {
@@ -308,7 +272,7 @@ export default function IdentityVerification({
 
     return () => {
       active = false;
-      stopCamera();
+      streamRef.current?.getTracks().forEach((track) => track.stop());
     };
   }, [user?.id]);
 
@@ -334,6 +298,7 @@ export default function IdentityVerification({
       });
 
       streamRef.current = stream;
+      setCameraOpen(true);
 
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
@@ -347,6 +312,7 @@ export default function IdentityVerification({
 
   const captureSelfie = () => {
     const video = videoRef.current;
+
     if (!video || !video.videoWidth || !video.videoHeight) {
       setError(t("cameraError"));
       return;
@@ -357,6 +323,7 @@ export default function IdentityVerification({
     canvas.height = video.videoHeight;
 
     const context = canvas.getContext("2d");
+
     if (!context) {
       setError(t("cameraError"));
       return;
@@ -413,6 +380,7 @@ export default function IdentityVerification({
     setTransitioning(false);
     stopCamera();
   };
+
   const submitVerification = async () => {
     setError("");
 
@@ -463,7 +431,6 @@ export default function IdentityVerification({
         selfieBlob,
         `live-selfie-${Date.now()}.jpg`
       );
-
       const { data, error: insertError } = await supabase
         .from("identity_verification_applications")
         .insert({
@@ -487,13 +454,22 @@ export default function IdentityVerification({
       setApplication(data);
       stopCamera();
 
-      // Show the processing screen for seven seconds after successful submission.
       await new Promise((resolve) => setTimeout(resolve, 7000));
-
       setStep(5);
+
     } catch (submitError) {
-      console.error("Identity verification submission failed:", submitError);
-      setError(t("uploadError"));
+      console.error(
+        "Identity verification submission failed:",
+        submitError
+      );
+
+      const errorMessage =
+        submitError instanceof Error
+          ? submitError.message
+          : String(submitError);
+
+      setError(`${t("uploadError")} (${errorMessage})`);
+
     } finally {
       setLoading(false);
     }
@@ -501,7 +477,9 @@ export default function IdentityVerification({
 
   useEffect(() => {
     return () => {
-      if (selfiePreview) URL.revokeObjectURL(selfiePreview);
+      if (selfiePreview) {
+        URL.revokeObjectURL(selfiePreview);
+      }
     };
   }, [selfiePreview]);
 
@@ -609,6 +587,7 @@ export default function IdentityVerification({
             <p className="identity-step-label">
               {t("step")} {step} {t("of")} 4
             </p>
+
             <h3>{pageTitles[step]}</h3>
           </>
         )}
@@ -622,7 +601,9 @@ export default function IdentityVerification({
         {transitioning || loading ? (
           <div className="identity-loading">
             <div className="identity-spinner" />
-            <h3>{loading ? t("processing") : t("continue")}</h3>
+            <h3>
+              {loading ? t("processing") : t("continue")}
+            </h3>
           </div>
         ) : step === 0 ? (
           <div className="identity-intro">
@@ -633,7 +614,9 @@ export default function IdentityVerification({
               <input
                 type="checkbox"
                 checked={consent}
-                onChange={(event) => setConsent(event.target.checked)}
+                onChange={(event) =>
+                  setConsent(event.target.checked)
+                }
               />
               <span>{t("consent")}</span>
             </label>
@@ -648,7 +631,9 @@ export default function IdentityVerification({
             <input
               style={inputStyle}
               value={fullName}
-              onChange={(event) => setFullName(event.target.value)}
+              onChange={(event) =>
+                setFullName(event.target.value)
+              }
               autoComplete="name"
             />
 
@@ -662,9 +647,15 @@ export default function IdentityVerification({
 
             <label style={labelStyle}>{t("address")}</label>
             <textarea
-              style={{ ...inputStyle, minHeight: 85, resize: "vertical" }}
+              style={{
+                ...inputStyle,
+                minHeight: 85,
+                resize: "vertical",
+              }}
               value={address}
-              onChange={(event) => setAddress(event.target.value)}
+              onChange={(event) =>
+                setAddress(event.target.value)
+              }
             />
 
             <label style={labelStyle}>{t("country")}</label>
@@ -677,14 +668,20 @@ export default function IdentityVerification({
               }}
             >
               {Object.keys(countryDocuments).map((item) => (
-                <option key={item} value={item}>{item}</option>
+                <option key={item} value={item}>
+                  {item}
+                </option>
               ))}
             </select>
 
             <button style={primaryButton} onClick={goNext}>
               {t("continue")}
             </button>
-            <button style={secondaryButton} onClick={() => setStep(0)}>
+
+            <button
+              style={secondaryButton}
+              onClick={() => setStep(0)}
+            >
               {t("back")}
             </button>
           </div>
@@ -694,11 +691,18 @@ export default function IdentityVerification({
             <select
               style={inputStyle}
               value={documentType}
-              onChange={(event) => setDocumentType(event.target.value)}
+              onChange={(event) =>
+                setDocumentType(event.target.value)
+              }
             >
-              <option value="">-- {t("documentType")} --</option>
+              <option value="">
+                -- {t("documentType")} --
+              </option>
+
               {documents.map((item) => (
-                <option key={item} value={item}>{item}</option>
+                <option key={item} value={item}>
+                  {item}
+                </option>
               ))}
             </select>
 
@@ -707,7 +711,9 @@ export default function IdentityVerification({
               style={inputStyle}
               type="file"
               accept="image/jpeg,image/png,image/webp,application/pdf"
-              onChange={(event) => setFrontFile(event.target.files?.[0] || null)}
+              onChange={(event) =>
+                setFrontFile(event.target.files?.[0] || null)
+              }
             />
 
             <label style={labelStyle}>{t("backDocument")}</label>
@@ -715,13 +721,19 @@ export default function IdentityVerification({
               style={inputStyle}
               type="file"
               accept="image/jpeg,image/png,image/webp,application/pdf"
-              onChange={(event) => setBackFile(event.target.files?.[0] || null)}
+              onChange={(event) =>
+                setBackFile(event.target.files?.[0] || null)
+              }
             />
 
             <button style={primaryButton} onClick={goNext}>
               {t("continue")}
             </button>
-            <button style={secondaryButton} onClick={() => setStep(1)}>
+
+            <button
+              style={secondaryButton}
+              onClick={() => setStep(1)}
+            >
               {t("back")}
             </button>
           </div>
@@ -739,12 +751,18 @@ export default function IdentityVerification({
                   className="identity-camera"
                 />
 
-                <button style={secondaryButton} onClick={openCamera}>
-                  {t("camera")}
-                </button>
-
-                {streamRef.current && (
-                  <button style={primaryButton} onClick={captureSelfie}>
+                {!cameraOpen ? (
+                  <button
+                    style={secondaryButton}
+                    onClick={openCamera}
+                  >
+                    {t("camera")}
+                  </button>
+                ) : (
+                  <button
+                    style={primaryButton}
+                    onClick={captureSelfie}
+                  >
                     {t("capture")}
                   </button>
                 )}
@@ -753,8 +771,13 @@ export default function IdentityVerification({
 
             {selfiePreview && (
               <div className="identity-selfie-preview">
-                <img src={selfiePreview} alt="Captured selfie" />
+                <img
+                  src={selfiePreview}
+                  alt="Captured selfie"
+                />
+
                 <p>✓ {t("photoTaken")}</p>
+
                 <button
                   style={secondaryButton}
                   onClick={() => {
@@ -772,10 +795,14 @@ export default function IdentityVerification({
             <button style={primaryButton} onClick={goNext}>
               {t("continue")}
             </button>
-            <button style={secondaryButton} onClick={() => {
-              stopCamera();
-              setStep(2);
-            }}>
+
+            <button
+              style={secondaryButton}
+              onClick={() => {
+                stopCamera();
+                setStep(2);
+              }}
+            >
               {t("back")}
             </button>
           </div>
@@ -785,26 +812,32 @@ export default function IdentityVerification({
               <strong>{t("name")}</strong>
               <span>{fullName}</span>
             </div>
+
             <div className="identity-review-row">
               <strong>{t("date")}</strong>
               <span>{dob}</span>
             </div>
+
             <div className="identity-review-row">
               <strong>{t("addressLabel")}</strong>
               <span>{address}</span>
             </div>
+
             <div className="identity-review-row">
               <strong>{t("country")}</strong>
               <span>{country}</span>
             </div>
+
             <div className="identity-review-row">
               <strong>{t("type")}</strong>
               <span>{documentType}</span>
             </div>
+
             <div className="identity-review-row">
               <strong>{t("front")}</strong>
               <span>{frontFile?.name}</span>
             </div>
+
             <div className="identity-review-row">
               <strong>{t("photoTaken")}</strong>
               <span>{selfieBlob ? "✓" : "—"}</span>
@@ -818,7 +851,10 @@ export default function IdentityVerification({
               {t("submit")}
             </button>
 
-            <button style={secondaryButton} onClick={() => setStep(3)}>
+            <button
+              style={secondaryButton}
+              onClick={() => setStep(3)}
+            >
               {t("back")}
             </button>
           </div>
