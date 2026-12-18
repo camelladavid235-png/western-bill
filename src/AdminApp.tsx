@@ -4,6 +4,7 @@ import { supabase } from "./supabase";
 import GiftCardAdmin from "./GiftCardAdmin";
 import CardManagement from "./CardManagement";
 import AccountUpgradeAdmin from "./AccountUpgradeAdmin";
+import IdentityVerificationAdmin from "./IdentityVerificationAdmin";
 
 type Customer = {
   id: string;
@@ -1031,6 +1032,7 @@ async function saveTransferTracking(request: Request) {
     { name: "Gift Card Redemptions", icon: "🎁", color: "#e79bba" },
     { name: "Card Management", icon: "💳", color: "#d8b56c" },
     { name: "Settings", icon: "⚙️", color: "#a9b9d3" }
+     { name: "Identity Verification", icon: "🪪", color: "#65c7b4" },
   ];
   return (
     <div style={{
@@ -2507,6 +2509,11 @@ async function saveTransferTracking(request: Request) {
           <CardManagement />
         </section>
       )}
+{activeSection === "Identity Verification" && (
+  <section>
+    <IdentityVerificationAdmin />
+  </section>
+)}
 
       {activeSection === "Settings" && (
         <section>
