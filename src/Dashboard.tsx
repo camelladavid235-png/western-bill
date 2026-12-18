@@ -443,6 +443,7 @@ const selectedAvatar =
   avatarOptions.find(item => item.key === avatarKey) ||
   avatarOptions[0];
 
+
 useEffect(() => {
   let active = true;
 
@@ -451,22 +452,22 @@ useEffect(() => {
 
     const { data, error } = await supabase
       .from("profiles")
-      .select("avatar_key")
+      .select("avatar_key, profile_picture_mode")
       .eq("id", user.id)
       .maybeSingle();
 
     if (!active) return;
 
- if (!error && data) {
-  if (data.avatar_key) {
-    setAvatarKey(data.avatar_key);
-  }
+    if (!error && data) {
+      if (data.avatar_key) {
+        setAvatarKey(data.avatar_key);
+      }
 
-  if (data.profile_picture_mode) {
-    setProfilePictureMode(data.profile_picture_mode);
+      if (data.profile_picture_mode) {
+        setProfilePictureMode(data.profile_picture_mode);
+      }
+    }
   }
-}
-  
 
   loadAvatar();
 
@@ -475,8 +476,9 @@ useEffect(() => {
   };
 }, [user?.id]);
 
-  useEffect(() => {
-    let active = true;
+useEffect(() => {
+  let active = true;
+
 
     async function loadIdentityProfile() {
       if (!user?.id) return;
