@@ -69,6 +69,12 @@ bankStatements: "Bank Statements",
     identityRejected: "Verification unsuccessful",
     updateSelfie: "Update Selfie",
     identityNotStarted: "Verify your identity to secure your account.",
+    updateAvatar: "Update Avatar",
+chooseAvatar: "Choose your avatar",
+saveAvatar: "Save Avatar",
+profileAvatar: "Profile Avatar",
+savingAvatar: "Saving...",
+avatarSaved: "Avatar saved successfully!",
   },
   Portuguese: {
     personalBanking: "BANCO PESSOAL",
@@ -126,6 +132,12 @@ bankStatements: "Extratos bancários",
     identityRejected: "Verificação não concluída",
     updateSelfie: "Atualizar selfie",
     identityNotStarted: "Verifique a sua identidade para proteger a sua conta.",
+updateAvatar: "Atualizar avatar",
+chooseAvatar: "Escolha o seu avatar",
+saveAvatar: "Guardar avatar",
+  profileAvatar: "Avatar do perfil",
+savingAvatar: "A guardar...",
+avatarSaved: "Avatar guardado com sucesso!",
   },
   French: {
     personalBanking: "BANQUE PERSONNELLE",
@@ -183,6 +195,12 @@ bankStatements: "Relevés bancaires",
     identityRejected: "Vérification non aboutie",
     updateSelfie: "Mettre à jour le selfie",
     identityNotStarted: "Vérifiez votre identité pour sécuriser votre compte.",
+    updateAvatar: "Modifier l’avatar",
+chooseAvatar: "Choisissez votre avatar",
+saveAvatar: "Enregistrer l’avatar",
+profileAvatar: "Avatar du profil",
+savingAvatar: "Enregistrement...",
+avatarSaved: "Avatar enregistré avec succès !",
   },
   Spanish: {
     personalBanking: "BANCA PERSONAL",
@@ -240,6 +258,12 @@ bankStatements: "Extractos bancarios",
     identityRejected: "Verificación no completada",
     updateSelfie: "Actualizar selfie",
     identityNotStarted: "Verifica tu identidad para proteger tu cuenta.",
+updateAvatar: "Actualizar avatar",
+chooseAvatar: "Elige tu avatar",
+saveAvatar: "Guardar avatar",
+profileAvatar: "Avatar del perfil",
+savingAvatar: "Guardando...",
+avatarSaved: "¡Avatar guardado correctamente!",
   }
 };
 
@@ -388,6 +412,51 @@ export default function Dashboard({
     key;
   const [identityApplication, setIdentityApplication] = useState<any>(null);
   const [identityPhotoUrl, setIdentityPhotoUrl] = useState("");
+const [avatarKey, setAvatarKey] = useState(
+  profile?.avatar_key || "blue"
+);
+const [showAvatarPicker, setShowAvatarPicker] = useState(false);
+const [avatarSaving, setAvatarSaving] = useState(false);
+const avatarOptions = [
+  { key: "blue", emoji: "👨🏽", color: "#DCEBFA" },
+  { key: "rose", emoji: "👩🏽", color: "#FCE4EC" },
+  { key: "purple", emoji: "🧑🏻", color: "#E8E2FA" },
+  { key: "gold", emoji: "🧔🏾", color: "#FCE8D5" },
+  { key: "green", emoji: "👩🏻", color: "#DDF3E6" },
+  { key: "navy", emoji: "👨🏻", color: "#D9E5F5" },
+  { key: "pink", emoji: "👩🏾", color: "#F8DCEB" },
+  { key: "silver", emoji: "🧑🏽", color: "#E5E7EB" }
+];
+
+const selectedAvatar =
+  avatarOptions.find(item => item.key === avatarKey) ||
+  avatarOptions[0];
+
+useEffect(() => {
+  let active = true;
+
+  async function loadAvatar() {
+    if (!user?.id) return;
+
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("avatar_key")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (!active) return;
+
+    if (!error && data?.avatar_key) {
+      setAvatarKey(data.avatar_key);
+    }
+  }
+
+  loadAvatar();
+
+  return () => {
+    active = false;
+  };
+}, [user?.id]);
 
   useEffect(() => {
     let active = true;
@@ -927,6 +996,124 @@ const tierLabel =
         <h2>{greeting}, {name}</h2>
         <p>{tr("tagline")}</p>
       </div>
+
+<div style={{
+  padding: 15,
+  marginBottom: 14,
+  background: "var(--wb-card, #ffffff)",
+  border: "1px solid rgba(180,145,75,0.25)",
+  borderRadius: 16
+}}>
+  <div style={{
+    display: "flex",
+    alignItems: "center",
+    gap: 13
+  }}>
+    <div style={{
+      width: 58,
+      height: 58,
+      borderRadius: "50%",
+      background: selectedAvatar.color,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontSize: 32
+    }}>
+      {selectedAvatar.emoji}
+    </div>
+
+    <div style={{ flex: 1 }}>
+      <div style={{ fontSize: 13, fontWeight: 800 }}>
+        {tr("chooseAvatar")}
+      </div>
+      <div style={{ fontSize: 11, marginTop: 4, opacity: 0.7 }}>
+        {tr("profileAvatar")}
+      </div>
+    </div>
+
+    <button
+      onClick={() => setShowAvatarPicker(!showAvatarPicker)}
+      style={{
+        border: 0,
+        borderRadius: 9,
+        padding: "9px 11px",
+        background: "#123B6D",
+        color: "#fff",
+        fontSize: 11,
+        fontWeight: 750
+      }}
+    >
+      {tr("updateAvatar")}
+    </button>
+  </div>
+
+  {showAvatarPicker && (
+    <div style={{ marginTop: 16 }}>
+      <div style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(4, 1fr)",
+        gap: 12
+      }}>
+        {avatarOptions.map(item => (
+          <button
+            key={item.key}
+            onClick={() => setAvatarKey(item.key)}
+            style={{
+              height: 65,
+              borderRadius: 13,
+              border: avatarKey === item.key
+                ? "3px solid #C9A45C"
+                : "1px solid #ddd",
+              background: item.color,
+              fontSize: 30,
+              cursor: "pointer"
+            }}
+          >
+            {item.emoji}
+          </button>
+        ))}
+      </div>
+
+      <button
+        disabled={avatarSaving}
+        onClick={async () => {
+          if (!user?.id) return;
+
+          setAvatarSaving(true);
+
+          const { error } = await supabase
+            .from("profiles")
+            .update({ avatar_key: avatarKey })
+            .eq("id", user.id);
+
+          setAvatarSaving(false);
+
+          if (error) {
+            alert(error.message);
+            return;
+          }
+
+          setShowAvatarPicker(false);
+          alert(tr("avatarSaved"));
+        }}
+        style={{
+          width: "100%",
+          marginTop: 15,
+          padding: 12,
+          border: 0,
+          borderRadius: 10,
+          background: "#123B6D",
+          color: "#fff",
+          fontWeight: 800,
+          cursor: "pointer"
+        }}
+      >
+        {avatarSaving ? tr("savingAvatar") : tr("saveAvatar")}
+      </button>
+    </div>
+  )}
+</div>
+
       <div style={{
         display: "flex",
         alignItems: "center",
