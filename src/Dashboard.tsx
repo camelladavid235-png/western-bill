@@ -1,4 +1,5 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { supabase } from "./supabase";
 import { formatCurrency } from "./currency";
 
 type Props = {
@@ -61,6 +62,13 @@ requestMoney: "Request Money",
 buyBitcoin: "Buy Bitcoin",
 accountUpgrade: "Account Upgrade",
 bankStatements: "Bank Statements",
+    identityVerification: "Identity Verification",
+    verifyIdentity: "Verify identity",
+    identityPending: "Verification pending",
+    identityVerified: "Verified",
+    identityRejected: "Verification unsuccessful",
+    updateSelfie: "Update Selfie",
+    identityNotStarted: "Verify your identity to secure your account.",
   },
   Portuguese: {
     personalBanking: "BANCO PESSOAL",
@@ -111,6 +119,13 @@ requestMoney: "Solicitar dinheiro",
 buyBitcoin: "Comprar Bitcoin",
 accountUpgrade: "Atualização da conta",
 bankStatements: "Extratos bancários",
+    identityVerification: "Verificação de identidade",
+    verifyIdentity: "Verificar identidade",
+    identityPending: "Verificação pendente",
+    identityVerified: "Verificado",
+    identityRejected: "Verificação não concluída",
+    updateSelfie: "Atualizar selfie",
+    identityNotStarted: "Verifique a sua identidade para proteger a sua conta.",
   },
   French: {
     personalBanking: "BANQUE PERSONNELLE",
@@ -161,6 +176,13 @@ requestMoney: "Demander de l'argent",
 buyBitcoin: "Acheter du Bitcoin",
 accountUpgrade: "Mise à niveau du compte",
 bankStatements: "Relevés bancaires",
+    identityVerification: "Vérification d'identité",
+    verifyIdentity: "Vérifier l'identité",
+    identityPending: "Vérification en attente",
+    identityVerified: "Vérifié",
+    identityRejected: "Vérification non aboutie",
+    updateSelfie: "Mettre à jour le selfie",
+    identityNotStarted: "Vérifiez votre identité pour sécuriser votre compte.",
   },
   Spanish: {
     personalBanking: "BANCA PERSONAL",
@@ -211,6 +233,13 @@ requestMoney: "Solicitar dinero",
 buyBitcoin: "Comprar Bitcoin",
 accountUpgrade: "Actualización de cuenta",
 bankStatements: "Extractos bancarios",
+    identityVerification: "Verificación de identidad",
+    verifyIdentity: "Verificar identidad",
+    identityPending: "Verificación pendiente",
+    identityVerified: "Verificado",
+    identityRejected: "Verificación no completada",
+    updateSelfie: "Actualizar selfie",
+    identityNotStarted: "Verifica tu identidad para proteger tu cuenta.",
   }
 };
 
@@ -357,6 +386,59 @@ export default function Dashboard({
     dashboardTranslations[language]?.[key] ||
     dashboardTranslations.English[key] ||
     key;
+  const [identityApplication, setIdentityApplication] = useState<any>(null);
+  const [identityPhotoUrl, setIdentityPhotoUrl] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadIdentityProfile() {
+      if (!user?.id) return;
+
+      const { data, error } = await supabase
+        .from("identity_verification_applications")
+        .select("id, status, selfie_path")
+        .eq("customer_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (!active) return;
+
+      if (error) {
+        console.error("Identity profile:", error);
+        return;
+      }
+
+      setIdentityApplication(data || null);
+
+      if (
+        String(data?.status || "").toUpperCase() === "APPROVED" &&
+        data?.selfie_path
+      ) {
+        const { data: signedImage, error: imageError } =
+          await supabase.storage
+            .from("identity-verification-private")
+            .createSignedUrl(data.selfie_path, 3600);
+
+        if (!active) return;
+
+        if (!imageError && signedImage?.signedUrl) {
+          setIdentityPhotoUrl(signedImage.signedUrl);
+        } else {
+          setIdentityPhotoUrl("");
+        }
+      } else {
+        setIdentityPhotoUrl("");
+      }
+    }
+
+    loadIdentityProfile();
+
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
 
   const hour = new Date().getHours();
   const greeting =
@@ -844,6 +926,105 @@ const tierLabel =
         <div className="wb-eyebrow">{tr("personalBanking")}</div>
         <h2>{greeting}, {name}</h2>
         <p>{tr("tagline")}</p>
+      </div>
+      <div style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 13,
+        padding: "14px",
+        marginBottom: 18,
+        background: "var(--wb-card, #ffffff)",
+        border: "1px solid rgba(180,145,75,0.25)",
+        borderRadius: 16
+      }}>
+        <div style={{
+          position: "relative",
+          width: 58,
+          height: 58,
+          flexShrink: 0
+        }}>
+          {identityPhotoUrl ? (
+            <img
+              src={identityPhotoUrl}
+              alt={tr("identityVerification")}
+              style={{
+                width: 58,
+                height: 58,
+                borderRadius: "50%",
+                objectFit: "cover",
+                border: "2px solid #C9A45C"
+              }}
+            />
+          ) : (
+            <div style={{
+              width: 58,
+              height: 58,
+              borderRadius: "50%",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              background: "#123B6D",
+              color: "#ffffff",
+              fontSize: 23,
+              fontWeight: 800
+            }}>
+              {String(name || "C").charAt(0).toUpperCase()}
+            </div>
+          )}
+
+          <span style={{
+            position: "absolute",
+            right: -3,
+            bottom: -2,
+            width: 17,
+            height: 17,
+            borderRadius: "50%",
+            background: identityPhotoUrl ? "#16A34A" : "#D69B25",
+            border: "2px solid #ffffff"
+          }} />
+        </div>
+
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{
+            fontSize: 13,
+            fontWeight: 800,
+            color: "var(--wb-text, #123B6D)"
+          }}>
+            {tr("identityVerification")}
+          </div>
+
+          <div style={{
+            fontSize: 11,
+            marginTop: 5,
+            fontWeight: 700,
+            color: identityPhotoUrl ? "#16A34A" : "#C18A20"
+          }}>
+            {identityPhotoUrl
+              ? tr("identityVerified")
+              : String(identityApplication?.status || "").toUpperCase() === "PENDING"
+                ? tr("identityPending")
+                : String(identityApplication?.status || "").toUpperCase() === "REJECTED"
+                  ? tr("identityRejected")
+                  : tr("verifyIdentity")}
+          </div>
+        </div>
+
+        <button
+          onClick={() => onNavigate("Identity Verification")}
+          style={{
+            border: "none",
+            borderRadius: 10,
+            padding: "9px 11px",
+            background: "#123B6D",
+            color: "#ffffff",
+            fontSize: 11,
+            fontWeight: 750,
+            cursor: "pointer",
+            flexShrink: 0
+          }}
+        >
+          {identityPhotoUrl ? tr("updateSelfie") : tr("verifyIdentity")}
+        </button>
       </div>
 
       <div className={`wb-account-card wb-tier-${accountTier.toLowerCase()}`}>
