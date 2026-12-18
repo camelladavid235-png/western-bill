@@ -465,6 +465,7 @@ export default function IdentityVerification({
     }
 
     setLoading(true);
+const submissionStartedAt = Date.now();
 
     try {
       // Confirm that the customer still has an authenticated session.
@@ -587,8 +588,14 @@ export default function IdentityVerification({
       setApplication(insertedApplication);
       stopCamera();
 
-      await new Promise((resolve) => setTimeout(resolve, 3000));
-      setStep(5);
+      const elapsed = Date.now() - submissionStartedAt;
+const remaining = Math.max(0, 7000 - elapsed);
+
+if (remaining > 0) {
+  await new Promise((resolve) => setTimeout(resolve, remaining));
+}
+
+setStep(5);
 
     } catch (submitError: unknown) {
       console.error(
