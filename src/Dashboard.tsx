@@ -418,7 +418,6 @@ export default function Dashboard({
     dashboardTranslations[language]?.[key] ||
     dashboardTranslations.English[key] ||
     key;
-  const [identityApplication, setIdentityApplication] = useState<any>(null);
   const [identityPhotoUrl, setIdentityPhotoUrl] = useState("");
 const [avatarKey, setAvatarKey] = useState(
   profile?.avatar_key || "blue"
