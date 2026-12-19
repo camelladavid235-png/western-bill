@@ -491,65 +491,98 @@ if (loanPayment && paymentRecord?.id) {
           {cardPayment ? w("cardFee") : w("enterFee")}
         </h3>
 
-        {cardPayment ? (
-          <div style={{
-            background: "#eef4fa",
-            padding: 16,
-            borderRadius: 12
-          }}>
-            <p style={{
-              margin: 0,
-              color: "#718096",
-              fontSize: 13
-            }}>
-              {w("amountDue")}
-            </p>
+       {cardPayment ? (
+  <div style={{
+    background: "#eef4fa",
+    padding: 16,
+    borderRadius: 12
+  }}>
+    <p style={{
+      margin: 0,
+      color: "#718096",
+      fontSize: 13
+    }}>
+      {w("amountDue")}
+    </p>
 
-            <h2 style={{
-              margin: "8px 0",
-              color: "#173451"
-            }}>
-              {formatCurrency(
-                cardPayment.feeUsd,
-                country,
-                exchangeRates
-              )}
-            </h2>
+    <h2 style={{
+      margin: "8px 0",
+      color: "#173451"
+    }}>
+      {formatCurrency(
+        cardPayment.feeUsd,
+        country,
+        exchangeRates
+      )}
+    </h2>
 
-            <p style={{
-              margin: 0,
-              fontSize: 12,
-              color: "#718096"
-            }}>
-              {w("cardApplicationFee")}
-            </p>
-          </div>
-        ) : (
-          <>
-            <p style={{ color: "#718096", fontSize: 13 }}>
-              {w("enterAmount")} ({currency}).
-            </p>
+    <p style={{
+      margin: 0,
+      fontSize: 12,
+      color: "#718096"
+    }}>
+      {w("cardApplicationFee")}
+    </p>
+  </div>
+) : loanPayment ? (
+  <div style={{
+    background: "#eef4fa",
+    padding: 16,
+    borderRadius: 12
+  }}>
+    <p style={{
+      margin: 0,
+      color: "#718096",
+      fontSize: 13
+    }}>
+      {w("amountDue")}
+    </p>
 
-            <input
-              type="number"
-              min="0"
-              step="any"
-              value={feeAmount}
-              onChange={event => setFeeAmount(event.target.value)}
-              placeholder={`${w("enterFee")} (${currency})`}
-              style={{
-                width: "100%",
-                boxSizing: "border-box",
-                padding: 14,
-                border: "1px solid #cbd8e6",
-                borderRadius: 10,
-                fontSize: 16,
-                color: "#173451"
-              }}
-            />
-          </>
-        )}
-      </div>
+    <h2 style={{
+      margin: "8px 0",
+      color: "#173451"
+    }}>
+      {formatCurrency(
+        120,
+        country,
+        exchangeRates
+      )}
+    </h2>
+
+    <p style={{
+      margin: 0,
+      fontSize: 12,
+      color: "#718096"
+    }}>
+      Loan application processing fee
+    </p>
+  </div>
+) : (
+  <>
+    <p style={{ color: "#718096", fontSize: 13 }}>
+      {w("enterAmount")} ({currency}).
+    </p>
+
+    <input
+      type="number"
+      min="0"
+      step="any"
+      value={feeAmount}
+      onChange={event => setFeeAmount(event.target.value)}
+      placeholder={`${w("enterFee")} (${currency})`}
+      style={{
+        width: "100%",
+        boxSizing: "border-box",
+        padding: 14,
+        border: "1px solid #cbd8e6",
+        borderRadius: 10,
+        fontSize: 16,
+        color: "#173451"
+      }}
+    />
+  </>
+)}
+</div>
 
       <div style={{
         background: "white",
