@@ -731,6 +731,7 @@ async function loadData() {
     profile={profile}
     country={profile?.country || "Nigeria"}
     language={language}
+    onClose={() => setPage("Home")}
   />
 )}
 
