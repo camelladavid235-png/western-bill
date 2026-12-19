@@ -713,6 +713,57 @@ if (preparingUpgrade) {
     </>
   );
 }
+if (message && message.toLowerCase().includes("limit")) {
+  return (
+    <>
+      <style>{styles}</style>
+
+      <div className="wb-receipt-overlay">
+        <div className="wb-receipt">
+          <div className="wb-receipt-header">
+            <div className="wb-receipt-logo">WESTERN BILL</div>
+            <h2>Transfer Limit Notice</h2>
+            <p>Important account information</p>
+          </div>
+
+          <div className="wb-receipt-status">
+            <div
+              className="wb-receipt-check"
+              style={{
+                background: "#fff4df",
+                color: "#b47b16"
+              }}
+            >
+              !
+            </div>
+
+            <h3 style={{ color: "#b47b16" }}>
+              Transfer Limit Reached
+            </h3>
+
+            <p>{message}</p>
+          </div>
+
+          <button
+            className="wb-submit"
+            type="button"
+            onClick={() => setMessage("")}
+          >
+            Close
+          </button>
+
+          <button
+            className="wb-back"
+            type="button"
+            onClick={beginUpgradeFlow}
+          >
+            Upgrade Account
+          </button>
+        </div>
+      </div>
+    </>
+  );
+}
 
   if (pendingReceipt) {
     const translatedStatus =
