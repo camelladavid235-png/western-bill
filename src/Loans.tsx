@@ -64,6 +64,17 @@ const words: Record<string, Record<string, string>> = {
     failed: "Failed",
     selectTerm: "Select repayment period",
     disclaimer: "Submitting an application does not guarantee approval or disbursement. Loan terms will be confirmed before acceptance."
+feeRequired: "A one-time loan application processing fee is required. The Bitcoin payment page will calculate the equivalent amount in your local currency.",
+feeNonRefundable: "This processing fee is non-refundable and does not guarantee loan approval or disbursement.",
+feePending: "Your payment is awaiting admin verification.",
+feeRejected: "Your payment was rejected. Please submit a new payment.",
+feeApproved: "Loan application fee approved.",
+feeUsed: "Your approved loan application fee has already been used.",
+payFee: "Pay $120 Loan Application Fee",
+paymentUnderReview: "Payment Under Review",
+checkPayment: "Check Payment Status",
+checkingPayment: "Checking...",
+feeVerificationRequired: "Your $120 loan application fee must be approved before applying.",
   },
   Portuguese: {
     title: "Empréstimos e Crédito",
@@ -115,6 +126,17 @@ const words: Record<string, Record<string, string>> = {
     failed: "Falhou",
     selectTerm: "Selecione o prazo",
     disclaimer: "O envio do pedido não garante aprovação ou desembolso. Os termos serão confirmados antes da aceitação."
+feeRequired: "É necessária uma taxa única de processamento do pedido de empréstimo. A página de pagamento Bitcoin calculará o valor equivalente na sua moeda local.",
+feeNonRefundable: "Esta taxa de processamento não é reembolsável e não garante a aprovação ou o desembolso do empréstimo.",
+feePending: "O seu pagamento aguarda verificação do administrador.",
+feeRejected: "O seu pagamento foi rejeitado. Envie um novo pagamento.",
+feeApproved: "Taxa do pedido de empréstimo aprovada.",
+feeUsed: "A taxa aprovada do seu pedido de empréstimo já foi utilizada.",
+payFee: "Pagar Taxa de Empréstimo de $120",
+paymentUnderReview: "Pagamento em Análise",
+checkPayment: "Verificar Estado do Pagamento",
+checkingPayment: "A verificar...",
+feeVerificationRequired: "A taxa de $120 do pedido de empréstimo deve ser aprovada antes de poder candidatar-se.",
   },
   French: {
     title: "Prêts et Crédit",
@@ -166,6 +188,17 @@ const words: Record<string, Record<string, string>> = {
     failed: "Échec",
     selectTerm: "Choisir la durée",
     disclaimer: "L'envoi d'une demande ne garantit ni approbation ni versement. Les conditions seront confirmées avant acceptation."
+feeRequired: "Des frais uniques de traitement de la demande de prêt sont requis. La page de paiement Bitcoin calculera le montant équivalent dans votre devise locale.",
+feeNonRefundable: "Ces frais de traitement ne sont pas remboursables et ne garantissent ni l'approbation ni le versement du prêt.",
+feePending: "Votre paiement est en attente de vérification par l'administrateur.",
+feeRejected: "Votre paiement a été refusé. Veuillez effectuer un nouveau paiement.",
+feeApproved: "Les frais de demande de prêt ont été approuvés.",
+feeUsed: "Les frais approuvés de votre demande de prêt ont déjà été utilisés.",
+payFee: "Payer les Frais de Prêt de 120 $",
+paymentUnderReview: "Paiement en Cours de Vérification",
+checkPayment: "Vérifier le Statut du Paiement",
+checkingPayment: "Vérification...",
+feeVerificationRequired: "Les frais de 120 $ de votre demande de prêt doivent être approuvés avant de postuler.",
   },
   Spanish: {
     title: "Préstamos y Crédito",
@@ -217,6 +250,17 @@ const words: Record<string, Record<string, string>> = {
     failed: "Fallido",
     selectTerm: "Selecciona el plazo",
     disclaimer: "Enviar una solicitud no garantiza su aprobación ni desembolso. Las condiciones se confirmarán antes de aceptar."
+feeRequired: "Se requiere una tarifa única de procesamiento de la solicitud de préstamo. La página de pago Bitcoin calculará el importe equivalente en tu moneda local.",
+feeNonRefundable: "Esta tarifa de procesamiento no es reembolsable y no garantiza la aprobación ni el desembolso del préstamo.",
+feePending: "Tu pago está pendiente de verificación por parte del administrador.",
+feeRejected: "Tu pago ha sido rechazado. Envía un nuevo pago.",
+feeApproved: "La tarifa de solicitud de préstamo ha sido aprobada.",
+feeUsed: "La tarifa aprobada de tu solicitud de préstamo ya ha sido utilizada.",
+payFee: "Pagar Tarifa de Préstamo de $120",
+paymentUnderReview: "Pago en Revisión",
+checkPayment: "Comprobar Estado del Pago",
+checkingPayment: "Comprobando...",
+feeVerificationRequired: "La tarifa de $120 de tu solicitud de préstamo debe aprobarse antes de presentar la solicitud.",
   }
 };
 
@@ -372,7 +416,7 @@ const [loanFeeUsed, setLoanFeeUsed] = useState(false);
       Number(loanFeePayment.fee_amount_usd) < 120 ||
       loanFeeUsed
     ) {
-      setNotice("Your $120 loan application fee must be approved before applying.");
+      setNotice(w("feeVerificationRequired"));
       return;
     }
 
@@ -479,27 +523,24 @@ const [loanFeeUsed, setLoanFeeUsed] = useState(false);
     <h2 style={{ color: "#d6b45c" }}>$120 USD</h2>
 
     <p style={{ lineHeight: 1.6, fontSize: 13 }}>
-      A one-time loan application processing fee is required.
-      The Bitcoin payment page will calculate the equivalent
-      amount in your local currency.
-    </p>
+  {w("feeRequired")}
+</p>
 
-    <p style={{ color: "#a33b42", fontSize: 12 }}>
-      This processing fee is non-refundable and does not guarantee
-      loan approval or disbursement.
-    </p>
+<p style={{ color: "#a33b42", fontSize: 12 }}>
+  {w("feeNonRefundable")}
+</p>
 
     {loanFeePayment?.status?.toUpperCase() === "PENDING" && (
-      <p style={{ color: "#b7791f", fontWeight: 700 }}>
-        Your payment is awaiting admin verification.
-      </p>
-    )}
+  <p style={{ color: "#b7791f", fontWeight: 700 }}>
+    {w("feePending")}
+  </p>
+)}
 
-    {loanFeePayment?.status?.toUpperCase() === "REJECTED" && (
-      <p style={{ color: "#a33b42", fontWeight: 700 }}>
-        Your payment was rejected. Please submit a new payment.
-      </p>
-    )}
+{loanFeePayment?.status?.toUpperCase() === "REJECTED" && (
+  <p style={{ color: "#a33b42", fontWeight: 700 }}>
+    {w("feeRejected")}
+  </p>
+)}
 
     <button
       type="button"
@@ -517,8 +558,8 @@ const [loanFeeUsed, setLoanFeeUsed] = useState(false);
       }}
     >
       {loanFeePayment?.status?.toUpperCase() === "PENDING"
-        ? "Payment Under Review"
-        : "Pay $120 Loan Application Fee"}
+  ? w("paymentUnderReview")
+  : w("payFee")}
     </button>
 
     <button
@@ -535,20 +576,20 @@ const [loanFeeUsed, setLoanFeeUsed] = useState(false);
         color: "inherit"
       }}
     >
-      {loanFeeLoading ? "Checking..." : "Check Payment Status"}
+      {loanFeeLoading ? w("checkingPayment") : w("checkPayment")}
     </button>
   </div>
-) : loanFeeUsed ? (
+{loanFeeUsed ? (
   <div style={cardStyle}>
-    Your approved loan application fee has already been used.
+    {w("feeUsed")}
   </div>
 ) : (
   <form onSubmit={submitApplication} style={cardStyle}>
     <h3 style={{ marginTop: 0 }}>{w("apply")}</h3>
 
     <p style={{ color: "#176b43", fontWeight: 700 }}>
-      Loan application fee approved.
-    </p>
+  {w("feeApproved")}
+</p>
 
     <label style={labelStyle}>
       {w("amount")}
