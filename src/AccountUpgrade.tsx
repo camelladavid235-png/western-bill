@@ -345,6 +345,41 @@ export default function AccountUpgrade({
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [identityApproved, setIdentityApproved] = useState(false);
+const [identityLoading, setIdentityLoading] = useState(true);
+
+useEffect(() => {
+  let active = true;
+
+  async function checkIdentityVerification() {
+    if (!user?.id) {
+      setIdentityLoading(false);
+      return;
+    }
+
+    const { data, error } = await supabase
+      .from("identity_verification_applications")
+      .select("status")
+      .eq("customer_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (!active) return;
+
+    setIdentityApproved(
+      !error && data?.status === "APPROVED"
+    );
+
+    setIdentityLoading(false);
+  }
+
+  void checkIdentityVerification();
+
+  return () => {
+    active = false;
+  };
+}, [user?.id]);
 
   useEffect(() => {
     void loadApplications();
@@ -760,8 +795,38 @@ export default function AccountUpgrade({
         <h2 style={{ marginTop: 0 }}>{w("title")}</h2>
         <p style={{ marginBottom: 0 }}>{w("subtitle")}</p>
       </div>
+      {!alreadyUpgraded && identityLoading && (
+        <div style={card}>
+          Checking your identity verification status...
+        </div>
+      )}
 
-      {!alreadyUpgraded && (
+      {!alreadyUpgraded && !identityLoading && !identityApproved && (
+        <div style={{
+          ...card,
+          border: "1px solid #e5b85c",
+          background: "#fffaf0"
+        }}>
+          <h3 style={{ color: "#8a5b13" }}>
+            Identity Verification Required
+          </h3>
+
+          <p>
+            You must complete identity verification and receive approval
+            before applying for Gold or Platinum membership.
+          </p>
+
+          <button
+            type="button"
+            style={button}
+            onClick={() => window.location.reload()}
+          >
+            Check Verification Again
+          </button>
+        </div>
+      )}
+
+      {!alreadyUpgraded && identityApproved && !identityLoading && (
         <>
           <div style={card}>
             <h3>{w("choose")}</h3>
