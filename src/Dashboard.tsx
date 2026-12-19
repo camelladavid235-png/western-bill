@@ -1432,6 +1432,66 @@ const tierLabel =
           </div>
         ))}
       </div>
+      <div style={{
+        background: "#ffffff",
+        border: "1px solid #e0e9f2",
+        borderRadius: "15px",
+        padding: "17px",
+        marginBottom: "24px",
+        boxShadow: "0 3px 12px rgba(20,43,73,.04)"
+      }}>
+        <h3 style={{
+          color: "#123B6D",
+          fontSize: "15px",
+          margin: "0 0 15px"
+        }}>
+          My Transfer Limits
+        </h3>
+
+        <div style={{
+          display: "grid",
+          gridTemplateColumns: "1fr 1fr",
+          gap: "12px"
+        }}>
+          <div>
+            <div style={{
+              color: "#8192a5",
+              fontSize: "11px",
+              marginBottom: "6px"
+            }}>
+              Per-Transaction Limit
+            </div>
+            <div style={{
+              color: "#123B6D",
+              fontSize: "16px",
+              fontWeight: 800
+            }}>
+              {profile?.transfer_limit_per_transaction != null
+                ? money(Number(profile.transfer_limit_per_transaction))
+                : "Not assigned"}
+            </div>
+          </div>
+
+          <div>
+            <div style={{
+              color: "#8192a5",
+              fontSize: "11px",
+              marginBottom: "6px"
+            }}>
+              Daily Transfer Limit
+            </div>
+            <div style={{
+              color: "#123B6D",
+              fontSize: "16px",
+              fontWeight: 800
+            }}>
+              {profile?.daily_transfer_limit != null
+                ? money(Number(profile.daily_transfer_limit))
+                : "Not assigned"}
+            </div>
+          </div>
+        </div>
+      </div>
 
       <div className="wb-section-heading">
         <h3>{tr("bankingServices")}</h3>
