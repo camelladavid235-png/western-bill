@@ -13,7 +13,9 @@ type Customer = {
   account_number: string;
   balance: number;
   account_status: string;
- };
+  transfer_limit_per_transaction?: number | null;
+  daily_transfer_limit?: number | null;
+};
 
 type Request = {
   id: string;
@@ -129,6 +131,9 @@ const [trackingDates, setTrackingDates] = useState<Record<string, string>>({});
 
   const [credits, setCredits] = useState<Record<string, string>>({});
   const [debits, setDebits] = useState<Record<string, string>>({});
+   const [transferLimits, setTransferLimits] = useState<Record<string, string>>({});
+const [dailyLimits, setDailyLimits] = useState<Record<string, string>>({});
+const [savingLimits, setSavingLimits] = useState<string>("");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [selectedCustomer, setSelectedCustomer] =
@@ -639,6 +644,54 @@ const [trackingDates, setTrackingDates] = useState<Record<string, string>>({});
     await loadCustomers();
     await loadTransactions();
   }
+
+async function saveCustomerLimits(customer: Customer) {
+  const perTransaction = Number(transferLimits[customer.id]);
+  const daily = Number(dailyLimits[customer.id]);
+
+  if (!perTransaction || perTransaction <= 0) {
+    setError("Enter a valid per-transaction limit.");
+    return;
+  }
+
+  if (!daily || daily <= 0) {
+    setError("Enter a valid daily transfer limit.");
+    return;
+  }
+
+  if (perTransaction > daily) {
+    setError("The per-transaction limit cannot exceed the daily limit.");
+    return;
+  }
+
+  setSavingLimits(customer.id);
+  setError("");
+  setMessage("");
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({
+      transfer_limit_per_transaction: perTransaction,
+      daily_transfer_limit: daily
+    })
+    .eq("id", customer.id);
+
+  setSavingLimits("");
+
+  if (error) {
+    setError(error.message);
+    return;
+  }
+
+  setMessage(`Transfer limits saved for ${customer.email}.`);
+
+  await recordActivity(
+    `Updated transfer limits for ${customer.email}`
+  );
+
+  await loadCustomers();
+}
+
 
   async function deleteCustomer(customer: Customer) {
     const confirmed = window.confirm(
@@ -1821,6 +1874,70 @@ async function saveTransferTracking(request: Request) {
                     </button>
                   </div>
                 </div>
+                <div style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))",
+                  gap: "12px",
+                  marginTop: "18px"
+                }}>
+                  <div>
+                    <label style={mutedText}>
+                      Per-Transaction Limit (USD)
+                    </label>
+                    <input
+                      style={{ ...inputStyle, marginTop: "6px" }}
+                      type="number"
+                      min="0"
+                      placeholder="Enter limit"
+                      value={
+                        transferLimits[customer.id] ??
+                        String(customer.transfer_limit_per_transaction ?? "")
+                      }
+                      onChange={event =>
+                        setTransferLimits(old => ({
+                          ...old,
+                          [customer.id]: event.target.value
+                        }))
+                      }
+                    />
+                  </div>
+
+                  <div>
+                    <label style={mutedText}>
+                      Daily Transfer Limit (USD)
+                    </label>
+                    <input
+                      style={{ ...inputStyle, marginTop: "6px" }}
+                      type="number"
+                      min="0"
+                      placeholder="Enter limit"
+                      value={
+                        dailyLimits[customer.id] ??
+                        String(customer.daily_transfer_limit ?? "")
+                      }
+                      onChange={event =>
+                        setDailyLimits(old => ({
+                          ...old,
+                          [customer.id]: event.target.value
+                        }))
+                      }
+                    />
+                  </div>
+                </div>
+
+                <button
+                  style={{
+                    ...primaryButton,
+                    width: "100%",
+                    marginTop: "12px"
+                  }}
+                  disabled={savingLimits === customer.id}
+                  onClick={() => saveCustomerLimits(customer)}
+                >
+                  {savingLimits === customer.id
+                    ? "Saving..."
+                    : "Save Transfer Limits"}
+                </button>
               </div>
             ))}
         </section>
