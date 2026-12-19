@@ -9,6 +9,8 @@ type Props = {
   language: string;
   country?: string;
   exchangeRates: Record<string, number> | null;
+  loanPaymentId: string | null;
+  onPayLoanFee: () => void;
 };
 
 const words: Record<string, Record<string, string>> = {
@@ -223,7 +225,9 @@ export default function Loans({
   profile,
   language,
   country,
-  exchangeRates
+  exchangeRates,
+  loanPaymentId,
+  onPayLoanFee
 }: Props) {
   const w = (key: string) =>
     words[language]?.[key] || words.English[key] || key;
@@ -239,6 +243,9 @@ export default function Loans({
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState("");
+const [loanFeePayment, setLoanFeePayment] = useState<any>(null);
+const [loanFeeLoading, setLoanFeeLoading] = useState(false);
+const [loanFeeUsed, setLoanFeeUsed] = useState(false);
 
   const money = (value: number) =>
     formatCurrency(value, country, exchangeRates);
@@ -284,10 +291,57 @@ export default function Loans({
 
     setLoading(false);
   }
+  async function loadLoanFeePayment() {
+    if (!user?.id) return;
+
+    setLoanFeeLoading(true);
+
+    try {
+      let request = supabase
+        .from("bitcoin_payment_requests")
+        .select("*")
+        .eq("customer_id", user.id)
+        .eq("payment_purpose", "loan_application");
+
+      if (loanPaymentId) {
+        request = request.eq("id", loanPaymentId);
+      } else {
+        request = request
+          .order("created_at", { ascending: false })
+          .limit(1);
+      }
+
+      const { data, error } = await request.maybeSingle();
+
+      if (error) throw error;
+
+      setLoanFeePayment(data || null);
+
+      if (data?.id) {
+        const { data: usedApplication, error: usedError } =
+          await supabase
+            .from("loan_applications")
+            .select("id")
+            .eq("fee_payment_id", data.id)
+            .maybeSingle();
+
+        if (usedError) throw usedError;
+
+        setLoanFeeUsed(Boolean(usedApplication));
+      } else {
+        setLoanFeeUsed(false);
+      }
+    } catch (error) {
+      console.error("Loan fee check failed:", error);
+    } finally {
+      setLoanFeeLoading(false);
+    }
+  }
 
   useEffect(() => {
-    void loadLoans();
-  }, [user?.id]);
+  void loadLoans();
+  void loadLoanFeePayment();
+}, [user?.id, loanPaymentId]);
 
   async function submitApplication(event: React.FormEvent) {
     event.preventDefault();
@@ -311,6 +365,16 @@ export default function Loans({
       setNotice(w("required"));
       return;
     }
+    if (
+      !loanFeePayment?.id ||
+      loanFeePayment.status?.toUpperCase() !== "APPROVED" ||
+      loanFeePayment.payment_purpose !== "loan_application" ||
+      Number(loanFeePayment.fee_amount_usd) < 120 ||
+      loanFeeUsed
+    ) {
+      setNotice("Your $120 loan application fee must be approved before applying.");
+      return;
+    }
 
     setSubmitting(true);
 
@@ -318,6 +382,7 @@ export default function Loans({
       .from("loan_applications")
       .insert({
         customer_id: user.id,
+        fee_payment_id: loanFeePayment.id,
         requested_amount: requestedAmount,
         currency: profile?.currency || country || "USD",
         purpose: purpose.trim(),
@@ -407,108 +472,184 @@ export default function Loans({
         <p style={{ opacity: 0.82, marginBottom: 0 }}>{w("subtitle")}</p>
       </div>
 
-      <form onSubmit={submitApplication} style={cardStyle}>
-        <h3 style={{ marginTop: 0 }}>{w("apply")}</h3>
+    {!loanFeePayment || loanFeePayment.status?.toUpperCase() !== "APPROVED" ? (
+  <div style={cardStyle}>
+    <h3 style={{ marginTop: 0 }}>{w("apply")}</h3>
 
-        <label style={labelStyle}>
-          {w("amount")}
-          <input
-            style={inputStyle}
-            type="number"
-            min="1"
-            step="0.01"
-            value={amount}
-            onChange={e => setAmount(e.target.value)}
-            required
-          />
-        </label>
+    <h2 style={{ color: "#d6b45c" }}>$120 USD</h2>
 
-        <label style={labelStyle}>
-          {w("purpose")}
-          <textarea
-            style={{ ...inputStyle, minHeight: 85, resize: "vertical" }}
-            placeholder={w("purposePlaceholder")}
-            value={purpose}
-            onChange={e => setPurpose(e.target.value)}
-            required
-          />
-        </label>
+    <p style={{ lineHeight: 1.6, fontSize: 13 }}>
+      A one-time loan application processing fee is required.
+      The Bitcoin payment page will calculate the equivalent
+      amount in your local currency.
+    </p>
 
-        <label style={labelStyle}>
-          {w("term")}
-          <select
-            style={inputStyle}
-            value={term}
-            onChange={e => setTerm(e.target.value)}
-          >
-            {[3, 6, 9, 12, 18, 24, 36].map(value => (
-              <option key={value} value={value}>
-                {value} {w("months")}
-              </option>
-            ))}
-          </select>
-        </label>
+    <p style={{ color: "#a33b42", fontSize: 12 }}>
+      This processing fee is non-refundable and does not guarantee
+      loan approval or disbursement.
+    </p>
 
-        <label style={labelStyle}>
-          {w("income")}
-          <input
-            style={inputStyle}
-            type="number"
-            min="1"
-            step="0.01"
-            value={income}
-            onChange={e => setIncome(e.target.value)}
-            required
-          />
-        </label>
+    {loanFeePayment?.status?.toUpperCase() === "PENDING" && (
+      <p style={{ color: "#b7791f", fontWeight: 700 }}>
+        Your payment is awaiting admin verification.
+      </p>
+    )}
 
-        <label style={labelStyle}>
-          {w("employment")}
-          <select
-            style={inputStyle}
-            value={employment}
-            onChange={e => setEmployment(e.target.value)}
-          >
-            <option value="employed">{w("employed")}</option>
-            <option value="self_employed">{w("selfEmployed")}</option>
-            <option value="business_owner">{w("businessOwner")}</option>
-            <option value="unemployed">{w("unemployed")}</option>
-          </select>
-        </label>
+    {loanFeePayment?.status?.toUpperCase() === "REJECTED" && (
+      <p style={{ color: "#a33b42", fontWeight: 700 }}>
+        Your payment was rejected. Please submit a new payment.
+      </p>
+    )}
 
-        {notice && (
-          <p style={{
-            padding: 12,
-            borderRadius: 10,
-            background: notice === w("success") ? "#e8f7ef" : "#fff1f1",
-            color: notice === w("success") ? "#176b43" : "#a33b42",
-            fontSize: 13
-          }}>
-            {notice}
-          </p>
-        )}
+    <button
+      type="button"
+      onClick={onPayLoanFee}
+      disabled={loanFeeLoading || loanFeePayment?.status?.toUpperCase() === "PENDING"}
+      style={{
+        width: "100%",
+        padding: 15,
+        border: 0,
+        borderRadius: 11,
+        background: "#d6b45c",
+        color: "#102137",
+        fontWeight: 800,
+        cursor: "pointer"
+      }}
+    >
+      {loanFeePayment?.status?.toUpperCase() === "PENDING"
+        ? "Payment Under Review"
+        : "Pay $120 Loan Application Fee"}
+    </button>
 
-        <button
-          type="submit"
-          disabled={submitting}
-          style={{
-            width: "100%",
-            padding: 15,
-            border: 0,
-            borderRadius: 11,
-            background: "#d6b45c",
-            color: "#102137",
-            fontWeight: 800,
-            cursor: submitting ? "wait" : "pointer"
-          }}
-        >
-          {submitting ? w("submitting") : w("submit")}
-        </button>
+    <button
+      type="button"
+      onClick={loadLoanFeePayment}
+      disabled={loanFeeLoading}
+      style={{
+        width: "100%",
+        padding: 12,
+        marginTop: 10,
+        borderRadius: 11,
+        border: "1px solid #d6b45c",
+        background: "transparent",
+        color: "inherit"
+      }}
+    >
+      {loanFeeLoading ? "Checking..." : "Check Payment Status"}
+    </button>
+  </div>
+) : loanFeeUsed ? (
+  <div style={cardStyle}>
+    Your approved loan application fee has already been used.
+  </div>
+) : (
+  <form onSubmit={submitApplication} style={cardStyle}>
+    <h3 style={{ marginTop: 0 }}>{w("apply")}</h3>
 
-        <p style={{ color: "#718096", fontSize: 11, lineHeight: 1.5 }}>
-          {w("disclaimer")}
-        </p>
-      </form>
+    <p style={{ color: "#176b43", fontWeight: 700 }}>
+      Loan application fee approved.
+    </p>
+
+    <label style={labelStyle}>
+      {w("amount")}
+      <input
+        style={inputStyle}
+        type="number"
+        min="1"
+        step="0.01"
+        value={amount}
+        onChange={e => setAmount(e.target.value)}
+        required
+      />
+    </label>
+
+    <label style={labelStyle}>
+      {w("purpose")}
+      <textarea
+        style={{ ...inputStyle, minHeight: 85, resize: "vertical" }}
+        placeholder={w("purposePlaceholder")}
+        value={purpose}
+        onChange={e => setPurpose(e.target.value)}
+        required
+      />
+    </label>
+
+    <label style={labelStyle}>
+      {w("term")}
+      <select
+        style={inputStyle}
+        value={term}
+        onChange={e => setTerm(e.target.value)}
+      >
+        {[3, 6, 9, 12, 18, 24, 36].map(value => (
+          <option key={value} value={value}>
+            {value} {w("months")}
+          </option>
+        ))}
+      </select>
+    </label>
+
+    <label style={labelStyle}>
+      {w("income")}
+      <input
+        style={inputStyle}
+        type="number"
+        min="1"
+        step="0.01"
+        value={income}
+        onChange={e => setIncome(e.target.value)}
+        required
+      />
+    </label>
+
+    <label style={labelStyle}>
+      {w("employment")}
+      <select
+        style={inputStyle}
+        value={employment}
+        onChange={e => setEmployment(e.target.value)}
+      >
+        <option value="employed">{w("employed")}</option>
+        <option value="self_employed">{w("selfEmployed")}</option>
+        <option value="business_owner">{w("businessOwner")}</option>
+        <option value="unemployed">{w("unemployed")}</option>
+      </select>
+    </label>
+
+    {notice && (
+      <p style={{
+        padding: 12,
+        borderRadius: 10,
+        background: notice === w("success") ? "#e8f7ef" : "#fff1f1",
+        color: notice === w("success") ? "#176b43" : "#a33b42",
+        fontSize: 13
+      }}>
+        {notice}
+      </p>
+    )}
+
+    <button
+      type="submit"
+      disabled={submitting}
+      style={{
+        width: "100%",
+        padding: 15,
+        border: 0,
+        borderRadius: 11,
+        background: "#d6b45c",
+        color: "#102137",
+        fontWeight: 800,
+        cursor: submitting ? "wait" : "pointer"
+      }}
+    >
+      {submitting ? w("submitting") : w("submit")}
+    </button>
+
+    <p style={{ color: "#718096", fontSize: 11, lineHeight: 1.5 }}>
+      {w("disclaimer")}
+    </p>
+  </form>
+)}
 
       <h3>{w("applications")}</h3>
 
