@@ -363,7 +363,7 @@ onCardPaymentComplete
         return;
       }
 
-            const { data: paymentRecord, error } = await supabase
+         const { data: paymentRecord, error } = await supabase
         .from("bitcoin_payment_requests")
         .insert({
           customer_id: userData.user.id,
@@ -376,10 +376,9 @@ onCardPaymentComplete
           currency,
           bitcoin_txid: transactionId,
           status: "PENDING"
-        });
-.select("id")
-.single();
-        
+        })
+        .select("id")
+        .single();
 
       if (error) {
         setMessage(
