@@ -696,6 +696,23 @@ const [showTrackingList, setShowTrackingList] = useState(false);
       </>
     );
   }
+if (preparingUpgrade) {
+  return (
+    <>
+      <style>{styles}</style>
+
+      <div className="wb-wait">
+        <div className="wb-wait-card">
+          <div className="wb-spinner" />
+          <h2>Preparing your account upgrade...</h2>
+          <p>
+            Please wait while we securely open identity verification.
+          </p>
+        </div>
+      </div>
+    </>
+  );
+}
 
   if (pendingReceipt) {
     const translatedStatus =
@@ -1272,7 +1289,58 @@ const [showTrackingList, setShowTrackingList] = useState(false);
           </button>
 
           {message && (
-  <>
+  message.toLowerCase().includes("limit") ? (
+    <div
+      className="wb-message"
+      style={{
+        border: "1px solid #e6ce98",
+        background: "#fff8e9",
+        color: "#76551f",
+        padding: 18,
+        borderRadius: 14
+      }}
+    >
+      <strong
+        style={{
+          display: "block",
+          fontSize: 15,
+          marginBottom: 10
+        }}
+      >
+        Transfer Limit Reached
+      </strong>
+
+      <div style={{ marginBottom: 16 }}>
+        {message}
+      </div>
+
+      <button
+        type="button"
+        onClick={() => setMessage("")}
+        style={{
+          width: "100%",
+          padding: 12,
+          marginBottom: 10,
+          borderRadius: 10,
+          border: "1px solid #c9b17e",
+          background: "#ffffff",
+          color: "#76551f",
+          fontWeight: 700
+        }}
+      >
+        Close
+      </button>
+
+      <button
+        type="button"
+        className="wb-check"
+        onClick={beginUpgradeFlow}
+        disabled={preparingUpgrade}
+      >
+        Upgrade Account
+      </button>
+    </div>
+  ) : (
     <div
       className={
         message.toLowerCase().includes("success")
@@ -1282,17 +1350,7 @@ const [showTrackingList, setShowTrackingList] = useState(false);
     >
       {message}
     </div>
-
-    {message.toLowerCase().includes("limit") && (
-      <button
-        type="button"
-        className="wb-check"
-        onClick={() => onNavigate("Account Upgrade")}
-      >
-        Upgrade Account
-      </button>
-    )}
-  </>
+  )
 )}
         </div>
       </div>
