@@ -7,11 +7,13 @@ type Props = {
   country?: string;
   language?: string;
   exchangeRates?: Record<string, number> | null;
-  cardPayment?: {
+    cardPayment?: {
     applicationId: string;
     feeUsd: number;
   } | null;
-  onCardPaymentComplete?: () => void;
+  loanPayment?: boolean;
+onLoanPaymentSubmitted?: (paymentId: string) => void;
+onCardPaymentComplete?: () => void;
 };
 
 const receivingAddress =
@@ -230,8 +232,10 @@ export default function Bitcoin({
   country = "Nigeria",
   language = "English",
   exchangeRates = null,
-  cardPayment = null,
-  onCardPaymentComplete
+    cardPayment = null,
+  loanPayment = false,
+onLoanPaymentSubmitted,
+onCardPaymentComplete
 }: Props) {
   const words = translations[language] || translations.English;
   const w = (key: string) => words[key] || translations.English[key] || key;
@@ -242,7 +246,20 @@ export default function Bitcoin({
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
-  const currency = countryCurrencies[country] || "USD";
+    const currency = countryCurrencies[country] || "USD";
+
+  const loanExchangeRate =
+    currency === "USD" ? 1 : exchangeRates?.[currency];
+
+  const loanFeeRateAvailable =
+    typeof loanExchangeRate === "number" &&
+    Number.isFinite(loanExchangeRate) &&
+    loanExchangeRate > 0;
+
+  const loanLocalAmount = loanFeeRateAvailable
+    ? 120 * loanExchangeRate
+    : null;
+
   const isNigeria = country === "Nigeria";
   const showMercuryo = mercuryoCountries.includes(country);
   const showRamp = rampCountries.includes(country);
@@ -259,11 +276,31 @@ export default function Bitcoin({
   async function submitPayment() {
     setMessage("");
 
-    const amount = Number(feeAmount);
-    const transactionId = txid.trim().toLowerCase();
+        const transactionId = txid.trim().toLowerCase();
 
-    if (!cardPayment && (!Number.isFinite(amount) || amount <= 0)) {
-      setMessage(w("validFee"));
+    const exchangeRate =
+      currency === "USD" ? 1 : exchangeRates?.[currency];
+
+    const loanLocalAmount =
+      typeof exchangeRate === "number" &&
+      Number.isFinite(exchangeRate) &&
+      exchangeRate > 0
+        ? 120 * exchangeRate
+        : null;
+
+    const amount = loanPayment
+      ? loanLocalAmount
+      : Number(feeAmount);
+
+    if (
+      !cardPayment &&
+      (!Number.isFinite(amount) || Number(amount) <= 0)
+    ) {
+      setMessage(
+        loanPayment
+          ? "Exchange rate unavailable. Please try again later."
+          : w("validFee")
+      );
       return;
     }
 
@@ -326,15 +363,23 @@ export default function Bitcoin({
         return;
       }
 
-      const { error } = await supabase
+            const { data: paymentRecord, error } = await supabase
         .from("bitcoin_payment_requests")
         .insert({
           customer_id: userData.user.id,
           fee_amount: amount,
+          fee_amount_usd: loanPayment ? 120 : null,
+          exchange_rate: loanPayment ? exchangeRate : null,
+          payment_purpose: loanPayment
+            ? "loan_application"
+            : "general",
           currency,
           bitcoin_txid: transactionId,
           status: "PENDING"
         });
+.select("id")
+.single();
+        
 
       if (error) {
         setMessage(
@@ -349,6 +394,10 @@ export default function Bitcoin({
       setFeeAmount("");
       setTxid("");
       setMessage(w("paymentSubmitted"));
+
+if (loanPayment && paymentRecord?.id) {
+  onLoanPaymentSubmitted?.(paymentRecord.id);
+}
     } catch {
       setMessage(w("submitError"));
     } finally {
