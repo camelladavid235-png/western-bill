@@ -744,6 +744,11 @@ onLoanPaymentSubmitted={(paymentId) => {
     language={language}
     country={profile?.country}
     exchangeRates={exchangeRates}
+    loanPaymentId={loanPaymentId}
+    onPayLoanFee={() => {
+      setLoanBitcoinContext(true);
+      setPage("Bitcoin");
+    }}
   />
 )}
 {page === "Identity Verification" && (
