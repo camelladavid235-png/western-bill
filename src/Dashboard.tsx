@@ -1016,58 +1016,137 @@ const tierLabel =
         <p>{tr("tagline")}</p>
       </div>
 
-<div style={{
-  padding: 15,
-  marginBottom: 14,
-  background: "var(--wb-card, #ffffff)",
-  border: "1px solid rgba(180,145,75,0.25)",
-  borderRadius: 16
-}}>
-  <div style={{
+
+<button
+  type="button"
+  onClick={() => setShowAvatarPicker(true)}
+  style={{
+    width: "100%",
     display: "flex",
     alignItems: "center",
-    gap: 13
-  }}>
+    gap: 15,
+    padding: 16,
+    marginBottom: 18,
+    background: "var(--wb-card, #ffffff)",
+    border: "1px solid rgba(180,145,75,0.3)",
+    borderRadius: 18,
+    textAlign: "left",
+    cursor: "pointer"
+  }}
+>
+  {profilePictureMode === "selfie" && identityPhotoUrl ? (
+    <img
+      src={identityPhotoUrl}
+      alt="Profile"
+      style={{
+        width: 65,
+        height: 65,
+        borderRadius: "50%",
+        objectFit: "cover",
+        border: "3px solid #C9A45C"
+      }}
+    />
+  ) : (
     <div style={{
-      width: 58,
-      height: 58,
+      width: 65,
+      height: 65,
+      flexShrink: 0,
       borderRadius: "50%",
       background: selectedAvatar.color,
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
-      fontSize: 32
+      fontSize: 34,
+      border: "3px solid #C9A45C"
     }}>
       {selectedAvatar.emoji}
     </div>
+  )}
 
-    <div style={{ flex: 1 }}>
-      <div style={{ fontSize: 13, fontWeight: 800 }}>
-        {tr("chooseAvatar")}
-      </div>
-      <div style={{ fontSize: 11, marginTop: 4, opacity: 0.7 }}>
-        {tr("profileAvatar")}
-      </div>
+  <div style={{ flex: 1 }}>
+    <div style={{
+      fontSize: 14,
+      fontWeight: 800,
+      color: "var(--wb-text, #123B6D)"
+    }}>
+      {name}
     </div>
-
-    <button
-      onClick={() => setShowAvatarPicker(!showAvatarPicker)}
-      style={{
-        border: 0,
-        borderRadius: 9,
-        padding: "9px 11px",
-        background: "#123B6D",
-        color: "#fff",
-        fontSize: 11,
-        fontWeight: 750
-      }}
-    >
+    <div style={{
+      fontSize: 12,
+      marginTop: 5,
+      color: "#8792a1"
+    }}>
       {tr("updateAvatar")}
-    </button>
+    </div>
   </div>
 
-  {showAvatarPicker && (
-    <div style={{ marginTop: 16 }}>
+  <span style={{ color: "#123B6D", fontSize: 22 }}>›</span>
+</button>
+
+{showAvatarPicker && (
+  <div style={{
+    position: "fixed",
+    inset: 0,
+    zIndex: 9999,
+    background: "var(--wb-bg, #f4f7fb)",
+    overflowY: "auto",
+    padding: 20
+  }}>
+    <div style={{
+      maxWidth: 480,
+      margin: "20px auto",
+      background: "var(--wb-card, #fff)",
+      borderRadius: 20,
+      padding: 20
+    }}>
+      <button
+        onClick={() => setShowAvatarPicker(false)}
+        style={{
+          border: 0,
+          background: "transparent",
+          fontSize: 25,
+          color: "var(--wb-text, #123B6D)"
+        }}
+      >
+        ←
+      </button>
+
+      <h2>Profile Picture</h2>
+      <p>Choose an avatar or update your profile photo.</p>
+
+      {identityPhotoUrl && (
+        <button
+          onClick={async () => {
+            const { error } = await supabase
+              .from("profiles")
+              .update({ profile_picture_mode: "selfie" })
+              .eq("id", user.id);
+
+            if (error) {
+              alert(error.message);
+              return;
+            }
+
+            setProfilePictureMode("selfie");
+            setShowAvatarPicker(false);
+          }}
+          style={{
+            width: "100%",
+            padding: 13,
+            marginBottom: 18,
+            borderRadius: 12,
+            border: "1px solid #C9A45C",
+            background: "#fff8e9",
+            color: "#76551f",
+            fontWeight: 800
+          }}
+        >
+          Use my verified selfie
+        </button>
+      )}
+
+      <h3>Choose an avatar</h3>
+
       <div style={{
         display: "grid",
         gridTemplateColumns: "repeat(4, 1fr)",
@@ -1076,16 +1155,19 @@ const tierLabel =
         {avatarOptions.map(item => (
           <button
             key={item.key}
-            onClick={() => setAvatarKey(item.key)}
+            onClick={() => {
+              setAvatarKey(item.key);
+              setProfilePictureMode("avatar");
+            }}
             style={{
-              height: 65,
-              borderRadius: 13,
-              border: avatarKey === item.key
-                ? "3px solid #C9A45C"
-                : "1px solid #ddd",
+              height: 70,
+              borderRadius: 14,
+              border: avatarKey === item.key &&
+                profilePictureMode === "avatar"
+                  ? "3px solid #C9A45C"
+                  : "1px solid #ddd",
               background: item.color,
-              fontSize: 30,
-              cursor: "pointer"
+              fontSize: 32
             }}
           >
             {item.emoji}
@@ -1102,7 +1184,10 @@ const tierLabel =
 
           const { error } = await supabase
             .from("profiles")
-            .update({ avatar_key: avatarKey })
+            .update({
+              avatar_key: avatarKey,
+              profile_picture_mode: "avatar"
+            })
             .eq("id", user.id);
 
           setAvatarSaving(false);
@@ -1112,209 +1197,46 @@ const tierLabel =
             return;
           }
 
+          setProfilePictureMode("avatar");
           setShowAvatarPicker(false);
           alert(tr("avatarSaved"));
         }}
         style={{
           width: "100%",
-          marginTop: 15,
-          padding: 12,
+          padding: 14,
+          marginTop: 20,
           border: 0,
-          borderRadius: 10,
+          borderRadius: 12,
           background: "#123B6D",
           color: "#fff",
-          fontWeight: 800,
-          cursor: "pointer"
+          fontWeight: 800
         }}
       >
-        {avatarSaving ? tr("savingAvatar") : tr("saveAvatar")}
+        {avatarSaving ? tr("savingAvatar") : "Save Profile Picture"}
+      </button>
+
+      <button
+        onClick={() => {
+          setShowAvatarPicker(false);
+          onNavigate("Identity Verification");
+        }}
+        style={{
+          width: "100%",
+          padding: 14,
+          marginTop: 12,
+          border: "1px solid #123B6D",
+          borderRadius: 12,
+          background: "transparent",
+          color: "var(--wb-text, #123B6D)",
+          fontWeight: 800
+        }}
+      >
+        Upload / Update Selfie
       </button>
     </div>
-  )}
-</div>
-
-     
-<>
-  <div style={{
-    display: "flex",
-    alignItems: "center",
-    gap: 13,
-    padding: "14px",
-    marginBottom: 10,
-    background: "var(--wb-card, #ffffff)",
-    border: "1px solid rgba(180,145,75,0.25)",
-    borderRadius: 16
-  }}>
-    <div style={{
-      position: "relative",
-      width: 58,
-      height: 58,
-      flexShrink: 0
-    }}>
-      {profilePictureMode === "selfie" && identityPhotoUrl ? (
-        <img
-          src={identityPhotoUrl}
-          alt={tr("identityVerification")}
-          style={{
-            width: 58,
-            height: 58,
-            borderRadius: "50%",
-            objectFit: "cover",
-            border: "2px solid #C9A45C"
-          }}
-        />
-      ) : (
-        <div style={{
-          width: 58,
-          height: 58,
-          borderRadius: "50%",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          background: selectedAvatar.color,
-          fontSize: 30,
-          border: "2px solid #C9A45C"
-        }}>
-          {selectedAvatar.emoji}
-        </div>
-      )}
-
-      <span style={{
-        position: "absolute",
-        right: -3,
-        bottom: -2,
-        width: 17,
-        height: 17,
-        borderRadius: "50%",
-        background: identityPhotoUrl ? "#16A34A" : "#D69B25",
-        border: "2px solid #ffffff"
-      }} />
-    </div>
-
-    <div style={{ flex: 1, minWidth: 0 }}>
-      <div style={{
-        fontSize: 13,
-        fontWeight: 800,
-        color: "var(--wb-text, #123B6D)"
-      }}>
-        {tr("identityVerification")}
-      </div>
-
-      <div style={{
-        fontSize: 11,
-        marginTop: 5,
-        fontWeight: 700,
-        color: identityPhotoUrl ? "#16A34A" : "#C18A20"
-      }}>
-        {identityPhotoUrl
-          ? tr("identityVerified")
-          : String(identityApplication?.status || "").toUpperCase() === "PENDING"
-            ? tr("identityPending")
-            : String(identityApplication?.status || "").toUpperCase() === "REJECTED"
-              ? tr("identityRejected")
-              : tr("verifyIdentity")}
-      </div>
-    </div>
-
-    <button
-      onClick={() => onNavigate("Identity Verification")}
-      style={{
-        border: "none",
-        borderRadius: 10,
-        padding: "9px 11px",
-        background: "#123B6D",
-        color: "#ffffff",
-        fontSize: 11,
-        fontWeight: 750,
-        cursor: "pointer",
-        flexShrink: 0
-      }}
-    >
-      {identityPhotoUrl ? tr("updateSelfie") : tr("verifyIdentity")}
-    </button>
   </div>
+)}
 
-  <div style={{
-    display: "flex",
-    gap: 10,
-    marginBottom: 18
-  }}>
-    <button
-      disabled={profilePictureMode === "avatar"}
-      onClick={async () => {
-        if (!user?.id) return;
-
-        const { error } = await supabase
-          .from("profiles")
-          .update({ profile_picture_mode: "avatar" })
-          .eq("id", user.id);
-
-        if (error) {
-          alert(error.message);
-          return;
-        }
-
-        setProfilePictureMode("avatar");
-      }}
-      style={{
-        flex: 1,
-        padding: 11,
-        borderRadius: 10,
-        border: profilePictureMode === "avatar"
-          ? "2px solid #C9A45C"
-          : "1px solid #ccc",
-        background: profilePictureMode === "avatar"
-          ? "#123B6D"
-          : "var(--wb-card, #fff)",
-        color: profilePictureMode === "avatar"
-          ? "#fff"
-          : "var(--wb-text, #123B6D)",
-        fontSize: 11,
-        fontWeight: 800
-      }}
-    >
-      {tr("useAvatar")}
-    </button>
-
-    <button
-      disabled={!identityPhotoUrl || profilePictureMode === "selfie"}
-      onClick={async () => {
-        if (!user?.id || !identityPhotoUrl) return;
-
-        const { error } = await supabase
-          .from("profiles")
-          .update({ profile_picture_mode: "selfie" })
-          .eq("id", user.id);
-
-        if (error) {
-          alert(error.message);
-          return;
-        }
-
-        setProfilePictureMode("selfie");
-      }}
-      style={{
-        flex: 1,
-        padding: 11,
-        borderRadius: 10,
-        border: profilePictureMode === "selfie"
-          ? "2px solid #C9A45C"
-          : "1px solid #ccc",
-        background: profilePictureMode === "selfie"
-          ? "#123B6D"
-          : "var(--wb-card, #fff)",
-        color: profilePictureMode === "selfie"
-          ? "#fff"
-          : "var(--wb-text, #123B6D)",
-        fontSize: 11,
-        fontWeight: 800,
-        opacity: identityPhotoUrl ? 1 : 0.5
-      }}
-    >
-      {tr("useVerifiedSelfie")}
-    </button>
-  </div>
-</>
 
 
       <div className={`wb-account-card wb-tier-${accountTier.toLowerCase()}`}>
