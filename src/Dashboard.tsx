@@ -497,7 +497,7 @@ useEffect(() => {
         return;
       }
 
-      setIdentityApplication(data || null);
+     
 
       if (
         String(data?.status || "").toUpperCase() === "APPROVED" &&
