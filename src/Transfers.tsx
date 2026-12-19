@@ -713,57 +713,7 @@ if (preparingUpgrade) {
     </>
   );
 }
-if (message && message.toLowerCase().includes("limit")) {
-  return (
-    <>
-      <style>{styles}</style>
 
-      <div className="wb-receipt-overlay">
-        <div className="wb-receipt">
-          <div className="wb-receipt-header">
-            <div className="wb-receipt-logo">WESTERN BILL</div>
-            <h2>Transfer Limit Notice</h2>
-            <p>Important account information</p>
-          </div>
-
-          <div className="wb-receipt-status">
-            <div
-              className="wb-receipt-check"
-              style={{
-                background: "#fff4df",
-                color: "#b47b16"
-              }}
-            >
-              !
-            </div>
-
-            <h3 style={{ color: "#b47b16" }}>
-              Transfer Limit Reached
-            </h3>
-
-            <p>{message}</p>
-          </div>
-
-          <button
-            className="wb-submit"
-            type="button"
-            onClick={() => setMessage("")}
-          >
-            Close
-          </button>
-
-          <button
-            className="wb-back"
-            type="button"
-            onClick={beginUpgradeFlow}
-          >
-            Upgrade Account
-          </button>
-        </div>
-      </div>
-    </>
-  );
-}
 
   if (pendingReceipt) {
     const translatedStatus =
@@ -1339,57 +1289,74 @@ if (message && message.toLowerCase().includes("limit")) {
               : tr("sendMoneyButton")}
           </button>
 
-          {message && (
+          
+{message && (
   message.toLowerCase().includes("limit") ? (
     <div
-      className="wb-message"
       style={{
-        border: "1px solid #e6ce98",
-        background: "#fff8e9",
-        color: "#76551f",
-        padding: 18,
-        borderRadius: 14
+        position: "fixed",
+        inset: 0,
+        zIndex: 10000,
+        background: "rgba(7, 26, 51, 0.65)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: 20
       }}
     >
-      <strong
-        style={{
-          display: "block",
-          fontSize: 15,
-          marginBottom: 10
-        }}
-      >
-        Transfer Limit Reached
-      </strong>
-
-      <div style={{ marginBottom: 16 }}>
-        {message}
-      </div>
-
-      <button
-        type="button"
-        onClick={() => setMessage("")}
+      <div
         style={{
           width: "100%",
-          padding: 12,
-          marginBottom: 10,
-          borderRadius: 10,
-          border: "1px solid #c9b17e",
+          maxWidth: 390,
           background: "#ffffff",
-          color: "#76551f",
-          fontWeight: 700
+          borderRadius: 22,
+          padding: 25,
+          textAlign: "center",
+          boxShadow: "0 15px 45px rgba(0,0,0,0.25)"
         }}
       >
-        Close
-      </button>
+        <div
+          style={{
+            width: 66,
+            height: 66,
+            borderRadius: "50%",
+            background: "#fff3d9",
+            color: "#b47b16",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontSize: 38,
+            fontWeight: 800,
+            margin: "0 auto 18px"
+          }}
+        >
+          !
+        </div>
 
-      <button
-        type="button"
-        className="wb-check"
-        onClick={beginUpgradeFlow}
-        disabled={preparingUpgrade}
-      >
-        Upgrade Account
-      </button>
+        <h2 style={{ color: "#76551f", margin: "0 0 12px" }}>
+          Transfer Limit Reached
+        </h2>
+
+        <p style={{ color: "#64748b", lineHeight: 1.6 }}>
+          {message}
+        </p>
+
+        <button
+          type="button"
+          className="wb-submit"
+          onClick={() => setMessage("")}
+        >
+          Close
+        </button>
+
+        <button
+          type="button"
+          className="wb-back"
+          onClick={beginUpgradeFlow}
+        >
+          Upgrade Account
+        </button>
+      </div>
     </div>
   ) : (
     <div
@@ -1403,6 +1370,7 @@ if (message && message.toLowerCase().includes("limit")) {
     </div>
   )
 )}
+
         </div>
       </div>
     </>
