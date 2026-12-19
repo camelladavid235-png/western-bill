@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "./supabase";
 import { setupPushNotifications } from "./pushNotifications";
 
+
 import Auth from "./Auth";
 import Dashboard from "./Dashboard";
 import Transfers from "./Transfers";
@@ -21,6 +22,7 @@ import IdentityVerification from "./IdentityVerification";
 import QRPayments from "./QRPayments";
 import RequestMoney from "./RequestMoney";
 import Statements from "./Statements";
+import Loans from "./Loans";
 
 import { t } from "./translations";
 import { loadExchangeRates } from "./currency";
@@ -724,6 +726,16 @@ async function loadData() {
   country={profile?.country || "Nigeria"}
   language={language}
 />
+)}
+{/* LOANS & CREDIT */}
+{page === "Loans" && (
+  <Loans
+    user={user}
+    profile={profile}
+    language={language}
+    country={profile?.country}
+    exchangeRates={exchangeRates}
+  />
 )}
 {page === "Identity Verification" && (
   <IdentityVerification
