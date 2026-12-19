@@ -70,7 +70,7 @@ feePending: "Your payment is awaiting admin verification.",
 feeRejected: "Your payment was rejected. Please submit a new payment.",
 feeApproved: "Loan application fee approved.",
 feeUsed: "Your approved loan application fee has already been used.",
-payFee: "Pay $120 Loan Application Fee",
+payFee: "Pay Loan Application Fee",
 paymentUnderReview: "Payment Under Review",
 checkPayment: "Check Payment Status",
 checkingPayment: "Checking...",
@@ -132,7 +132,7 @@ feePending: "O seu pagamento aguarda verificação do administrador.",
 feeRejected: "O seu pagamento foi rejeitado. Envie um novo pagamento.",
 feeApproved: "Taxa do pedido de empréstimo aprovada.",
 feeUsed: "A taxa aprovada do seu pedido de empréstimo já foi utilizada.",
-payFee: "Pagar Taxa de Empréstimo de $120",
+payFee: "Pagar Taxa de Solicitação de Empréstimo",
 paymentUnderReview: "Pagamento em Análise",
 checkPayment: "Verificar Estado do Pagamento",
 checkingPayment: "A verificar...",
@@ -194,7 +194,7 @@ feePending: "Votre paiement est en attente de vérification par l'administrateur
 feeRejected: "Votre paiement a été refusé. Veuillez effectuer un nouveau paiement.",
 feeApproved: "Les frais de demande de prêt ont été approuvés.",
 feeUsed: "Les frais approuvés de votre demande de prêt ont déjà été utilisés.",
-payFee: "Payer les Frais de Prêt de 120 $",
+payFee: "Payer les Frais de Demande de Prêt",
 paymentUnderReview: "Paiement en Cours de Vérification",
 checkPayment: "Vérifier le Statut du Paiement",
 checkingPayment: "Vérification...",
@@ -256,7 +256,7 @@ feePending: "Tu pago está pendiente de verificación por parte del administrado
 feeRejected: "Tu pago ha sido rechazado. Envía un nuevo pago.",
 feeApproved: "La tarifa de solicitud de préstamo ha sido aprobada.",
 feeUsed: "La tarifa aprobada de tu solicitud de préstamo ya ha sido utilizada.",
-payFee: "Pagar Tarifa de Préstamo de $120",
+payFee: "Pagar la Tarifa de Solicitud de Préstamo",
 paymentUnderReview: "Pago en Revisión",
 checkPayment: "Comprobar Estado del Pago",
 checkingPayment: "Comprobando...",
@@ -520,7 +520,9 @@ const [loanFeeUsed, setLoanFeeUsed] = useState(false);
   <div style={cardStyle}>
     <h3 style={{ marginTop: 0 }}>{w("apply")}</h3>
 
-    <h2 style={{ color: "#d6b45c" }}>$120 USD</h2>
+    <h2 style={{ color: "#d6b45c" }}>
+  {money(120)}
+</h2>
 
     <p style={{ lineHeight: 1.6, fontSize: 13 }}>
   {w("feeRequired")}
