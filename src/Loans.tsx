@@ -63,7 +63,7 @@ const words: Record<string, Record<string, string>> = {
     disbursed: "Disbursed",
     failed: "Failed",
     selectTerm: "Select repayment period",
-    disclaimer: "Submitting an application does not guarantee approval or disbursement. Loan terms will be confirmed before acceptance."
+    disclaimer: "Submitting an application does not guarantee approval or disbursement. Loan terms will be confirmed before acceptance.",
 feeRequired: "A one-time loan application processing fee is required. The Bitcoin payment page will calculate the equivalent amount in your local currency.",
 feeNonRefundable: "This processing fee is non-refundable and does not guarantee loan approval or disbursement.",
 feePending: "Your payment is awaiting admin verification.",
@@ -125,7 +125,7 @@ feeVerificationRequired: "Your $120 loan application fee must be approved before
     disbursed: "Desembolsado",
     failed: "Falhou",
     selectTerm: "Selecione o prazo",
-    disclaimer: "O envio do pedido não garante aprovação ou desembolso. Os termos serão confirmados antes da aceitação."
+    disclaimer: "O envio do pedido não garante aprovação ou desembolso. Os termos serão confirmados antes da aceitação.",
 feeRequired: "É necessária uma taxa única de processamento do pedido de empréstimo. A página de pagamento Bitcoin calculará o valor equivalente na sua moeda local.",
 feeNonRefundable: "Esta taxa de processamento não é reembolsável e não garante a aprovação ou o desembolso do empréstimo.",
 feePending: "O seu pagamento aguarda verificação do administrador.",
@@ -187,7 +187,7 @@ feeVerificationRequired: "A taxa de $120 do pedido de empréstimo deve ser aprov
     disbursed: "Versé",
     failed: "Échec",
     selectTerm: "Choisir la durée",
-    disclaimer: "L'envoi d'une demande ne garantit ni approbation ni versement. Les conditions seront confirmées avant acceptation."
+    disclaimer: "L'envoi d'une demande ne garantit ni approbation ni versement. Les conditions seront confirmées avant acceptation.",
 feeRequired: "Des frais uniques de traitement de la demande de prêt sont requis. La page de paiement Bitcoin calculera le montant équivalent dans votre devise locale.",
 feeNonRefundable: "Ces frais de traitement ne sont pas remboursables et ne garantissent ni l'approbation ni le versement du prêt.",
 feePending: "Votre paiement est en attente de vérification par l'administrateur.",
@@ -249,7 +249,7 @@ feeVerificationRequired: "Les frais de 120 $ de votre demande de prêt doivent �
     disbursed: "Desembolsado",
     failed: "Fallido",
     selectTerm: "Selecciona el plazo",
-    disclaimer: "Enviar una solicitud no garantiza su aprobación ni desembolso. Las condiciones se confirmarán antes de aceptar."
+    disclaimer: "Enviar una solicitud no garantiza su aprobación ni desembolso. Las condiciones se confirmarán antes de aceptar.",
 feeRequired: "Se requiere una tarifa única de procesamiento de la solicitud de préstamo. La página de pago Bitcoin calculará el importe equivalente en tu moneda local.",
 feeNonRefundable: "Esta tarifa de procesamiento no es reembolsable y no garantiza la aprobación ni el desembolso del préstamo.",
 feePending: "Tu pago está pendiente de verificación por parte del administrador.",
@@ -578,8 +578,8 @@ const [loanFeeUsed, setLoanFeeUsed] = useState(false);
     >
       {loanFeeLoading ? w("checkingPayment") : w("checkPayment")}
     </button>
-  </div>
-{loanFeeUsed ? (
+   </div>
+) : loanFeeUsed ? (
   <div style={cardStyle}>
     {w("feeUsed")}
   </div>
