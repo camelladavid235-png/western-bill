@@ -1262,16 +1262,28 @@ const [showTrackingList, setShowTrackingList] = useState(false);
           </button>
 
           {message && (
-            <div
-              className={
-                message.toLowerCase().includes("success")
-                  ? "wb-success"
-                  : "wb-message"
-              }
-            >
-              {message}
-            </div>
-          )}
+  <>
+    <div
+      className={
+        message.toLowerCase().includes("success")
+          ? "wb-success"
+          : "wb-message"
+      }
+    >
+      {message}
+    </div>
+
+    {message.toLowerCase().includes("limit") && (
+      <button
+        type="button"
+        className="wb-check"
+        onClick={() => onNavigate("Account Upgrade")}
+      >
+        Upgrade Account
+      </button>
+    )}
+  </>
+)}
         </div>
       </div>
     </>
