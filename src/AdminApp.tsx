@@ -5,6 +5,7 @@ import GiftCardAdmin from "./GiftCardAdmin";
 import CardManagement from "./CardManagement";
 import AccountUpgradeAdmin from "./AccountUpgradeAdmin";
 import IdentityVerificationAdmin from "./IdentityVerificationAdmin";
+import LoansAdmin from "./LoansAdmin";
 
 type Customer = {
   id: string;
@@ -1083,6 +1084,7 @@ async function saveTransferTracking(request: Request) {
     { name: "Messages", icon: "✉️", color: "#69b8d8" },
     { name: "Support Inbox", icon: "🎧", color: "#65c7b4" },
     { name: "Gift Card Redemptions", icon: "🎁", color: "#e79bba" },
+     { name: "Loans", icon: "💰", color: "#65c7b4" },
     { name: "Card Management", icon: "💳", color: "#d8b56c" },
 { name: "Settings", icon: "⚙️", color: "#a9b9d3" },
 { name: "Identity Verification", icon: "🪪", color: "#65c7b4" },
@@ -2619,6 +2621,11 @@ async function saveTransferTracking(request: Request) {
           <AccountUpgradeAdmin />
         </section>
       )}
+{activeSection === "Loans" && (
+  <section>
+    <LoansAdmin />
+  </section>
+)}
 
       {activeSection === "Card Management" && (
         <section>
