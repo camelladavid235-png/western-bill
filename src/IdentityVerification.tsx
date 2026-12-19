@@ -7,6 +7,7 @@ type Props = {
   profile?: any;
   country?: string;
   language?: string;
+  onClose?: () => void;
 };
 
 type Language = "en" | "pt" | "fr" | "es";
@@ -256,7 +257,8 @@ export default function IdentityVerification({
   user,
   profile,
   country: countryProp,
-  language: languageProp,
+    language: languageProp,
+  onClose,
 }: Props) {
   const languageCode = String(
     languageProp || profile?.language || "en"
@@ -337,6 +339,14 @@ export default function IdentityVerification({
       streamRef.current?.getTracks().forEach((track) => track.stop());
     };
   }, [user?.id]);
+  useEffect(() => {
+    if (
+      String(application?.status || "").toUpperCase() === "APPROVED" &&
+      !updateMode
+    ) {
+      onClose?.();
+    }
+  }, [application?.status, updateMode, onClose]);
 
   const validateFile = (file: File | null) => {
     if (!file) return true;
