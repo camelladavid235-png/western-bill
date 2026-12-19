@@ -53,6 +53,8 @@ export default function App() {
   applicationId: string;
   feeUsd: number;
 } | null>(null);
+const [loanBitcoinContext, setLoanBitcoinContext] = useState(false);
+const [loanPaymentId, setLoanPaymentId] = useState<string | null>(null);
 
   const setPage = (nextPage: string) => {
     if (nextPage === "Home") {
@@ -712,6 +714,13 @@ async function loadData() {
   language={language}
   exchangeRates={exchangeRates}
   cardPayment={cardBitcoinContext}
+  loanPayment={loanBitcoinContext}
+onLoanPaymentSubmitted={(paymentId) => {
+  setLoanPaymentId(paymentId);
+  setLoanBitcoinContext(false);
+  setPageHistory(previous => previous.slice(0, -1));
+  setCurrentPage("Loans");
+}}
     onCardPaymentComplete={() => {
       setCardBitcoinContext(null);
       setPage("Cards");
