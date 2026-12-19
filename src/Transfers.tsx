@@ -384,6 +384,16 @@ export default function Transfers({
   const [pixKeyType, setPixKeyType] = useState("phone");
   const [pixKey, setPixKey] = useState("");
   const [message, setMessage] = useState("");
+  const [preparingUpgrade, setPreparingUpgrade] = useState(false);
+
+async function beginUpgradeFlow() {
+  setPreparingUpgrade(true);
+
+  await new Promise(resolve => setTimeout(resolve, 7000));
+
+  setPreparingUpgrade(false);
+  onNavigate("Identity Verification");
+}
   const [pendingReceipt, setPendingReceipt] =
     useState<ReceiptData | null>(null);
   const [busy, setBusy] = useState(false);
