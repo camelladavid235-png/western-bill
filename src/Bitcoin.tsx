@@ -248,17 +248,7 @@ onCardPaymentComplete
 
     const currency = countryCurrencies[country] || "USD";
 
-  const loanExchangeRate =
-    currency === "USD" ? 1 : exchangeRates?.[currency];
-
-  const loanFeeRateAvailable =
-    typeof loanExchangeRate === "number" &&
-    Number.isFinite(loanExchangeRate) &&
-    loanExchangeRate > 0;
-
-  const loanLocalAmount = loanFeeRateAvailable
-    ? 120 * loanExchangeRate
-    : null;
+  
 
   const isNigeria = country === "Nigeria";
   const showMercuryo = mercuryoCountries.includes(country);
