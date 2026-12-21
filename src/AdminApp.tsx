@@ -123,6 +123,8 @@ const [trackingDates, setTrackingDates] = useState<Record<string, string>>({});
     useState<SupportMessage[]>([]);
    const [unreadSupportCounts, setUnreadSupportCounts] =
   useState<Record<string, number>>({});
+  const [onlineSupportCustomers, setOnlineSupportCustomers] =
+  useState<string[]>([]);
   const [supportReply, setSupportReply] = useState("");
   const [sendingSupportReply, setSendingSupportReply] =
     useState(false);
@@ -362,6 +364,32 @@ if (
       supabase.removeChannel(channel);
     };
   }, [admin, selectedSupportTicket?.id]);
+useEffect(() => {
+  if (!admin) return;
+
+  const channel = supabase.channel("western-bill-support-presence");
+
+  channel
+    .on("presence", { event: "sync" }, () => {
+      const state = channel.presenceState();
+      setOnlineSupportCustomers(Object.keys(state));
+    })
+    .on("presence", { event: "join" }, ({ key }) => {
+      setOnlineSupportCustomers(old =>
+        old.includes(key) ? old : [...old, key]
+      );
+    })
+    .on("presence", { event: "leave" }, ({ key }) => {
+      setOnlineSupportCustomers(old =>
+        old.filter(id => id !== key)
+      );
+    })
+    .subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
+}, [admin]);
 
   async function recordActivity(action: string) {
     const { data } = await supabase.auth.getUser();
@@ -2495,6 +2523,18 @@ async function saveTransferTracking(request: Request) {
   gap: "8px"
 }}>
   <strong>{customerName}</strong>
+
+<span style={{
+  fontSize: "11px",
+  color: onlineSupportCustomers.includes(ticket.customer_id)
+    ? "#20b968"
+    : "#9eacc2",
+  marginLeft: "6px"
+}}>
+  {onlineSupportCustomers.includes(ticket.customer_id)
+    ? "Online"
+    : "Offline"}
+</span>
 
   {(unreadSupportCounts[ticket.id] || 0) > 0 && (
     <span style={{
