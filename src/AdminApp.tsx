@@ -2448,325 +2448,312 @@ async function saveTransferTracking(request: Request) {
         </section>
       )}
 
-      
+ 
 {activeSection === "Support Inbox" && (
-  <section>
-    {supportInboxView === "list" ? (
-      <>
-        <h2 style={sectionTitle}>Live Support</h2>
-        <p style={mutedText}>
-          Customer conversations. Select a customer to open the chat.
-        </p>
+  supportInboxView === "list" ? (
+    <section>
+      <h2 style={sectionTitle}>Live Support</h2>
+      <p style={mutedText}>Customer conversations</p>
 
-        <div style={{ ...cardStyle, padding: "8px" }}>
-          {supportTickets.length === 0 ? (
-            <p style={{ ...mutedText, padding: "16px" }}>
-              No customer conversations yet.
-            </p>
-          ) : supportTickets.map(ticket => {
-            const customer = customerById(ticket.customer_id);
-            const customerName =
-              customer?.full_name || customer?.email || "Customer";
+      <div style={{ ...cardStyle, padding: "8px" }}>
+        {supportTickets.map(ticket => {
+          const customer = customerById(ticket.customer_id);
+          const customerName =
+            customer?.full_name || customer?.email || "Customer";
+          const isOnline =
+            onlineSupportCustomers.includes(ticket.customer_id);
 
-            return (
-              <button
-                key={ticket.id}
-                onClick={() => {
-                  setSelectedSupportTicket(ticket);
-                  setSupportInboxView("chat");
-                    setUnreadSupportCounts(old => ({
-  ...old,
-  [ticket.id]: 0
-}));
-                  setSupportMessages([]);
-                  loadSupportMessages(ticket.id);
-                }}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "13px",
-                  width: "100%",
-                  textAlign: "left",
-                  padding: "14px 12px",
-                  border: "none",
-                  borderBottom: "1px solid #263957",
-                  background: "transparent",
-                  color: "#ffffff",
-                  cursor: "pointer"
-                }}
-              >
-                <div style={{
-                  width: "46px",
-                  height: "46px",
-                  minWidth: "46px",
-                  borderRadius: "50%",
-                  background: "#1768d5",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: "19px",
-                  fontWeight: 700
-                }}>
-                  {customerName.charAt(0).toUpperCase()}
-                </div>
+          return (
+            <button
+              key={ticket.id}
+              onClick={() => {
+                setSelectedSupportTicket(ticket);
+                setSupportInboxView("chat");
+                setUnreadSupportCounts(old => ({
+                  ...old,
+                  [ticket.id]: 0
+                }));
+                setSupportMessages([]);
+                loadSupportMessages(ticket.id);
+              }}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "12px",
+                width: "100%",
+                padding: "14px",
+                background: "transparent",
+                border: "none",
+                borderBottom: "1px solid #e5e7eb",
+                textAlign: "left",
+                color: "#17243a",
+                cursor: "pointer"
+              }}
+            >
+              <div style={{
+                width: "48px",
+                height: "48px",
+                minWidth: "48px",
+                borderRadius: "50%",
+                background: "#dce9f7",
+                color: "#1768d5",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: "20px",
+                fontWeight: 700
+              }}>
+                {customerName.charAt(0).toUpperCase()}
+              </div>
 
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    gap: "8px",
-                    alignItems: "center"
-                  }}>
-                    <span style={{
-  display: "flex",
-  alignItems: "center",
-  gap: "8px"
-}}>
-  <strong>{customerName}</strong>
-
-<span style={{
-  fontSize: "11px",
-  color: onlineSupportCustomers.includes(ticket.customer_id)
-    ? "#20b968"
-    : "#9eacc2",
-  marginLeft: "6px"
-}}>
-  {onlineSupportCustomers.includes(ticket.customer_id)
-    ? "Online"
-    : "Offline"}
-</span>
-
-  {(unreadSupportCounts[ticket.id] || 0) > 0 && (
-    <span style={{
-      background: "#20b968",
-      color: "#ffffff",
-      borderRadius: "20px",
-      minWidth: "20px",
-      height: "20px",
-      padding: "0 6px",
-      display: "inline-flex",
-      alignItems: "center",
-      justifyContent: "center",
-      fontSize: "11px",
-      fontWeight: 700
-    }}>
-      {unreadSupportCounts[ticket.id]}
-    </span>
-  )}
-</span>
-                    <small style={{ color: "#9eacc2" }}>
-                      {formatDate(ticket.updated_at)}
-                    </small>
-                  </div>
-
-                  <p style={{
-                    margin: "5px 0",
-                    color: "#c4cede",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap"
-                  }}>
-                    {ticket.subject}
-                  </p>
-
-                  <div style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    gap: "8px"
-                  }}>
-                    <small style={{ color: "#9eacc2" }}>
-                      {ticket.category} · {ticket.priority}
-                    </small>
-                    <small style={{
-                      color: ticket.status === "Resolved"
-                        ? "#61d6a0" : "#e6bd70"
-                    }}>
-                      {ticket.status}
-                    </small>
-                  </div>
-                </div>
-
-                <span style={{ color: "#9eacc2", fontSize: "20px" }}>
-                  ›
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </>
-    ) : (
-      <div style={{
-        ...cardStyle,
-        padding: "0",
-        overflow: "hidden"
-      }}>
-        {selectedSupportTicket && (
-          <>
-            <div style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "12px",
-              padding: "14px",
-              background: "#132642",
-              borderBottom: "1px solid #344967"
-            }}>
-              <button
-                onClick={() => setSupportInboxView("list")}
-                style={{
-                  ...buttonStyle,
-                  padding: "8px 12px"
-                }}
-              >
-                ← Back
-              </button>
-
-              <div>
-                <strong>
-                  {customerById(selectedSupportTicket.customer_id)?.full_name ||
-                    customerById(selectedSupportTicket.customer_id)?.email ||
-                    "Customer"}
-                </strong>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <strong>{customerName}</strong>
                 <small style={{
                   display: "block",
-                  color: "#b7c5d9"
+                  color: isOnline ? "#20a45b" : "#8993a2",
+                  marginTop: "3px"
                 }}>
-                  {selectedSupportTicket.subject}
+                  {isOnline ? "Online" : "Offline"}
                 </small>
-              </div>
-            </div>
-
-            <div style={{ padding: "14px" }}>
-              <p style={mutedText}>
-                Category: {selectedSupportTicket.category}
-              </p>
-
-              <p style={mutedText}>
-                Opened: {formatDate(selectedSupportTicket.created_at)}
-              </p>
-
-              <div style={{
-                display: "flex",
-                flexWrap: "wrap",
-                gap: "6px",
-                marginBottom: "14px"
-              }}>
-                {["Open", "In Progress", "Resolved"].map(status => (
-                  <button
-                    key={status}
-                    style={{
-                      ...buttonStyle,
-                      background: selectedSupportTicket.status === status
-                        ? "#1768d5" : "#1b2d49"
-                    }}
-                    onClick={() => changeSupportStatus(status)}
-                  >
-                    {status}
-                  </button>
-                ))}
-              </div>
-
-              <div style={{
-                padding: "12px",
-                background: "#172b47",
-                borderRadius: "12px",
-                marginBottom: "14px"
-              }}>
-                <strong>Customer's first message</strong>
                 <p style={{
-                  marginBottom: 0,
-                  whiteSpace: "pre-wrap"
+                  margin: "5px 0 0",
+                  color: "#64748b",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap"
                 }}>
-                  {selectedSupportTicket.description}
+                  {ticket.subject}
                 </p>
               </div>
 
-              <h4>Messages</h4>
-
-              <div style={{
-                minHeight: "220px",
-                maxHeight: "55vh",
-                overflowY: "auto",
-                padding: "12px",
-                background: "#0c192d",
-                borderRadius: "12px"
-              }}>
-                {supportMessages.length === 0 ? (
-                  <p style={mutedText}>
-                    No replies yet. You can send the first reply below.
-                  </p>
-                ) : supportMessages.map(chat => (
-                  <div
-                    key={chat.id}
-                    style={{
-                      display: "flex",
-                      justifyContent: chat.sender_role === "admin"
-                        ? "flex-end" : "flex-start",
-                      marginBottom: "12px"
-                    }}
-                  >
-                    <div style={{
-                      maxWidth: "85%",
-                      padding: "11px 13px",
-                      borderRadius: chat.sender_role === "admin"
-                        ? "14px 14px 3px 14px"
-                        : "14px 14px 14px 3px",
-                      background: chat.sender_role === "admin"
-                        ? "#1768d5" : "#263957",
-                      color: "#ffffff"
-                    }}>
-                      <small style={{ color: "#d5ddec" }}>
-                        {chat.sender_role === "admin" ? "You" : "Customer"}
-                      </small>
-
-                      <p style={{
-                        margin: "6px 0",
-                        whiteSpace: "pre-wrap",
-                        overflowWrap: "anywhere"
-                      }}>
-                        {chat.message}
-                      </p>
-
-                      <small style={{ color: "#d5ddec" }}>
-                        {formatDate(chat.created_at)}
-                      </small>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {selectedSupportTicket.status !== "Resolved" ? (
-                <div style={{ marginTop: "14px" }}>
-                  <textarea
-                    style={{
-                      ...inputStyle,
-                      minHeight: "90px",
-                      resize: "vertical"
-                    }}
-                    placeholder="Type a message..."
-                    value={supportReply}
-                    onChange={event => setSupportReply(event.target.value)}
-                  />
-
-                  <button
-                    style={primaryButton}
-                    disabled={!supportReply.trim() || sendingSupportReply}
-                    onClick={sendSupportReply}
-                  >
-                    {sendingSupportReply ? "Sending..." : "Send Message"}
-                  </button>
-                </div>
-              ) : (
-                <p style={mutedText}>
-                  This conversation is resolved. Reopen it to reply.
-                </p>
+              {(unreadSupportCounts[ticket.id] || 0) > 0 && (
+                <span style={{
+                  background: "#20b968",
+                  color: "#fff",
+                  borderRadius: "20px",
+                  padding: "4px 8px",
+                  fontSize: "12px"
+                }}>
+                  {unreadSupportCounts[ticket.id]}
+                </span>
               )}
-            </div>
-          </>
+            </button>
+          );
+        })}
+
+        {supportTickets.length === 0 && (
+          <p style={mutedText}>No customer conversations yet.</p>
         )}
       </div>
-    )}
-  </section>
+    </section>
+  ) : selectedSupportTicket && (
+    <div style={{
+      position: "fixed",
+      inset: 0,
+      zIndex: 9998,
+      display: "flex",
+      flexDirection: "column",
+      background: "#efeae2",
+      color: "#17243a"
+    }}>
+      {/* CHAT HEADER */}
+      <div style={{
+        minHeight: "65px",
+        padding: "8px 12px",
+        background: "#ffffff",
+        display: "flex",
+        alignItems: "center",
+        gap: "12px",
+        borderBottom: "1px solid #e5e7eb"
+      }}>
+        <button
+          onClick={() => setSupportInboxView("list")}
+          style={{
+            border: "none",
+            background: "transparent",
+            color: "#17243a",
+            fontSize: "27px",
+            cursor: "pointer"
+          }}
+        >
+          ←
+        </button>
+
+        <div style={{
+          width: "42px",
+          height: "42px",
+          borderRadius: "50%",
+          background: "#dce9f7",
+          color: "#1768d5",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          fontWeight: 700,
+          fontSize: "18px"
+        }}>
+          {(customerById(selectedSupportTicket.customer_id)?.full_name ||
+            customerById(selectedSupportTicket.customer_id)?.email ||
+            "C").charAt(0).toUpperCase()}
+        </div>
+
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <strong>
+            {customerById(selectedSupportTicket.customer_id)?.full_name ||
+              customerById(selectedSupportTicket.customer_id)?.email ||
+              "Customer"}
+          </strong>
+          <small style={{
+            display: "block",
+            color: onlineSupportCustomers.includes(
+              selectedSupportTicket.customer_id
+            ) ? "#20a45b" : "#8993a2"
+          }}>
+            {onlineSupportCustomers.includes(
+              selectedSupportTicket.customer_id
+            ) ? "Online" : "Offline"}
+          </small>
+        </div>
+
+        <select
+          value={selectedSupportTicket.status}
+          onChange={event => changeSupportStatus(event.target.value)}
+          style={{
+            maxWidth: "112px",
+            padding: "7px 4px",
+            border: "1px solid #e5e7eb",
+            borderRadius: "8px",
+            background: "#fff",
+            color: "#17243a",
+            fontSize: "11px"
+          }}
+        >
+          <option value="Open">Open</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Resolved">Resolved</option>
+        </select>
+      </div>
+
+      {/* FULL SCREEN MESSAGES */}
+      <div style={{
+        flex: 1,
+        minHeight: 0,
+        overflowY: "auto",
+        padding: "14px 12px"
+      }}>
+        {supportMessages.map(chat => (
+          <div
+            key={chat.id}
+            style={{
+              display: "flex",
+              justifyContent: chat.sender_role === "admin"
+                ? "flex-end" : "flex-start",
+              marginBottom: "10px"
+            }}
+          >
+            <div style={{
+              maxWidth: "82%",
+              padding: "10px 13px",
+              borderRadius: chat.sender_role === "admin"
+                ? "14px 14px 3px 14px"
+                : "14px 14px 14px 3px",
+              background: chat.sender_role === "admin"
+                ? "#d9fdd3" : "#ffffff",
+              color: "#17243a",
+              boxShadow: "0 1px 2px rgba(0,0,0,0.08)"
+            }}>
+              <p style={{
+                margin: 0,
+                whiteSpace: "pre-wrap",
+                overflowWrap: "anywhere",
+                fontSize: "15px"
+              }}>
+                {chat.message}
+              </p>
+              <small style={{
+                display: "block",
+                textAlign: "right",
+                color: "#7b8794",
+                marginTop: "5px",
+                fontSize: "10px"
+              }}>
+                {formatDate(chat.created_at)}
+              </small>
+            </div>
+          </div>
+        ))}
+
+        {supportMessages.length === 0 && (
+          <p style={{
+            textAlign: "center",
+            color: "#64748b",
+            marginTop: "30px"
+          }}>
+            Start your conversation.
+          </p>
+        )}
+      </div>
+
+      {/* BOTTOM MESSAGE COMPOSER */}
+      {selectedSupportTicket.status !== "Resolved" ? (
+        <div style={{
+          display: "flex",
+          alignItems: "flex-end",
+          gap: "8px",
+          padding: "9px 10px",
+          background: "#ffffff",
+          borderTop: "1px solid #e5e7eb"
+        }}>
+          <textarea
+            value={supportReply}
+            onChange={event => setSupportReply(event.target.value)}
+            placeholder="Type a message..."
+            rows={1}
+            style={{
+              flex: 1,
+              minWidth: 0,
+              maxHeight: "110px",
+              padding: "12px 14px",
+              border: "1px solid #e5e7eb",
+              borderRadius: "24px",
+              background: "#f5f6f7",
+              color: "#17243a",
+              resize: "none",
+              outline: "none",
+              fontSize: "15px"
+            }}
+          />
+
+          <button
+            disabled={!supportReply.trim() || sendingSupportReply}
+            onClick={sendSupportReply}
+            style={{
+              width: "46px",
+              height: "46px",
+              borderRadius: "50%",
+              border: "none",
+              background: "#128c7e",
+              color: "#ffffff",
+              fontSize: "20px",
+              cursor: "pointer"
+            }}
+          >
+            ➤
+          </button>
+        </div>
+      ) : (
+        <div style={{
+          padding: "15px",
+          background: "#ffffff",
+          textAlign: "center",
+          color: "#64748b"
+        }}>
+          This conversation is resolved. Reopen it to reply.
+        </div>
+      )}
+    </div>
+  )
 )}
+
 
 
       {activeSection === "Gift Card Redemptions" && (
