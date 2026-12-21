@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "./supabase";
 import { t } from "./translations";
 
@@ -16,6 +16,50 @@ export default function Auth() {
   );
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+   const [installPrompt, setInstallPrompt] = useState<any>(null);
+const [isInstalled, setIsInstalled] = useState(false);
+const [showInstallHelp, setShowInstallHelp] = useState(false);
+
+useEffect(() => {
+  const standalone =
+    window.matchMedia("(display-mode: standalone)").matches ||
+    (window.navigator as any).standalone === true;
+
+  setIsInstalled(standalone);
+
+  function handleInstall(event: Event) {
+    event.preventDefault();
+    setInstallPrompt(event);
+  }
+
+  function handleInstalled() {
+    setIsInstalled(true);
+    setInstallPrompt(null);
+  }
+
+  window.addEventListener("beforeinstallprompt", handleInstall);
+  window.addEventListener("appinstalled", handleInstalled);
+
+  return () => {
+    window.removeEventListener("beforeinstallprompt", handleInstall);
+    window.removeEventListener("appinstalled", handleInstalled);
+  };
+}, []);
+
+async function installApp() {
+  if (!installPrompt) {
+    setShowInstallHelp(true);
+    return;
+  }
+
+  installPrompt.prompt();
+
+  const result = await installPrompt.userChoice;
+
+  if (result.outcome === "accepted") {
+    setInstallPrompt(null);
+  }
+}
 
   const tr = (key: string) => t(language, key);
 
@@ -205,6 +249,41 @@ export default function Auth() {
               <div className="brand-mark">WB</div>
               <strong>WESTERN BILL</strong>
             </div>
+           <div style={{
+  margin: "18px 0",
+  padding: "14px",
+  background: "#eef4fa",
+  borderRadius: "12px",
+  textAlign: "center"
+}}>
+  {isInstalled ? (
+    <p style={{ margin: 0, color: "#123B6D", fontWeight: 600 }}>
+      ✓ Western Bill is installed
+    </p>
+  ) : (
+    <>
+      <button
+        type="button"
+        className="primary-button"
+        onClick={installApp}
+        style={{ width: "100%" }}
+      >
+        Install Western Bill
+      </button>
+
+      {showInstallHelp && (
+        <p style={{
+          fontSize: "12px",
+          color: "#52647a",
+          marginBottom: 0
+        }}>
+          Android: Open the browser menu ⋮ and choose Install app or Add to Home screen.
+          iPhone: Tap Share and choose Add to Home Screen.
+        </p>
+      )}
+    </>
+  )}
+</div>
 
             <div className="auth-card-top">
               <div>
