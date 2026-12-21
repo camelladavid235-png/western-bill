@@ -234,6 +234,40 @@ export default function Support({ language }: Props) {
   useEffect(() => {
     loadTickets();
   }, []);
+useEffect(() => {
+  let presenceChannel: ReturnType<typeof supabase.channel> | null = null;
+
+  async function startSupportPresence() {
+    const { data: { user } } = await supabase.auth.getUser();
+
+    if (!user) return;
+
+    presenceChannel = supabase.channel("western-bill-support-presence", {
+      config: {
+        presence: {
+          key: user.id
+        }
+      }
+    });
+
+    presenceChannel.subscribe(async status => {
+      if (status === "SUBSCRIBED" && presenceChannel) {
+        await presenceChannel.track({
+          user_id: user.id,
+          online_at: new Date().toISOString()
+        });
+      }
+    });
+  }
+
+  startSupportPresence();
+
+  return () => {
+    if (presenceChannel) {
+      supabase.removeChannel(presenceChannel);
+    }
+  };
+}, []);
 
   useEffect(() => {
     async function loadWhatsAppNumber() {
