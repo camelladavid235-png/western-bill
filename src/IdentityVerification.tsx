@@ -260,24 +260,7 @@ export default function IdentityVerification({
     language: languageProp,
   onClose,
 }: Props) {
-  const languageCode = String(
-  languageProp || profile?.language || "English"
-).trim().toLowerCase();
-
-const lang: Language =
-  ["pt", "portuguese", "português"].some(value => languageCode.startsWith(value)) ? "pt" :
-  ["fr", "french", "français"].some(value => languageCode.startsWith(value)) ? "fr" :
-  ["es", "spanish", "español"].some(value => languageCode.startsWith(value)) ? "es" : "en";
-
-const w = (key: string) =>
-  translations[lang][key] || translations.en[key] || key;
-
-  const lang: Language =
-    languageCode.startsWith("pt") ? "pt" :
-    languageCode.startsWith("fr") ? "fr" :
-    languageCode.startsWith("es") ? "es" : "en";
-
-    const languageCode = String(
+   const languageCode = String(
     languageProp || profile?.language || "English"
   ).trim().toLowerCase();
 
@@ -288,7 +271,6 @@ const w = (key: string) =>
 
   const t = (key: string) =>
     translations[lang][key] || translations.en[key] || key;
-
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(false);
   const [transitioning, setTransitioning] = useState(false);
