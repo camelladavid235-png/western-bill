@@ -121,6 +121,8 @@ const [trackingDates, setTrackingDates] = useState<Record<string, string>>({});
     useState<"list" | "chat">("list");
   const [supportMessages, setSupportMessages] =
     useState<SupportMessage[]>([]);
+   const [unreadSupportCounts, setUnreadSupportCounts] =
+  useState<Record<string, number>>({});
   const [supportReply, setSupportReply] = useState("");
   const [sendingSupportReply, setSendingSupportReply] =
     useState(false);
@@ -328,6 +330,16 @@ const [savingLimits, setSavingLimits] = useState<string>("");
         },
         payload => {
           const newMessage = payload.new as SupportMessage;
+if (
+  newMessage.sender_role !== "admin" &&
+  newMessage.ticket_id !== selectedSupportTicket?.id
+) {
+  setUnreadSupportCounts(old => ({
+    ...old,
+    [newMessage.ticket_id]:
+      (old[newMessage.ticket_id] || 0) + 1
+  }));
+}
 
           if (
             selectedSupportTicket &&
@@ -2434,6 +2446,10 @@ async function saveTransferTracking(request: Request) {
                 onClick={() => {
                   setSelectedSupportTicket(ticket);
                   setSupportInboxView("chat");
+                    setUnreadSupportCounts(old => ({
+  ...old,
+  [ticket.id]: 0
+}));
                   setSupportMessages([]);
                   loadSupportMessages(ticket.id);
                 }}
@@ -2473,7 +2489,31 @@ async function saveTransferTracking(request: Request) {
                     gap: "8px",
                     alignItems: "center"
                   }}>
-                    <strong>{customerName}</strong>
+                    <span style={{
+  display: "flex",
+  alignItems: "center",
+  gap: "8px"
+}}>
+  <strong>{customerName}</strong>
+
+  {(unreadSupportCounts[ticket.id] || 0) > 0 && (
+    <span style={{
+      background: "#20b968",
+      color: "#ffffff",
+      borderRadius: "20px",
+      minWidth: "20px",
+      height: "20px",
+      padding: "0 6px",
+      display: "inline-flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontSize: "11px",
+      fontWeight: 700
+    }}>
+      {unreadSupportCounts[ticket.id]}
+    </span>
+  )}
+</span>
                     <small style={{ color: "#9eacc2" }}>
                       {formatDate(ticket.updated_at)}
                     </small>
