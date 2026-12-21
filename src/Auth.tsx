@@ -18,7 +18,7 @@ export default function Auth() {
   const [busy, setBusy] = useState(false);
    const [installPrompt, setInstallPrompt] = useState<any>(null);
 const [isInstalled, setIsInstalled] = useState(false);
-const [showInstallHelp, setShowInstallHelp] = useState(false);
+
 
 useEffect(() => {
   const standalone =
@@ -47,10 +47,7 @@ useEffect(() => {
 }, []);
 
 async function installApp() {
-  if (!installPrompt) {
-    setShowInstallHelp(true);
-    return;
-  }
+  if (!installPrompt) return;
 
   installPrompt.prompt();
 
@@ -271,16 +268,7 @@ async function installApp() {
         Install Western Bill
       </button>
 
-      {showInstallHelp && (
-        <p style={{
-          fontSize: "12px",
-          color: "#52647a",
-          marginBottom: 0
-        }}>
-          Android: Open the browser menu ⋮ and choose Install app or Add to Home screen.
-          iPhone: Tap Share and choose Add to Home Screen.
-        </p>
-      )}
+    
     </>
   )}
 </div>
