@@ -4418,6 +4418,122 @@ html[data-theme="dark"] .identity-card select {
   .identity-card { padding: 23px 16px; }
 }
 
+/* WESTERN BILL — LIGHT BLUE COLOUR THEME */
+
+:root {
+  --wb-navy: #164A78;
+  --wb-navy-light: #287FBF;
+  --wb-blue: #38A9F5;
+  --wb-gold: #38A9F5;
+  --wb-gold-light: #DCEEFF;
+  --wb-background: #F2F8FF;
+  --wb-surface: #FFFFFF;
+  --wb-text: #17324D;
+  --wb-muted: #6F8499;
+  --wb-border: #D7E9F8;
+  --wb-success: #16834B;
+}
+
+/* Main background */
+body,
+.app-shell,
+.main-content {
+  background: #F2F8FF !important;
+  color: #17324D !important;
+}
+
+/* Header */
+.app-header {
+  background: linear-gradient(120deg, #164A78, #287FBF) !important;
+}
+
+/* Dashboard */
+.wb-dashboard,
+.wb-american {
+  background: #FFFFFF !important;
+  color: #17324D !important;
+}
+
+/* Branding and service icons */
+.wb-dashboard .wb-brand-mark,
+.wb-dashboard .wb-summary-icon,
+.wb-dashboard .wb-service-icon,
+.wb-brand-mark,
+.wb-summary-icon,
+.wb-service-icon {
+  background: #DCEEFF !important;
+  color: #164A78 !important;
+  border-color: #B9DDF8 !important;
+}
+
+/* Headings */
+.wb-brand-name,
+.wb-welcome h2,
+.wb-section-heading h3,
+.wb-summary-value,
+.wb-transaction-title,
+.wb-view-all,
+.wb-brand-sub,
+.wb-eyebrow {
+  color: #164A78 !important;
+}
+
+/* Standard account card */
+.wb-dashboard .wb-account-card:not(.wb-tier-gold):not(.wb-tier-platinum),
+.wb-account-card:not(.wb-tier-gold):not(.wb-tier-platinum) {
+  background: linear-gradient(125deg, #164A78, #287FBF, #38A9F5) !important;
+  border-color: #B9DDF8 !important;
+  color: #FFFFFF !important;
+}
+
+/* Service and overview cards */
+.wb-service,
+.wb-summary-card,
+.wb-transaction-box,
+.wb-action {
+  background: #FFFFFF !important;
+  border-color: #D7E9F8 !important;
+}
+
+/* Service text */
+.wb-service,
+.wb-action,
+.wb-head-button {
+  color: #164A78 !important;
+}
+
+/* Buttons */
+.primary-button,
+button.primary-button,
+.auth-submit {
+  background: #287FBF !important;
+  border-color: #287FBF !important;
+  color: #FFFFFF !important;
+}
+
+/* Bottom navigation */
+.bottom-nav {
+  background: #287FBF !important;
+}
+
+.bottom-nav .bottom-nav-item {
+  color: #FFFFFF !important;
+}
+
+.bottom-nav .bottom-nav-item.active {
+  background: #DCEEFF !important;
+  color: #164A78 !important;
+}
+
+/* Input focus */
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: #38A9F5 !important;
+  box-shadow: 0 0 0 3px rgba(56,169,245,.18) !important;
+}
+
+
 
 
 
