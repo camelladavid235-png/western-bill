@@ -4705,6 +4705,50 @@ select:focus {
   box-shadow: 0 0 0 3px rgba(56,169,245,.18) !important;
 }
 
+/* WESTERN BILL — LIGHT BLUE CUSTOMER PAGE ICONS */
+
+.wb-track-icon,
+.wb-redemption-hero-icon,
+.support-premium .support-icon,
+.support-premium .support-card-icon,
+.qr-success-icon,
+.identity-pending-icon,
+.identity-success-icon,
+.identity-lock-icon,
+.settings-icon {
+  background: #DCEEFF !important;
+  color: #164A78 !important;
+  border: 1px solid #B9DDF8 !important;
+  box-shadow: none !important;
+}
+
+/* Transfer tracking icon */
+.wb-track-icon svg {
+  color: #164A78 !important;
+  stroke: #164A78 !important;
+}
+
+/* Loans money icon */
+.wb-loans-page .loan-icon {
+  background: #DCEEFF !important;
+  color: #164A78 !important;
+  border-color: #B9DDF8 !important;
+}
+
+/* Support icons */
+.support-premium .support-icon,
+.support-premium .support-card-icon {
+  background: #DCEEFF !important;
+  color: #164A78 !important;
+}
+
+/* QR success icon */
+.qr-success-icon {
+  background: #DCEEFF !important;
+  color: #164A78 !important;
+}
+
+
 
 
 
