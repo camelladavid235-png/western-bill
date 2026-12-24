@@ -247,15 +247,32 @@ export default function Statements({
           body { font-family: Arial, sans-serif; padding: 25px; color: #172b45; }
           h1 { color: #123b6d; }
           table { width: 100%; border-collapse: collapse; margin-top: 25px; }
-          th, td { border: 1px solid #ddd; padding: 9px; text-align: left; font-size: 11px; }
-          th { background: #123b6d; color: white; }
-          .summary { margin-top: 20px; line-height: 1.8; }
+          th, td {
+  border: 1px solid #D7E9F8;
+  padding: 10px;
+  text-align: left;
+  font-size: 11px;
+}
+          th { background: #DCEEFF; color: #164A78; }
+          .summary {
+  margin-top: 22px;
+  line-height: 1.9;
+  padding: 14px;
+  background: #F2F8FF;
+  border: 1px solid #D7E9F8;
+  border-radius: 10px;
+  color: #17324D;
+}
           @media print { button { display: none; } }
         </style>
       </head>
       <body>
-        <h1>WESTERN BILL</h1>
-        <h2>${w("statement")}</h2>
+        <h1 style="color:#164A78; font-size:26px; letter-spacing:2px; margin-bottom:8px;">
+  WESTERN BILL
+</h1>
+        <h2 style="color:#287FBF; font-size:20px; margin-bottom:18px;">
+  ${w("statement")}
+</h2>
         <p>${w("holder")}: ${profile?.full_name || w("customer")}</p>
         <p>${w("account")}: ${profile?.account_number || "N/A"}</p>
         <p>${w("period")}: ${startDate || w("allTime")} to ${endDate || w("present")}</p>
@@ -278,7 +295,12 @@ export default function Statements({
           <tbody>${rows}</tbody>
         </table>
         <p>${w("activity")}</p>
-        <button onclick="window.print()">${w("print")}</button>
+        <button
+  onclick="window.print()"
+  style="background:#287FBF;color:white;padding:11px 22px;border:0;border-radius:8px;font-weight:600;cursor:pointer;"
+>
+  ${w("print")}
+</button>
       </body>
       </html>
     `;
