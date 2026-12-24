@@ -4532,6 +4532,179 @@ select:focus {
   border-color: #38A9F5 !important;
   box-shadow: 0 0 0 3px rgba(56,169,245,.18) !important;
 }
+/* WESTERN BILL — ALL CUSTOMER PAGES LIGHT BLUE THEME */
+
+/* Page backgrounds */
+.main-content > div,
+.settings-page,
+.support-premium,
+.identity-page,
+.history-content,
+.dashboard-content {
+  background-color: #F2F8FF !important;
+  color: #17324D !important;
+}
+
+/* Page headings */
+.main-content h1,
+.main-content h2,
+.main-content h3,
+.settings-page h2,
+.support-premium h2,
+.identity-card h2,
+.identity-card h3 {
+  color: #164A78 !important;
+}
+
+/* General content cards */
+.main-content [class*="card"],
+.main-content [class*="panel"],
+.main-content [class*="box"],
+.main-content [class*="item"],
+.main-content [class*="section"] {
+  border-color: #D7E9F8 !important;
+}
+
+/* Service and action icons */
+.settings-icon,
+.settings-item .settings-icon,
+.support-card-icon,
+.identity-pending-icon,
+.identity-success-icon,
+.identity-lock-icon {
+  background: #DCEEFF !important;
+  color: #164A78 !important;
+  border-color: #B9DDF8 !important;
+}
+
+/* Settings rows */
+.settings-page .settings-item {
+  background: #FFFFFF !important;
+  border-color: #D7E9F8 !important;
+  color: #164A78 !important;
+}
+
+.settings-page .settings-item strong {
+  color: #164A78 !important;
+}
+
+.settings-page .settings-item p,
+.settings-page .settings-item small {
+  color: #6F8499 !important;
+}
+
+/* Forms and input fields */
+.main-content input,
+.main-content textarea,
+.main-content select {
+  background: #FFFFFF !important;
+  color: #17324D !important;
+  border-color: #D7E9F8 !important;
+}
+
+.main-content input::placeholder,
+.main-content textarea::placeholder {
+  color: #8AA1B6 !important;
+}
+
+/* Buttons */
+.main-content .primary-button,
+.main-content button.primary-button,
+.main-content .auth-submit {
+  background: #287FBF !important;
+  color: #FFFFFF !important;
+  border-color: #287FBF !important;
+}
+
+.main-content .secondary-button {
+  background: #DCEEFF !important;
+  color: #164A78 !important;
+  border-color: #B9DDF8 !important;
+}
+
+/* Support page */
+.support-premium .support-hero {
+  background: linear-gradient(120deg, #164A78, #287FBF) !important;
+  border-color: #B9DDF8 !important;
+}
+
+.support-premium .support-card,
+.support-premium .support-footer {
+  background: #FFFFFF !important;
+  border-color: #D7E9F8 !important;
+}
+
+.support-premium .support-footer strong {
+  color: #164A78 !important;
+}
+
+/* Identity verification */
+.identity-page {
+  background: #F2F8FF !important;
+}
+
+.identity-card {
+  background: #FFFFFF !important;
+  border-color: #D7E9F8 !important;
+}
+
+.identity-pending {
+  background: #FFF4D8 !important;
+  color: #946E28 !important;
+}
+
+.identity-approved {
+  background: #E5F6ED !important;
+  color: #16834B !important;
+}
+
+/* Transaction and history details */
+.history-content,
+.history-content [class*="card"],
+.history-content [class*="item"] {
+  background-color: #FFFFFF !important;
+  border-color: #D7E9F8 !important;
+}
+
+.history-content strong,
+.history-content h3 {
+  color: #164A78 !important;
+}
+
+/* Navigation icons */
+.bottom-nav {
+  background: #287FBF !important;
+  border-color: #B9DDF8 !important;
+}
+
+.bottom-nav .bottom-nav-item {
+  color: #FFFFFF !important;
+}
+
+.bottom-nav .bottom-nav-item.active {
+  background: #DCEEFF !important;
+  color: #164A78 !important;
+}
+
+/* Success and warning colours */
+.main-content .success,
+.main-content .approved {
+  color: #16834B !important;
+}
+
+.main-content .error,
+.main-content .rejected {
+  color: #B42332 !important;
+}
+
+/* Light blue focus effect */
+.main-content input:focus,
+.main-content textarea:focus,
+.main-content select:focus {
+  border-color: #38A9F5 !important;
+  box-shadow: 0 0 0 3px rgba(56,169,245,.18) !important;
+}
+
 
 
 
