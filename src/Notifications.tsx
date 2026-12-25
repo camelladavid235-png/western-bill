@@ -242,18 +242,21 @@ export default function Notifications({
     <div
       className="wb-notifications-page"
       style={{
-        maxWidth: "850px",
-        margin: "auto",
-        padding: "20px 14px 100px"
-      }}
+  maxWidth: "850px",
+  margin: "auto",
+  padding: "20px 14px 100px",
+  background: "#F2F8FF",
+  minHeight: "100vh",
+  boxSizing: "border-box"
+}}
     >
       <div
         style={{
-          padding: "25px 21px",
-          borderRadius: "22px",
-          background: "linear-gradient(135deg,#071b3a,#174575)",
-          border: "1px solid #d8ad55",
-          color: "white",
+          padding: "22px 20px",
+borderRadius: "16px",
+          background: "linear-gradient(135deg,#E5F3FF,#F5FAFF)",
+border: "1px solid #D7E9F8",
+color: "#164A78",
           marginBottom: "20px"
         }}
       >
@@ -305,7 +308,7 @@ export default function Notifications({
               borderRadius: "17px",
               display: "grid",
               placeItems: "center",
-              background: "#ffffff18",
+              background: "#DCEEFF",
               border: "1px solid #ffffff35",
               fontSize: "27px"
             }}
@@ -329,11 +332,11 @@ export default function Notifications({
               borderRadius: "13px"
             }}
           >
-            <small style={{ color: "#dce6f5" }}>
+            <small style={{ color: "#6F8499" }}>
               {nw.total}
             </small>
 
-            <h2 style={{ color: "white", margin: "5px 0 0" }}>
+            <h2 style={{ color: "#164A78", margin: "5px 0 0" }}>
               {items.length}
             </h2>
           </div>
@@ -341,7 +344,8 @@ export default function Notifications({
           <div
             style={{
               flex: 1,
-              background: "#ffffff13",
+              background: "#FFFFFF",
+border: "1px solid #D7E9F8",
               padding: "12px",
               borderRadius: "13px"
             }}
@@ -350,7 +354,7 @@ export default function Notifications({
               {nw.unread}
             </small>
 
-            <h2 style={{ color: "#f1cf83", margin: "5px 0 0" }}>
+            <h2 style={{ color: "#287FBF", margin: "5px 0 0" }}>
               {unread}
             </h2>
           </div>
@@ -435,8 +439,8 @@ export default function Notifications({
               style={{
                 ...cardStyle,
                 borderLeft: item.persistent && !item.read
-                  ? "4px solid #c49a4a"
-                  : "1px solid var(--border-color, #e5e9f0)"
+                  ? "4px solid #287FBF"
+                  : "1px solid #D7E9F8"
               }}
             >
               <div
@@ -454,7 +458,8 @@ export default function Notifications({
                     display: "grid",
                     placeItems: "center",
                     borderRadius: "14px",
-                    background: "#f1f4f8",
+                    background: "#DCEEFF",
+border: "1px solid #D7E9F8",
                     fontSize: "22px"
                   }}
                 >
@@ -551,9 +556,9 @@ export default function Notifications({
                       <button
                         onClick={() => onMarkRead(item.id)}
                         style={{
-                          border: "1px solid #c49a4a",
-                          background: "#10294b",
-                          color: "#f1cf83",
+                          border: "1px solid #B8DDF8",
+background: "#E5F3FF",
+color: "#164A78",
                           borderRadius: "9px",
                           padding: "7px 11px",
                           fontSize: "11px",
