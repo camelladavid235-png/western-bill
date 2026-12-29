@@ -23,6 +23,7 @@ import QRPayments from "./QRPayments";
 import RequestMoney from "./RequestMoney";
 import Statements from "./Statements";
 import Loans from "./Loans";
+import SmartAssistant from "./SmartAssistant";
 
 import { t } from "./translations";
 import { loadExchangeRates } from "./currency";
@@ -749,6 +750,15 @@ onLoanPaymentSubmitted={(paymentId) => {
       setLoanBitcoinContext(true);
       setPage("Bitcoin");
     }}
+  />
+)}
+{/* SMART BANKING ASSISTANT */}
+{page === "Smart Assistant" && (
+  <SmartAssistant
+    transactions={transactions}
+    country={profile?.country}
+    exchangeRates={exchangeRates}
+    onNavigate={setPage}
   />
 )}
 {page === "Identity Verification" && (
