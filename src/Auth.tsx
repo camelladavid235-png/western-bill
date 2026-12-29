@@ -163,10 +163,10 @@ async function installApp() {
       });
 
       setMessage(
-        error
-          ? error.message
-          tr("newVerificationCodeSent")
-      );
+  error
+    ? error.message
+    : tr("newVerificationCodeSent")
+);
     } finally {
       setBusy(false);
     }
@@ -279,15 +279,14 @@ async function installApp() {
                   {tr("welcomeToWesternBill")}
                 </span>
                 <h2>
-                  {otpSent
-                    {otpSent
-  ? tr("verifyYourEmail")
-                    : forgot
-                    ? tr("resetPassword")
-                    : signup
-                    ? tr("createAccount")
-                    : tr("welcomeBack")}
-                </h2>
+  {otpSent
+    ? tr("verifyYourEmail")
+    : forgot
+    ? tr("resetPassword")
+    : signup
+    ? tr("createAccount")
+    : tr("welcomeBack")}
+</h2>
                 <p>
                   {otpSent
                     ? tr("verifyEmailInstructions")
@@ -464,10 +463,10 @@ async function installApp() {
             {!otpSent && (
               <div className="auth-switch-row">
                 <span>
-                  signup
-  ? tr("alreadyRegistered")
-  : tr("newToWesternBill")}
-                </span>
+  {signup
+    ? tr("alreadyRegistered")
+    : tr("newToWesternBill")}
+</span>
                 <button
                   className="text-button"
                   onClick={() => {
