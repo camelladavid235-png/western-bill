@@ -620,15 +620,23 @@ const tierLabel =
     <div className={`wb-dashboard wb-theme-${accountTier.toLowerCase()}`}>
       <style>{`
         .wb-dashboard {
-          width: 100%;
-          max-width: 1050px;
-          margin: 0 auto;
-          padding: 12px 0 28px;
-          color: #263445;
-          font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        }
-        .wb-dashboard * { box-sizing: border-box; }
-        .wb-dashboard button { font: inherit; }
+  width: 100%;
+  max-width: 1050px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 16px 14px 32px;
+  color: #17324D;
+  background: #F2F8FF;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.wb-dashboard * {
+  box-sizing: border-box;
+}
+
+.wb-dashboard button {
+  font: inherit;
+}
         .wb-head {
           display: flex;
           align-items: center;
@@ -649,63 +657,72 @@ const tierLabel =
           box-shadow: 0 5px 12px rgba(18,59,109,.18);
         }
         .wb-brand-name {
-          color: #0B2545;
-          font-size: 14px;
-          font-weight: 850;
-          letter-spacing: 1.2px;
-        }
-        .wb-brand-sub {
-          color: #52769e;
-          font-size: 9px;
-          font-weight: 750;
-          letter-spacing: 1.7px;
-          margin-top: 4px;
-        }
-        .wb-head-button {
-          width: 42px;
-          height: 42px;
-          display: grid;
-          place-items: center;
-          border: 1px solid #dce6f0;
-          border-radius: 50%;
-          background: #fff;
-          color: #123B6D;
-          cursor: pointer;
-        }
-        .wb-welcome { padding: 3px 4px 17px; }
-        .wb-eyebrow {
-          color: #52769e;
-          font-size: 10px;
-          font-weight: 800;
-          letter-spacing: 1.5px;
-          text-transform: uppercase;
-          margin-bottom: 6px;
-        }
-        .wb-welcome h2 {
-          margin: 0;
-          color: #0B2545;
-          font-size: clamp(20px,5vw,25px);
-          font-weight: 750;
-          letter-spacing: -.5px;
-          overflow-wrap: anywhere;
-        }
-        .wb-welcome p {
-          margin: 6px 0 0;
-          color: #7c8999;
-          font-size: 12px;
-        }
+  color: #164A78;
+  font-size: 14px;
+  font-weight: 850;
+  letter-spacing: 1.2px;
+}
+
+.wb-brand-sub {
+  color: #287FBF;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 1.5px;
+  margin-top: 4px;
+}
+
+.wb-head-button {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #D7E9F8;
+  border-radius: 50%;
+  background: #FFFFFF;
+  color: #164A78;
+  cursor: pointer;
+}
+
+.wb-welcome {
+  padding: 5px 4px 19px;
+}
+
+.wb-eyebrow {
+  color: #287FBF;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 7px;
+}
+
+.wb-welcome h2 {
+  margin: 0;
+  color: #164A78;
+  font-size: clamp(20px,5vw,25px);
+  font-weight: 800;
+  letter-spacing: -.4px;
+  overflow-wrap: anywhere;
+}
+
+.wb-welcome p {
+  margin: 6px 0 0;
+  color: #71869B;
+  font-size: 12px;
+  line-height: 1.5;
+}
         .wb-account-card {
-          position: relative;
-          overflow: hidden;
-          margin-bottom: 22px;
-          padding: 22px 19px 18px;
-          border-radius: 22px;
-          color: white;
-          background:
-            radial-gradient(circle at 90% 0%,rgba(130,180,225,.22),transparent 34%),
-            linear-gradient(125deg,#0B2545,#123B6D 58%,#285987);
-          box-shadow: 0 13px 28px rgba(11,37,69,.17);
-        }
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 22px;
+  padding: 24px 20px 19px;
+  border-radius: 20px;
+  color: white;
+  background:
+    radial-gradient(circle at 90% 0%,rgba(255,255,255,.20),transparent 35%),
+    linear-gradient(125deg,#164A78,#287FBF 60%,#38A9F5);
+  box-shadow: 0 12px 28px rgba(22,74,120,.16);
+}
          .wb-account-card.wb-tier-gold {
   background: radial-gradient(circle at 90% 0%,rgba(255,255,255,.28),transparent 34%),
     linear-gradient(125deg,#6f4d13,#b8892e 58%,#e0c16c) !important;
@@ -738,11 +755,12 @@ const tierLabel =
           align-items: center;
         }
         .wb-card-caption {
-          color: #dceafa;
-          font-size: 10px;
-          font-weight: 750;
-          letter-spacing: 1.3px;
-        }
+  color: #EAF5FF;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
         .wb-card-chip {
           width: 35px;
           height: 27px;
@@ -757,12 +775,13 @@ const tierLabel =
           margin-top: 16px;
         }
         .wb-balance-value {
-          font-size: clamp(25px,7vw,35px);
-          line-height: 1.2;
-          font-weight: 800;
-          letter-spacing: -.9px;
-          overflow-wrap: anywhere;
-        }
+  font-size: clamp(24px, 6vw, 32px);
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
         .wb-hide-button {
           width: 36px;
           height: 36px;
@@ -783,30 +802,38 @@ const tierLabel =
           z-index: 1;
         }
         .wb-account-meta {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 12px;
-        }
-        .wb-meta-label {
-          color: #c1d5e9;
-          font-size: 9px;
-          letter-spacing: .8px;
-          margin-bottom: 5px;
-        }
-        .wb-meta-value {
-          color: #fff;
-          font-size: 12px;
-          font-weight: 700;
-          overflow-wrap: anywhere;
-        }
-        .wb-account-bottom {
-          display: flex;
-          align-items: center;
-          gap: 7px;
-          margin-top: 16px;
-          color: #d6e4f2;
-          font-size: 10px;
-        }
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(255,255,255,.20);
+}
+
+.wb-meta-label {
+  color: #DCEEFF;
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.wb-meta-value {
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.wb-account-bottom {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 16px;
+  color: #EAF5FF;
+  font-size: 10px;
+  font-weight: 600;
+}
         .wb-status-dot {
           width: 7px;
           height: 7px;
@@ -822,12 +849,18 @@ const tierLabel =
           margin: 0 3px 11px;
         }
         .wb-section-heading h3 {
-          margin: 0;
-          color: #0B2545;
-          font-size: 16px;
-          font-weight: 750;
-        }
-        .wb-section-note { color: #8192a5; font-size: 11px; }
+  margin: 0;
+  color: #164A78;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -.2px;
+}
+
+.wb-section-note {
+  color: #71869B;
+  font-size: 11px;
+  font-weight: 600;
+}
         .wb-summary-grid {
           display: grid;
           grid-template-columns: repeat(3,minmax(0,1fr));
@@ -835,22 +868,25 @@ const tierLabel =
           margin-bottom: 25px;
         }
         .wb-summary-card {
-          min-width: 0;
-          padding: 13px 10px;
-          border: 1px solid #e0e9f2;
-          border-radius: 13px;
-          background: #fff;
-        }
+  min-width: 0;
+  padding: 14px 11px;
+  border: 1px solid #D7E9F8;
+  border-radius: 15px;
+  background: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(22,74,120,.05);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
         .wb-summary-icon,.wb-service-icon {
-          width: 40px;
-          height: 40px;
-          display: grid;
-          place-items: center;
-          color: #fff;
-          background: #123B6D;
-          border-radius: 12px;
-          margin: 0 0 9px;
-        }
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  color: #164A78;
+  background: #DCEEFF;
+  border: 1px solid #C7E2F8;
+  border-radius: 12px;
+  margin: 0 0 9px;
+}
         .wb-summary-label {
           color: #7d8999;
           font-size: 10px;
@@ -858,11 +894,13 @@ const tierLabel =
           line-height: 1.4;
         }
         .wb-summary-value {
-          color: #123B6D;
-          font-size: 12px;
-          font-weight: 800;
-          overflow-wrap: anywhere;
-        }
+  color: #164A78;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
         .wb-services-grid {
           display: grid;
           grid-template-columns: repeat(3,minmax(0,1fr));
@@ -870,26 +908,36 @@ const tierLabel =
           margin-bottom: 25px;
         }
         .wb-service {
-          min-width: 0;
-          min-height: 86px;
-          padding: 13px 7px;
-          border: 1px solid #e0e9f2;
-          border-radius: 13px;
-          background: #fff;
-          color: #193653;
-          text-align: center;
-          cursor: pointer;
-          box-shadow: 0 3px 10px rgba(20,43,73,.035);
-          transition: transform .15s ease;
-        }
-        .wb-service:active,.wb-action:active { transform: scale(.98); }
+  min-width: 0;
+  min-height: 90px;
+  padding: 14px 8px;
+  border: 1px solid #D7E9F8;
+  border-radius: 15px;
+  background: #FFFFFF;
+  color: #17324D;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(22,74,120,.05);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.wb-service:active,.wb-action:active {
+  transform: scale(.98);
+}
         .wb-service-icon { margin: 0 auto 9px; }
-        .wb-service-label {
-          font-size: 11px;
-          line-height: 1.4;
-          font-weight: 700;
-          overflow-wrap: anywhere;
-        }
+       .wb-service-label {
+  font-size: 11px;
+  line-height: 1.45;
+  font-weight: 750;
+  color: #164A78;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  min-height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
         .wb-view-all {
           border: 0;
           background: transparent;
@@ -900,64 +948,89 @@ const tierLabel =
           padding: 7px 0 7px 8px;
         }
         .wb-transaction-box {
-          border: 1px solid #e0e9f2;
-          border-radius: 14px;
-          overflow: hidden;
-          background: #fff;
-          margin-bottom: 20px;
-        }
-        .wb-transaction {
-          display: flex;
-          align-items: center;
-          gap: 11px;
-          padding: 13px 12px;
-          border-bottom: 1px solid #edf1f6;
-        }
-        .wb-transaction:last-child { border-bottom: 0; }
-        .wb-transaction-icon {
-          width: 36px;
-          height: 36px;
-          flex-shrink: 0;
-          display: grid;
-          place-items: center;
-          border-radius: 50%;
-        }
-        .wb-transaction-icon.credit {
-          color: #16865b;
-          background: #eaf6ef;
-        }
+  border: 1px solid #D7E9F8;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #FFFFFF;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 14px rgba(22,74,120,.045);
+}
+
+.wb-transaction {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 13px;
+  border-bottom: 1px solid #EAF2FA;
+}
+
+.wb-transaction:last-child {
+  border-bottom: 0;
+}
+
+.wb-transaction-icon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+}
+
+.wb-transaction-icon.credit {
+  color: #16834B;
+  background: #EAF6EF;
+}
         .wb-transaction-icon.debit {
-          color: #123B6D;
-          background: #eaf2fa;
-        }
-        .wb-transaction-info { flex: 1; min-width: 0; }
-        .wb-transaction-title {
-          color: #1b3552;
-          font-size: 12px;
-          font-weight: 700;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-        .wb-transaction-date {
-          color: #8792a2;
-          font-size: 10px;
-          margin-top: 5px;
-        }
-        .wb-transaction-right { text-align: right; flex-shrink: 0; }
-        .wb-transaction-amount { font-size: 12px; font-weight: 800; }
-        .wb-transaction-status {
-          color: #8792a2;
-          font-size: 10px;
-          margin-top: 5px;
-          text-transform: capitalize;
-        }
-        .wb-empty-transactions {
-          text-align: center;
-          padding: 25px 15px;
-          color: #7d8999;
-          font-size: 13px;
-        }
+  color: #164A78;
+  background: #EAF4FC;
+}
+
+.wb-transaction-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.wb-transaction-title {
+  color: #17324D;
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wb-transaction-date {
+  color: #71869B;
+  font-size: 10px;
+  margin-top: 5px;
+}
+
+.wb-transaction-right {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.wb-transaction-amount {
+  color: #164A78;
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-transaction-status {
+  color: #71869B;
+  font-size: 10px;
+  margin-top: 5px;
+  text-transform: capitalize;
+}
+
+.wb-empty-transactions {
+  text-align: center;
+  padding: 25px 15px;
+  color: #71869B;
+  font-size: 13px;
+}
         .wb-support-card {
           display: flex;
           align-items: center;
