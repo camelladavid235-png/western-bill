@@ -607,6 +607,7 @@ const tierLabel =
     { icon: "card", label: tr("cardCentre"), page: "Cards" },
     { icon: "bell", label: tr("notifications"), page: "Notifications" },
     { icon: "bank", label: tr("loansCredit"), page: "Loans" },
+     { icon: "bank", label: "Smart Assistant", page: "Smart Assistant" },
     { icon: "support", label: tr("customerSupport"), page: "Support" },
     { icon: "shield", label: tr("securityPrivacy"), page: "Security" },
     { icon: "globe", label: tr("languageRegion"), page: "Language" },
