@@ -295,7 +295,7 @@ async function installApp() {
                     ? tr("resetPasswordInstructions")
                     : signup
                     ? tr("openAccountDescription")
-                    : "Sign in to continue to your account."}
+                    : tr("signInDescription")}
                 </p>
               </div>
               <div className="auth-secure-icon">✦</div>
