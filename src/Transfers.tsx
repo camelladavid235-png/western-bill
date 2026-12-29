@@ -1346,7 +1346,7 @@ if (preparingUpgrade) {
           className="wb-submit"
           onClick={() => setMessage("")}
         >
-          Close
+          {tr("close")}
         </button>
 
         <button
@@ -1354,7 +1354,7 @@ if (preparingUpgrade) {
           className="wb-back"
           onClick={beginUpgradeFlow}
         >
-          Upgrade Account
+          {tr("upgradeAccount")}
         </button>
       </div>
     </div>
