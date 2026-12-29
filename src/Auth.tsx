@@ -292,9 +292,9 @@ async function installApp() {
                   {otpSent
                     ? tr("verifyEmailInstructions")
                     : forgot
-                    ? "Enter your email to receive a password reset link."
+                    ? tr("resetPasswordInstructions")
                     : signup
-                    ? "Open your account and get started."
+                    ? tr("openAccountDescription")
                     : "Sign in to continue to your account."}
                 </p>
               </div>
