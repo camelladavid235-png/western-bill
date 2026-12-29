@@ -1334,12 +1334,12 @@ if (preparingUpgrade) {
         </div>
 
         <h2 style={{ color: "#76551f", margin: "0 0 12px" }}>
-          Transfer Limit Reached
+          {tr("transferLimitReached")}
         </h2>
 
-        <p style={{ color: "#64748b", lineHeight: 1.6 }}>
-          {message}
-        </p>
+       <p style={{ color: "#64748b", lineHeight: 1.6 }}>
+  {tr("transferLimitsNotConfigured")}
+</p>
 
         <button
           type="button"
