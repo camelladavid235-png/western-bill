@@ -126,7 +126,7 @@ async function installApp() {
           setOtpSent(true);
           setOtp("");
           setMessage(
-            "A six-digit verification code has been sent to your email."
+            tr("verificationCodeSent")
           );
         }
       } else {
@@ -165,7 +165,7 @@ async function installApp() {
       setMessage(
         error
           ? error.message
-          : "A new verification code has been sent to your email."
+          tr("newVerificationCodeSent")
       );
     } finally {
       setBusy(false);
@@ -276,11 +276,12 @@ async function installApp() {
             <div className="auth-card-top">
               <div>
                 <span className="auth-eyebrow">
-                  WELCOME TO WESTERN BILL
+                  {tr("welcomeToWesternBill")}
                 </span>
                 <h2>
                   {otpSent
-                    ? "Verify your email"
+                    {otpSent
+  ? tr("verifyYourEmail")
                     : forgot
                     ? tr("resetPassword")
                     : signup
@@ -289,7 +290,7 @@ async function installApp() {
                 </h2>
                 <p>
                   {otpSent
-                    ? "Enter the six-digit code sent to your email address."
+                    ? tr("verifyEmailInstructions")
                     : forgot
                     ? "Enter your email to receive a password reset link."
                     : signup
@@ -302,7 +303,7 @@ async function installApp() {
                         {!otpSent && (
               <>
                 <label className="auth-field-label">
-                  App language
+                  {tr("appLanguage")}
                 </label>
                 <select
                   className="auth-input"
@@ -326,7 +327,7 @@ async function installApp() {
             {signup && !forgot && !otpSent && (
               <>
                 <label className="auth-field-label">
-                  Full name
+                  {tr("fullName")}
                 </label>
                 <input
                   className="auth-input"
@@ -336,7 +337,7 @@ async function installApp() {
                 />
 
                 <label className="auth-field-label">
-                  Country or region
+                  {tr("countryRegion")}
                 </label>
                 <select
                   className="auth-input"
@@ -360,7 +361,7 @@ async function installApp() {
             )}
 
             <label className="auth-field-label">
-              Email address
+              {tr("emailAddressLabel")}
             </label>
             <input
               className="auth-input"
@@ -374,14 +375,14 @@ async function installApp() {
             {otpSent ? (
               <>
                 <label className="auth-field-label">
-                  Six-digit verification code
+                  {tr("sixDigitVerificationCode")}
                 </label>
                 <input
                   className="auth-input"
                   type="text"
                   inputMode="numeric"
                   maxLength={6}
-                  placeholder="Enter 6-digit code"
+                  placeholder={tr("enterSixDigitCode")}
                   value={otp}
                   onChange={e =>
                     setOtp(
@@ -396,7 +397,7 @@ async function installApp() {
                   disabled={busy}
                   onClick={resendCode}
                 >
-                  Resend verification code
+                  {tr("resendVerificationCode")}
                 </button>
               </>
             ) : !forgot ? (
@@ -426,7 +427,7 @@ async function installApp() {
               {busy
                 ? tr("pleaseWait")
                 : otpSent
-                ? "Verify email"
+                ? tr("verifyEmail")
                 : forgot
                 ? tr("sendResetEmail")
                 : signup
@@ -444,7 +445,7 @@ async function installApp() {
                   setMessage("");
                 }}
               >
-                Back to registration
+                {tr("backToRegistration")}
               </button>
             )}
 
@@ -463,9 +464,9 @@ async function installApp() {
             {!otpSent && (
               <div className="auth-switch-row">
                 <span>
-                  {signup
-                    ? "Already registered?"
-                    : "New to Western Bill?"}
+                  signup
+  ? tr("alreadyRegistered")
+  : tr("newToWesternBill")}
                 </span>
                 <button
                   className="text-button"
@@ -495,10 +496,9 @@ async function installApp() {
             <div className="auth-security-note">
               <span>♧</span>
               <p>
-                <strong>Protected account access</strong>
+                <strong>{tr("protectedAccountAccess")}</strong>
                 <small>
-                  Keep your password private and sign out
-                  when using a shared device.
+                  {tr("keepPasswordPrivate")}
                 </small>
               </p>
             </div>
